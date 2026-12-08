@@ -41,8 +41,8 @@ parsers and only lets coverage rise. A game inherits the same pipeline.</li>
 {{list:targets}}.</p>
 
 <ul>
-<li><strong>Desktop</strong>: Windows, Linux on glibc and on musl, x64, arm64 and RISC-V, and a
-universal macOS binary. <a href="/manual/platforms/desktop.html">Desktop</a>.</li>
+<li><strong>Desktop</strong>: Windows, Linux on glibc and on musl, x64, arm64 and RISC-V — speaking
+X11, Wayland or both (<code>[linux] protocol</code>) — and a universal macOS binary. <a href="/manual/platforms/desktop.html">Desktop</a>.</li>
 <li><strong>Windows from Linux</strong>: <code>rmp build windows</code> makes the <code>.exe</code>
 with MinGW-w64, or with clang-cl and Microsoft's own libraries, and <code>rmp run windows</code>
 starts it under Wine.</li>
@@ -210,7 +210,10 @@ the end from scripts every commit. <a href="/framework/testing.html">Testing</a>
 <h2 id="shipping">Shipping</h2>
 
 <p>A release is a git tag: <code>rmp deploy 1.2.3</code>, and CI builds every target and publishes
-the archives as a GitHub release. From there, <a href="/publishing/google-play.html">Google Play</a>,
+the archives as a GitHub release — or, with no CI at all, <code>rmp deploy 1.2.3 --local</code>
+makes every package your machine can make, with signed checksums, and <code>--ssh</code> copies them
+to a server of your own (<a href="/publishing/without-github.html">Releasing without GitHub</a>).
+From there, <a href="/publishing/google-play.html">Google Play</a>,
 <a href="/publishing/app-store.html">the App Store</a>, <a href="/publishing/itch.html">itch.io</a>
 and <a href="/publishing/web.html">any web host</a>. <code>rmp deploy</code> refuses to tag a release while your app
 ids are still the placeholders <code>rmp new</code> wrote, because a Google Play app id can never

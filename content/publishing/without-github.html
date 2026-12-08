@@ -1,0 +1,163 @@
+<!--
+title: Releasing without GitHub
+nav: Without GitHub
+description: rmp deploy VERSION --local makes every package your machine can make, with its checksums, and --ssh copies them to a server of your own, with a key nobody else can use for anything else.
+order: 15
+-->
+<h1>Releasing without GitHub</h1>
+
+<p class="lede"><code>rmp deploy 1.2.3</code> tags a release and lets CI build every target. When
+there is no CI — another forge, no network, a GitHub that is gone — <code>--local</code> makes the
+release on your own machine, and <code>--ssh</code> also copies it to a server of your own.</p>
+
+<h2 id="local">Made here: --local</h2>
+
+<pre data-lang="shell">
+rmp deploy 1.2.3 --local
+</pre>
+
+<p data-fw-grep="tools/rmp.py::def local_plan\(ctx, targets: list\[str\]\)">It checks the version the
+way CI checks a tag, then makes, for each target enabled in <code>[targets]</code>, the same package
+<code>rmp package</code> makes, as far as this machine can:</p>
+
+<table>
+<thead><tr><th>Package</th><th>Made when</th></tr></thead>
+<tbody>
+<tr><td>This machine's own desktop target</td><td>It is enabled: <code>linux-x64-glibc</code> on an x86-64
+Linux, <code>macos</code> on a Mac, <code>windows-x64</code> on Windows, a BSD's on that BSD.</td></tr>
+<tr><td><code>windows-x64</code>, from Linux, macOS or a BSD</td><td>MinGW-w64 is installed
+(<code>x86_64-w64-mingw32-g++</code>).</td></tr>
+<tr><td><code>web</code></td><td>The emsdk is active, so <code>EMSDK</code> is set.</td></tr>
+<tr><td><code>android</code></td><td>The Android SDK is in <code>ANDROID_HOME</code>, a JDK is installed,
+and the four <code>ANDROID_KEY*</code> variables name the upload key, as for
+<code>rmp package android</code>.</td></tr>
+</tbody>
+</table>
+
+<p>What it cannot make is said, each with the reason — no MinGW-w64, no emsdk, which signing
+variable is missing — and the deploy goes on without it. Targets no machine of this kind can make
+(<code>ios</code>, another operating system's) are listed as made elsewhere. A package that was
+attempted and failed stops the deploy, and nothing is tagged.</p>
+
+<p>Everything it made goes into <code>build/deploy/v1.2.3/</code>, with a <code>SHA256SUMS</code>
+file beside it. Then the commit is tagged here, annotated, and nothing is pushed:
+<code>git push origin v1.2.3</code> afterwards when CI should build the rest too.</p>
+
+<pre data-lang="shell">
+cd build/deploy/v1.2.3
+sha256sum -c SHA256SUMS
+</pre>
+
+<p>A Linux package made here asks for the glibc of the machine that built it, and starts only
+where glibc is that version or newer; the deploy says so when it differs from
+<code>[linux] glibc</code>, the floor CI's release builds for.</p>
+
+<h3 id="signing">Signed checksums</h3>
+
+<p><code>RMP_DEPLOY_SIGNING_KEY</code> names an SSH key, by its file or as the key itself, and the
+deploy signs <code>SHA256SUMS</code> with it as <code>SHA256SUMS.sig</code>, with OpenSSH's own
+<code>ssh-keygen -Y sign</code>. Use a key of its own, not the one that logs in anywhere. Whoever
+downloads the release checks it with your public key in an <code>allowed_signers</code> file:</p>
+
+<pre data-lang="shell">
+echo "releases@my-game ssh-ed25519 AAAA..." > allowed_signers
+ssh-keygen -Y verify -f allowed_signers -I releases@my-game -n rmp-release \
+    -s SHA256SUMS.sig < SHA256SUMS
+sha256sum -c SHA256SUMS
+</pre>
+
+<h2 id="ssh">Copied to your server: --ssh</h2>
+
+<pre data-lang="shell">
+rmp deploy 1.2.3 --ssh
+</pre>
+
+<p>It makes what <code>--local</code> makes and, before it tags, copies the folder to your server, into
+<code>&lt;path&gt;/v1.2.3/</code>: every package first, <code>SHA256SUMS</code> last, so a folder
+with its checksums in it is a folder that arrived whole. Where it goes is in the
+<code>.toml</code>, and none of it is secret:</p>
+
+<pre data-lang="toml">
+[deploy.ssh]
+host     = "releases.example.com"
+user     = "deploy"
+port     = 22
+path     = "."
+host_key = "SHA256:47DEQpj8HBSa+/TImW+5JCeuQeRkm5NMpJWZG3hSuFU"
+method   = "rsync"
+</pre>
+
+<p>Nothing is sent before the configuration is whole and the tools are there: OpenSSH, and rsync for
+<code>method = "rsync"</code>. On Windows, where rsync is rare, <code>method = "sftp"</code> needs only
+the OpenSSH that ships with it.</p>
+
+<h3 id="the-key">The key that logs in</h3>
+
+<p>In this order, the first one set:</p>
+
+<ol>
+<li><code>RMP_DEPLOY_SSH_KEY</code>: the private key's text, or base64 of it — how a CI secret holds
+it. It is written to a file only you can read, in a folder only you can open, for the length of the
+run, and removed however the run ends. Its value is never printed, not even when it is refused.</li>
+<li><code>RMP_DEPLOY_SSH_KEY_FILE</code>: the path of a key file.</li>
+<li>Your ssh-agent and the keys in <code>~/.ssh</code>, as <code>ssh</code> itself finds them.</li>
+</ol>
+
+<p>Every connection is made with no password and no prompt, and with no agent, X11 or port forwarded
+to the server.</p>
+
+<h3 id="the-server-key">The server's key</h3>
+
+<p><code>host_key</code> pins the server: its key's fingerprint, which you read once, on the server
+itself or from a connection you trust:</p>
+
+<pre data-lang="shell">
+ssh-keyscan -p 22 releases.example.com | ssh-keygen -lf -
+</pre>
+
+<p>The deploy fetches the server's keys and trusts only the one whose fingerprint matches; a server
+that answers with another key gets nothing, and the deploy says that either its key changed or
+something stands between you and it. With <code>host_key</code> empty, the server has to be in your
+<code>known_hosts</code> already: it is never trusted on first sight. A CI machine has no
+<code>known_hosts</code>, so pin it there.</p>
+
+<h3 id="on-the-server">On the server: a key that can do one thing</h3>
+
+<p>Give the deploy its own user and its own key, and let that key do nothing but write into the
+releases folder. For <code>method = "rsync"</code>, rsync's <code>rrsync</code> does it: one line in that
+user's <code>~/.ssh/authorized_keys</code>:</p>
+
+<pre data-lang="text">
+command="rrsync -wo /srv/releases/my_game",restrict ssh-ed25519 AAAA... deploy@my-game
+</pre>
+
+<p><code>-wo</code> lets the key write and never read, <code>restrict</code> takes away the shell,
+the terminal and every kind of forwarding, and paths are then relative to that folder:
+<code>path = "."</code> is the folder itself. A stolen key can put files there, and nothing more.</p>
+
+<p>For <code>method = "sftp"</code>, an account that can only use SFTP, locked into its folder, in
+<code>sshd_config</code> (the folder above the one it writes to has to belong to root):</p>
+
+<pre data-lang="text">
+Match User deploy
+    ForceCommand internal-sftp
+    ChrootDirectory /srv/releases
+    AllowTcpForwarding no
+    X11Forwarding no
+    PermitTTY no
+</pre>
+
+<p>Inside it the account sees <code>/srv/releases</code> as its root, so
+<code>path = "/my_game"</code> names a folder there that the deploy user owns. With SFTP, each file
+is put under a <code>.part</code> name and renamed once it is all there.</p>
+
+<h3 id="from-ci">From any CI</h3>
+
+<p>The deploy needs nothing of the forge it runs on: a job with the framework's tools, the key in a
+secret and the commit checked out with its history.</p>
+
+<pre data-lang="shell">
+export RMP_DEPLOY_SSH_KEY="$DEPLOY_KEY"          # the CI's secret
+export RMP_DEPLOY_SIGNING_KEY="$SIGNING_KEY"
+./rmp deploy 1.2.3 --ssh
+</pre>

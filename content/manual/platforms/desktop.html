@@ -216,8 +216,9 @@ threading and dynamic-loading libraries every Linux has.</p>
 
 <h3>X11 and Wayland</h3>
 
-<p>To build on a Linux desktop you need the X11 development libraries, which each family of
-distributions names its own way:</p>
+<p>To build on a Linux desktop you need the X11 development libraries — by default; a game that
+speaks Wayland alone needs Wayland's instead (<a href="#protocols">below</a>) — which each family
+of distributions names its own way:</p>
 
 <table>
 <thead><tr><th>Distribution</th><th>The X11 development libraries</th></tr></thead>
@@ -235,17 +236,39 @@ distributions names its own way:</p>
 <p>On a console with no desktop, <code>rmp</code> builds for DRM/KMS instead, and needs none of
 them: <a href="/manual/platforms/linux-console.html">Linux from a console</a>.</p>
 
-<p>By default the binary talks to X11, and on a Wayland desktop it runs through XWayland — which
-works, with one more hop, and is where fractional scaling and per-monitor DPI misbehave.
-<code>[linux] wayland = true</code> builds GLFW with both of its backends and lets it choose when the
-game starts: a Wayland session gets Wayland, an X11 session gets X11, and neither is a fallback for
-the other. It needs <code>libwayland-dev</code>, <code>wayland-protocols</code> and
-<code>libxkbcommon-dev</code> on the machine that builds.</p>
+<h3 id="protocols">Which display protocols</h3>
+
+<p data-fw-grep="cmake/linux_protocols.cmake::set\(GLFW_BUILD_WAYLAND ON CACHE BOOL &quot;&quot; FORCE\)"><code>[linux] protocol</code>
+names the display protocols the binary speaks, and GLFW builds each one named into it and picks
+between them when the game starts: a Wayland session gets Wayland, an X11 session gets X11, and
+neither is a fallback for the other.</p>
+
+<table>
+<thead><tr><th><code>protocol</code></th><th>What the binary does</th><th>What the build machine needs</th></tr></thead>
+<tbody>
+<tr><td><code>["x11"]</code> (the default)</td><td>X11. On a Wayland desktop it runs through
+XWayland — which works, with one more hop, and is where fractional scaling and per-monitor DPI
+misbehave.</td><td>The X11 development packages: <code>libx11-dev</code>, <code>libxrandr-dev</code>,
+<code>libxinerama-dev</code>, <code>libxcursor-dev</code>, <code>libxi-dev</code>,
+<code>libxext-dev</code>.</td></tr>
+<tr><td><code>["x11", "wayland"]</code></td><td>Both, natively.</td><td>Both: the X11 packages,
+<code>libwayland-dev</code> and <code>libxkbcommon-dev</code>.</td></tr>
+<tr><td><code>["wayland"]</code></td><td>Wayland only. It does not start on an X11 session at
+all.</td><td><code>libwayland-dev</code> and <code>libxkbcommon-dev</code>, and no X11 package.</td></tr>
+</tbody>
+</table>
 
 <pre data-lang="toml">
 [linux]
-wayland = true
+protocol = ["x11", "wayland"]
 </pre>
+
+<p>The machine that runs the game is not the one that built it, so a binary for players is safest
+with X11 in it. A protocol named here whose packages the build machine lacks is left out of the
+build, and a warning says which packages are missing and what the binary loses without it; with
+none of them left, the build stops and names the packages. CI sets
+<code>RMP_REQUIRE_PROTOCOLS=1</code>, which makes a missing one an error instead, so what CI ships
+always carries what the file says.</p>
 
 <p>One difference you will see on Wayland is Wayland's own design: a window has no position there.
 <code>GetWindowPosition()</code> and <code>SetWindowPosition()</code> do not work, and GLFW says so
@@ -258,8 +281,11 @@ binary:</p>
 <pre data-lang="toml" data-expect="reject">
 [linux]
 backend = "rgfw"
-wayland = true
+protocol = ["x11", "wayland"]
 </pre>
+
+<p>A file written before <code>protocol</code> existed, with <code>wayland = true</code> or
+<code>false</code>, is refused with the line to write instead.</p>
 
 <h3>musl</h3>
 

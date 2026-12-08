@@ -26,7 +26,8 @@ only (<a href="/framework/maintaining/python.html">Python</a>).</dd>
 <dt>The binaries already shipped</dt>
 <dd>A Linux release asks for an old glibc on purpose, through zig, and glibc keeps its old symbols;
 it opens X11 and OpenGL through the system's libraries. On a Wayland desktop it runs through
-XWayland, and <code>[linux] wayland = true</code> builds GLFW's Wayland backend in as well. On a
+XWayland, and <code>[linux] protocol = ["x11", "wayland"]</code> builds GLFW's Wayland backend in
+as well. On a
 machine with no desktop at all there is the DRM target. A web build is WebAssembly and WebGL, which
 browsers do not drop.</dd>
 <dt>The knowledge</dt>
@@ -68,7 +69,8 @@ up</a> describes, with <code>--network=none</code>: nothing in it needs the netw
 <li>a C and C++20 compiler, GCC or Clang;</li>
 <li>CMake 3.30 or newer and Ninja;</li>
 <li>Python 3.11 or newer, with nothing installed;</li>
-<li>the X11 and OpenGL development headers — Wayland's too with <code>[linux] wayland = true</code>,
+<li>the X11 and OpenGL development headers — or Wayland's alone, with
+<code>[linux] protocol = ["wayland"]</code>,
 or libdrm, gbm, EGL and GLES for the DRM target.</li>
 </ul>
 
@@ -78,14 +80,29 @@ that built it; for one that also starts on older distributions, build it as CI d
 What can go wrong is small and visible: a new
 compiler's warning in a framework check built with warnings as errors (a game's build is not); a
 deprecation in CMake; a Python that removed a module. Each one is a red with a line number, not a
-mystery. What will not match is exactness: the e2e shots and the coverage floors were measured in
+mystery.</p>
+
+<p data-fw-grep="CMakeLists.txt::check_ipo_supported\(RESULT RMP_IPO_SUPPORTED">What can still be
+built is built, and a warning says what was given up: a release hardening flag the compiler does not
+take is left out, each one named with what the binary lacks without it; a toolchain with no
+link-time optimisation builds without it; a display protocol whose packages are missing is left out
+of the binary; a UPX that cannot be downloaded leaves the binary unpacked; and on CMake 4 and later
+the vendored projects' old <code>cmake_minimum_required()</code> is read at the framework's own
+floor. Read the warnings of a build made years later: they are the list of what that binary does
+not have. What will not match is exactness: the e2e shots and the coverage floors were measured in
 the image, and are reported, not enforced, outside it.</p>
 
-<aside class="callout"><span class="callout-title">Try it before you need it</span>
-<p>The image path is proved every day by CI. The system path is proved by nothing, and it is the one
-that will be left. Once a year, build and run <code>rmp test</code> in a container of the newest
-release of a mainstream distribution, with its own packages — the canary's job for the far future.
-A red there is the cheapest one you will ever fix.</p></aside>
+<aside class="callout"><span class="callout-title">Seen before you need it</span>
+<p data-fw-grep=".github/workflows/canary.yml::^  future:">The image path is proved every day by
+CI. The system path is proved every week by the canary's <code>future</code> job: the framework, the
+demo game's tests and a game <code>rmp new</code> makes, built in Fedora rawhide, Arch and Debian
+sid with what they ship that week, the newest CMake, and Python with every deprecation an error. A
+red there is the cheapest one you will ever fix: it comes years before a player's machine has that
+toolchain.</p></aside>
+
+<p>And a release needs neither CI nor GitHub: <code>rmp deploy 1.2.3 --local</code> makes every
+package the machine can make, with its checksums, and <code>--ssh</code> copies them to a server of
+your own (<a href="/publishing/without-github.html">Releasing without GitHub</a>).</p>
 
 <h2 id="archive">What to archive</h2>
 

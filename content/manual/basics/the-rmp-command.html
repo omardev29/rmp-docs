@@ -117,10 +117,11 @@ and only the game's own target is built, not anything else the build folder has 
 game exits, <code>rmp</code> exits with the game's code, so a crash is not reported as a
 success.</p>
 
-<p data-fw-grep="CMakeLists.txt::if\(NOT CMAKE_SYSTEM_NAME STREQUAL &quot;NetBSD&quot;\)\s+# NetBSD's linker does not process the GCC LTO bytecode stored in static"><code>rmp build</code> compiles without running and prints where the executable is:
+<p data-fw-grep="CMakeLists.txt::if\(RMP_IPO_SUPPORTED AND NOT CMAKE_SYSTEM_NAME STREQUAL &quot;NetBSD&quot;\)\s+# NetBSD's linker does not process the GCC LTO bytecode stored in static"><code>rmp build</code> compiles without running and prints where the executable is:
 <code>build/debug/</code>, the folder <code>rmp run</code> builds in too.
 <code>rmp build release</code> is the build players get: optimised, with link-time optimisation
-except on NetBSD, whose linker cannot read GCC's link-time objects in a static library, and reading
+except on NetBSD, whose linker cannot read GCC's link-time objects in a static library, and on a
+toolchain that cannot do it at all, which is built without it and says so; and reading
 its assets from the <code>resources/</code> shipped beside it rather than from the project.
 It puts the executable in <code>build/release/</code> and copies nothing next to it, so started from the
 project's root it falls back on the project's own <code>resources/</code>. Laid out the way a release
