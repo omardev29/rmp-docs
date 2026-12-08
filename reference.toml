@@ -64,6 +64,22 @@ doc = "What `rmp` builds for on Linux, whatever it would decide by itself: `1` f
 kind = "environment"
 read_in = ["tools/rmp.py"]
 doc = "`1` says you accept Microsoft's licence for its C runtime and Windows SDK, which `rmp build windows clang-cl` has xwin download into `~/.xwin` the first time. Unset, `rmp` asks on a terminal and refuses anywhere else; nothing is downloaded until the licence is accepted."
+[build_switches.RMP_REQUIRE_PROTOCOLS]
+kind = "environment"
+read_in = ["cmake/linux_protocols.cmake"]
+doc = "`1` turns a display protocol `[linux] protocol` names and the machine cannot build from a warning, with the binary built without it, into a failed configure. CI sets it, so what CI ships carries every protocol the file names."
+[build_switches.RMP_DEPLOY_SSH_KEY]
+kind = "environment"
+read_in = ["tools/rmp.py"]
+doc = "The private key `rmp deploy VERSION --ssh` logs in with: the key file's text, or base64 of it, as a CI secret holds it. Written to a file only this user can read for the run, and removed however the run ends; its value is never printed. Unset, `RMP_DEPLOY_SSH_KEY_FILE` or ssh-agent."
+[build_switches.RMP_DEPLOY_SSH_KEY_FILE]
+kind = "environment"
+read_in = ["tools/rmp.py"]
+doc = "The path of the private key `rmp deploy VERSION --ssh` logs in with, when `RMP_DEPLOY_SSH_KEY` is empty. Unset too, ssh-agent and the keys in `~/.ssh`."
+[build_switches.RMP_DEPLOY_SIGNING_KEY]
+kind = "environment"
+read_in = ["tools/rmp.py"]
+doc = "An SSH key that signs the `SHA256SUMS` of `rmp deploy VERSION --local` or `--ssh`, as `SHA256SUMS.sig`: a path, or the key itself. Unset, the sums are not signed, and the deploy says so."
 [build_switches.XWIN_DIR]
 kind = "environment"
 read_in = ["tools/rmp.py"]

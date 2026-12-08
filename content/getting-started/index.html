@@ -48,7 +48,8 @@ compiler. A Linux distribution's own <code>cmake</code> package can be older tha
 older CMake stops the first build before anything is compiled: <code>cmake --version</code> says
 which one you have.</li>
 <li><strong>git</strong>, to get the framework and to keep your game in.</li>
-<li>On a Linux desktop, the X11 development libraries.</li>
+<li>On a Linux desktop, the X11 development libraries — or Wayland's, for a game that speaks
+Wayland alone (<a href="/manual/platforms/desktop.html#protocols">Which display protocols</a>).</li>
 </ul>
 
 <h3 id="linux-packages">On Linux, in one command</h3>
@@ -89,6 +90,95 @@ Alpine ships <code>doas</code> rather than <code>sudo</code>:</p>
 <pre data-lang="shell">
 doas apk add build-base cmake samurai python3 git linux-headers \
     libx11-dev libxrandr-dev libxi-dev libxcursor-dev libxinerama-dev mesa-dev
+</pre>
+
+<h3 id="macos-packages">On macOS</h3>
+
+<p>Apple's command line tools bring clang and git; Homebrew brings the rest. macOS's own
+<code>python3</code> is older than 3.11, so Python comes from Homebrew too:</p>
+
+<pre data-lang="shell">
+xcode-select --install
+brew install cmake ninja python
+</pre>
+
+<h3 id="bsd-packages">On FreeBSD, OpenBSD and NetBSD</h3>
+
+<p>The three have a C++ compiler in their base system. Each command runs as root —
+<code>doas</code> or <code>su</code> where there is no <code>sudo</code>.</p>
+
+<p data-fw-grep="tools/install.sh::pkg:x11\) say libX11 libXrandr libXi libXcursor libXinerama libglvnd mesa-libs"><strong>FreeBSD</strong>,
+with the X11 libraries from packages:</p>
+
+<pre data-lang="shell">
+pkg install git python311 cmake ninja pkgconf \
+    libX11 libXrandr libXi libXcursor libXinerama libglvnd mesa-libs
+</pre>
+
+<p data-fw-grep="tools/install.sh::pkg_add:python \| pkg_add:python-new\) say python%3\.12"><strong>OpenBSD</strong>,
+whose X11 comes in its base sets (<code>xbase</code> and <code>xshare</code>, which OpenBSD's own
+installer offers):</p>
+
+<pre data-lang="shell">
+pkg_add git python%3.12 cmake ninja pkgconf
+</pre>
+
+<p data-fw-grep="tools/install.sh::pkgin:ninja\) say ninja-build"><strong>NetBSD</strong>, whose X11
+comes in its <code>xbase</code> and <code>xcomp</code> sets. In pkgsrc, <code>ninja</code> is an IRC
+client: the build tool is <code>ninja-build</code>. Without <code>pkgin</code>, <code>pkg_add</code>
+installs the same names:</p>
+
+<pre data-lang="shell">
+pkgin install git python312 cmake ninja-build pkgconf
+</pre>
+
+<h3 id="windows-packages">On Windows, natively</h3>
+
+<p>The framework is made to be developed on Windows itself — in PowerShell, in <code>cmd.exe</code>
+or in MSYS2's shell — with no WSL. <code>[dev] compiler</code> picks the compiler: Visual Studio's
+<code>cl</code> (<code>"msvc"</code>) or its <code>clang-cl</code>, LLVM's <code>clang</code>, or
+MinGW-w64's gcc (<code>"mingw"</code>, which is MSYS2's), for the builds you run while you work.
+One package manager is enough; each line installs git, Python,
+CMake, Ninja and a compiler.</p>
+
+<p data-fw-grep="tools/install.ps1::winget install --id Microsoft\.VisualStudio\.2022\.BuildTools -e --override"><strong>winget</strong>,
+which Windows 10 and 11 already have, with Visual Studio's Build Tools for the compiler:</p>
+
+<pre data-lang="powershell">
+winget install --id Git.Git -e
+winget install --id Python.Python.3.13 -e
+winget install --id Kitware.CMake -e
+winget install --id Ninja-build.Ninja -e
+winget install --id Microsoft.VisualStudio.2022.BuildTools -e --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
+winget install --id LLVM.LLVM -e    # only for [dev] compiler = "clang"
+</pre>
+
+<p>Build with <code>cl</code> or <code>clang-cl</code> from the <em>x64 Native Tools Command
+Prompt</em> that the Build Tools install, or from a PowerShell where Visual Studio's environment
+is loaded: that is where the compiler finds Windows' headers and libraries.</p>
+
+<p><strong>Scoop</strong>, with MinGW-w64's gcc, which needs no Visual Studio at all:</p>
+
+<pre data-lang="powershell">
+scoop install git python cmake ninja mingw
+</pre>
+
+<p><strong>Chocolatey</strong>, from an administrator's PowerShell. Its CMake is put on
+<code>PATH</code> only when asked:</p>
+
+<pre data-lang="powershell">
+choco install -y git python ninja mingw
+choco install -y cmake --installargs "ADD_CMAKE_TO_PATH=System"
+</pre>
+
+<p>or with Visual Studio's compiler in place of <code>mingw</code>:
+<code>choco install -y visualstudio2022buildtools visualstudio2022-workload-vctools</code>.</p>
+
+<p><strong>MSYS2</strong>, in its UCRT64 shell, with <code>[dev] compiler = "mingw"</code>:</p>
+
+<pre data-lang="shell">
+pacman -S --needed git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake \
+    mingw-w64-ucrt-x86_64-ninja mingw-w64-ucrt-x86_64-python
 </pre>
 
 <p>Or install nothing on the machine at all, and work inside the image CI builds in:

@@ -149,6 +149,22 @@ deploy</code> asks whether the repository is public when the line says <code>"ri
 private repository, or one it cannot tell, gets a warning that names <code>"cloud-v"</code>, and the
 tag is pushed all the same: the release ships, through the fallback if no board comes.</p>
 
+<h3 id="gitlab-paid-runners">GitLab's macOS runners: [ci] gitlab_paid_runners</h3>
+
+<p data-fw-grep="tools/configure.py::warn\(&quot;\[ci\] gitlab_paid_runners = true does nothing yet">CI runs on
+GitHub today. When the pipeline for GitLab is generated from the <code>.toml</code> as
+<code>ci.yml</code> is, <code>gitlab_paid_runners</code> says whether it also builds
+<code>macos</code> and <code>ios</code>: GitLab's macOS runners are hosted and paid, on its Premium
+and Ultimate plans, and a job that asks for a runner the plan does not have waits in the queue for
+ever. <code>false</code>, the default, leaves those two out of it; GitHub's macOS runners, free for a
+public repository, build them in <code>ci.yml</code> whatever the line says. Until that pipeline
+exists, <code>true</code> is accepted and <code>configure.py</code> says it does nothing yet.</p>
+
+<pre data-lang="toml">
+[ci]
+gitlab_paid_runners = false
+</pre>
+
 <h2>What each target gets</h2>
 
 <p>A target is <strong>booted</strong> when CI starts the game, lets it draw a bounded number of
@@ -260,6 +276,25 @@ Firebase Test Lab is configured.</li>
 <li>Nothing here plays your game. A game that boots and draws and is broken from its second screen
 on passes every gate. Test your game on the platforms you ship.</li>
 </ul>
+
+<h3 id="warnings">What a build left out: the warnings zip</h3>
+
+<p data-fw-grep=".github/workflows/ci.yml::run: python3 tools/build_warnings.py report degraded-in warnings --targets &quot;\$TARGETS&quot;">A
+build that cannot have something it asks for goes on without it and says so, where what it makes
+is still the game: a toolchain with no link-time optimisation, a hardening flag the compiler
+refuses, a display protocol the machine cannot build, a UPX that cannot be had. On a laptop that is
+a warning in the build's output. In CI it is also written down: every job that builds a target
+sends what its build left out, and the <code>warnings</code> job gathers it into one artifact,
+<code>warnings</code>, with a <code>.txt</code> per target — one line per thing that target went
+without, or a sentence that says there was nothing, or that its job never got that far. Every
+target that degraded is named on the run's page, line by line, so a release that shipped without
+LTO, or unpacked, is seen and not found in a log a month later.</p>
+
+<p>The job fails nothing: what degraded was still built. Where a degradation must not happen, the
+build itself refuses it — CI sets <code>RMP_REQUIRE_PROTOCOLS=1</code>, so a missing display
+protocol fails the Linux jobs, and inside the build image a UPX that is not the pinned one fails.
+A compiler's own warnings are not in the zip: only what the build left out. Android and iOS build
+through Gradle and Xcode, which record nothing, and their <code>.txt</code> says so.</p>
 
 <h2 id="size-budget">The size budget</h2>
 
@@ -379,7 +414,10 @@ built before, in the image.</p>
 <p>Pinning stops the world from breaking a build, and it also stops anyone from noticing that the
 world moved. The framework's own repository runs a <em>canary</em> every Monday: the same
 workflows against the newest build image, the newest runner images, the newest Xcode and the newest
-Mesa, to find what the next bump of the pins will break before anyone needs it. It runs only in
+Mesa, to find what the next bump of the pins will break before anyone needs it — and its
+<code>future</code> jobs build the framework with the newest toolchains there are, on Linux,
+Windows, macOS and the web, in configurations of the <code>.toml</code> that reach the edges
+(<a href="/framework/maintaining/long-term.html">Ten years and more</a>). It runs only in
 <code>omardev29/raylib_multiplatform</code>, and <code>rmp new</code> does not copy it into a game:
 a game's CI never runs it.</p>
 

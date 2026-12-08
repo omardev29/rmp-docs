@@ -64,6 +64,13 @@ installs it on this system: <code>apt</code>, <code>dnf</code>, <code>pacman</co
 Windows <code>winget</code>. The command is printed for you to run, as root where the system wants
 it; the installer never runs it.</p>
 
+<p>To install it all beforehand instead, the commands for every system are in
+<a href="/getting-started/index.html#linux-packages">Getting started</a>: each Linux family,
+<a href="/getting-started/index.html#macos-packages">macOS</a>,
+<a href="/getting-started/index.html#bsd-packages">FreeBSD, OpenBSD and NetBSD</a>, and
+<a href="/getting-started/index.html#windows-packages">Windows</a> — with winget, Scoop, Chocolatey or MSYS2,
+natively: the framework needs no WSL.</p>
+
 <p data-fw-grep="tools/install.sh::if \[ -n &quot;\$console&quot; \]; then\s+drm=yes[\s\S]*?need &quot;the DRM/KMS development headers&quot;">On
 a Linux console with no desktop, <code>rmp</code> builds games for DRM/KMS, straight to the screen,
 and the installer decides the same way: there it looks for the libdrm, GBM, EGL and OpenGL ES

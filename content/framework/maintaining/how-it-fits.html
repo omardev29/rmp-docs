@@ -169,9 +169,7 @@ after it; a full run with Android enabled adds Firebase Test Lab.
 an issue labelled <code>nightly-finding</code> per new failure;</li>
 <li><code>canary.yml</code>, every Monday: the same reusable workflows against the floating
 versions — the image's <code>:latest</code>, the newest runners, Xcode and Mesa — and a report of
-what is newer than every pin;</li>
-<li><code>autofix.yml</code>, after a red canary: an agent on the broken family's own runner that
-proposes a fix as a draft pull request.</li>
+what is newer than every pin.</li>
 </ul>
 
 <p><code>web-backends.yml</code> builds the web game once per <code>[web] backend</code> and checks
