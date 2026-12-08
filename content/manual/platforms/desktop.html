@@ -111,10 +111,16 @@ script, once (<code>Set-ExecutionPolicy -Scope CurrentUser RemoteSigned</code>).
 the command.</p>
 
 <p><code>[dev] compiler</code> picks the compiler for debug builds — yours, and the
-software-rendered check CI runs — and never for a release CI ships. On Windows that can be <code>"msvc"</code> or <code>"mingw"</code> as well as
-<code>"clang"</code> and <code>"gcc"</code>; <code>"mingw"</code> looks for
+software-rendered check CI runs — and never for a release CI ships. On Windows that can be
+<code>"msvc"</code>, <code>"clang-cl"</code> or <code>"mingw"</code> as well as
+<code>"clang"</code> and <code>"gcc"</code>, natively, with no WSL; <code>"mingw"</code> looks for
 <code>x86_64-w64-mingw32-gcc</code> before a plain <code>gcc</code>, which is what makes it work
-from MSYS2. <code>[dev] linker = "mold"</code> is refused on Windows, because mold writes Linux and
+from MSYS2, and <code
+data-fw-grep="tools/configure.py::hint = ' HINTS &quot;\$\{_TPL_VC\}/Tools/Llvm/x64/bin&quot;'">"clang-cl"</code>
+takes Visual Studio's own clang-cl, under <code>VCINSTALLDIR</code>, before LLVM's on
+<code>PATH</code> — run it from Visual Studio's x64 prompt, where Windows' headers and libraries
+are. <a href="/getting-started/index.html#windows-packages">On Windows, natively</a> has what to
+install. <code>[dev] linker = "mold"</code> is refused on Windows, because mold writes Linux and
 BSD executables only.</p>
 
 <h3>Saves, and compression</h3>

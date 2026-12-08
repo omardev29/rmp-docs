@@ -94,11 +94,20 @@ the image, and are reported, not enforced, outside it.</p>
 
 <aside class="callout"><span class="callout-title">Seen before you need it</span>
 <p data-fw-grep=".github/workflows/canary.yml::^  future:">The image path is proved every day by
-CI. The system path is proved every week by the canary's <code>future</code> job: the framework, the
+CI. The system path is proved every week by the canary's <code>future</code> jobs: the framework, the
 demo game's tests and a game <code>rmp new</code> makes, built in Fedora rawhide, Arch and Debian
-sid with what they ship that week, the newest CMake, and Python with every deprecation an error. A
-red there is the cheapest one you will ever fix: it comes years before a player's machine has that
-toolchain.</p></aside>
+sid with what they ship that week, on the newest Windows runner (Visual Studio's cl and clang-cl,
+LLVM's newest clang, MSYS2's newest gcc), on the newest macOS runner (its newest Xcode, Homebrew's
+LLVM) and with the newest Emscripten, the newest CMake, and Python with every deprecation an error.
+Each runs in configurations of the <code>.toml</code> that reach the edges: every compiler and
+backend a platform offers, Wayland alone, mold, lld, tcc. A red there is the cheapest one you will
+ever fix: it comes years before a player's machine has that toolchain.</p></aside>
+
+<p>And the builds CI makes say what they left out. Every degradation above is written down as well
+as said, and every run has a <code>warnings</code> artifact: a <code>.txt</code> per target, with
+one line per thing the build went without — link-time optimisation, a hardening flag, a display
+protocol, UPX — or a sentence that says there was nothing. The run's page names each target that
+degraded, so a release that shipped without LTO is seen, not found in a log.</p>
 
 <p>And a release needs neither CI nor GitHub: <code>rmp deploy 1.2.3 --local</code> makes every
 package the machine can make, with its checksums, and <code>--ssh</code> copies them to a server of

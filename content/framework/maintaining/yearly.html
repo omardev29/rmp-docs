@@ -39,11 +39,10 @@ and Windows runners, the newest Xcode and Mesa — and its report leads with wha
 pin and what it found, then the error. A red canary is the yearly round arriving early: it says
 which pin will break, before anyone needs to publish.</p>
 
-<p>After a red canary, <code>autofix.yml</code> starts an agent on the failing family's own runner
-that proposes a fix as a draft pull request. It can change the <code>versions</code> block, not the
-workflows — the token it has cannot push to <code>.github/workflows</code> — which is why every
-floating pin lives in <code>thirdparty/FROZEN_VERSIONS.md</code>. Its pull request is a proposal;
-it goes through review like any other.</p>
+<p>Nothing repairs a red canary by itself: the report is for whoever reads it. The fix is
+usually one line of the <code>versions</code> block, because every floating pin lives in
+<code>thirdparty/FROZEN_VERSIONS.md</code> rather than in the workflows, and
+<code>versions_check.sh</code> holds every workflow to it.</p>
 
 <aside class="callout warning"><span class="callout-title">Scheduled workflows stop</span>
 <p data-fw-grep=".github/workflows/canary.yml::# Mondays 04:00 UTC\. GitHub disables cron after 60 days of repository\n    # inactivity">GitHub
