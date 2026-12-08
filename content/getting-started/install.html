@@ -160,6 +160,15 @@ checks it, warnings as warnings. The framework's code and what it vendors — <c
 reports nothing in them: the framework's own CI builds and checks them. A Visual Studio newer than
 your clangd, or a MinGW flag clang does not know, is not an error in the editor either.</p>
 
+<p>clangd shows an error it found in a header on the line of your file that includes it, as
+“In included file: …”, and nothing in <code>.clangd</code> can say where a header lives. With the
+flags of the build the framework's headers have none, so one there is the clangd: older than your
+compiler and its standard library — Visual Studio's STL refuses any clang older than its own — or
+unable to ask gcc where its headers are. Run a clangd at least as new as your compiler: with Visual
+Studio's clang, the <code>clangd.exe</code> beside it in <code>VC\Tools\Llvm\x64\bin</code>; with
+gcc or MinGW, start clangd with <code>--query-driver=</code> and a pattern that matches the
+compiler's path, such as <code>--query-driver=C:/msys64/ucrt64/bin/*</code>.</p>
+
 <h2 id="in-the-build-image">In the build image, with Podman</h2>
 
 <p data-fw-grep="thirdparty/FROZEN_VERSIONS.md::^build_image_digest +sha256:[0-9a-f]{64}">The
@@ -178,6 +187,11 @@ Inside the container you are root, and that root is your own user outside, so wh
 your game's folder is yours. Install Podman from your system's packages
 (<code>apt</code>, <code>dnf</code>, <code>pacman</code> and <code>apk</code> all call it
 <code>podman</code>), then, from your game's folder:</p>
+
+<aside class="callout"><span class="callout-title">Never used Podman?</span><p>
+<a href="/getting-started/podman.html">A quick look at Podman</a> is all of it this framework needs:
+installing it rootless and checking that it is, the image, containers you throw away and containers
+you keep, leaving one running, starting it on its own, stopping it and removing every trace.</p></aside>
 
 <pre data-lang="shell">
 IMAGE=ghcr.io/omardev29/raylib-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
@@ -198,11 +212,43 @@ folder is <code>/work</code> inside it. Build and test there with the game's own
 ./rmp build windows
 </pre>
 
-<p>A few things worth knowing. <code>--init</code> is not optional: without an init process a game
-started as the container's first process does not stop when asked. <code>:Z</code> labels the folder
-for SELinux, where the system has it (Fedora does), and changes nothing where it does not. The build
-folders remember the path they were configured from, <code>/work</code> inside the container, so
-CMake refuses one made outside it, and the other way round: build in one place, or
+<p>What each piece of those four lines does:</p>
+
+<table>
+<thead><tr><th>Piece</th><th>What it does, and why it is there</th></tr></thead>
+<tbody>
+<tr><td><code>IMAGE=…@$(sed …)</code></td><td>The image by its digest, read from your game's
+<code>thirdparty/FROZEN_VERSIONS.md</code>: exactly the image this game's CI builds in. A tag can
+point at another image tomorrow; a digest cannot.</td></tr>
+<tr><td><code>podman pull "$IMAGE"</code></td><td>Downloads it, once. Every container made from it
+afterwards starts at once.</td></tr>
+<tr><td><code>podman create</code></td><td>Makes a container from the image and keeps it, without
+starting it. <code>podman run --rm</code> instead makes one that is gone when it stops.</td></tr>
+<tr><td><code>--name my-game-dev</code></td><td>The name you start, enter, stop and remove it by.
+Any name will do; one per game keeps them apart.</td></tr>
+<tr><td><code>-it</code></td><td><code>-i</code> keeps its input open and <code>-t</code> gives it a
+terminal: what a shell you type into needs.</td></tr>
+<tr><td><code>--init</code></td><td>Puts a small init process first in the container, which passes
+signals on and collects finished processes. Not optional: without it, a game started as the
+container's first process does not stop when asked, and neither does
+<code>xvfb-run</code>.</td></tr>
+<tr><td><code>-v "$PWD":/work:Z</code></td><td>Your game's folder, the one you are in, appears in
+the container as <code>/work</code>: the same files on both sides, so you edit outside and build
+inside. <code>:Z</code> labels it for SELinux, where the system has it (Fedora does), so the
+container may read and write it, and changes nothing where it does not. Give it your game's folder,
+never your home folder or a system one: the label goes on everything inside.</td></tr>
+<tr><td><code>-w /work</code></td><td>Starts the container's commands in <code>/work</code>, your
+game.</td></tr>
+<tr><td><code>"$IMAGE" bash</code></td><td>The image to make it from, and the command it runs: a
+shell.</td></tr>
+<tr><td><code>podman start -ai my-game-dev</code></td><td>Starts it, <code>-a</code> attached to
+its terminal and <code>-i</code> with your keyboard on its input: you are in its shell, and
+<code>exit</code> stops it.</td></tr>
+</tbody>
+</table>
+
+<p>The build folders remember the path they were configured from, <code>/work</code> inside the
+container, so CMake refuses one made outside it, and the other way round: build in one place, or
 <code>./rmp clean</code> when you move.</p>
 
 <p>The game's window needs a display. On a Linux desktop, X11 or Wayland with XWayland, give the
@@ -210,6 +256,29 @@ container yours when you create it — <code>-e DISPLAY -v /tmp/.X11-unix:/tmp/.
 --device /dev/dri --security-opt label=disable</code> — and <code>./rmp run</code> opens on your
 screen. With no display to give, the next section's container brings a desktop of its own, in the
 browser.</p>
+
+<pre data-lang="shell">
+podman create --name my-game-dev -it --init \
+    -v "$PWD":/work:Z -w /work \
+    -e DISPLAY -v /tmp/.X11-unix:/tmp/.X11-unix \
+    --device /dev/dri --security-opt label=disable \
+    "$IMAGE" bash
+</pre>
+
+<table>
+<thead><tr><th>Piece</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>-e DISPLAY</code></td><td>Hands the container your <code>DISPLAY</code>, the name of
+your X server, so the game knows where to open its window.</td></tr>
+<tr><td><code>-v /tmp/.X11-unix:/tmp/.X11-unix</code></td><td>The X server's socket, the door the
+window goes through.</td></tr>
+<tr><td><code>--device /dev/dri</code></td><td>Your graphics card, for OpenGL in hardware. Without
+it the game still draws, with the processor.</td></tr>
+<tr><td><code>--security-opt label=disable</code></td><td>Lifts SELinux's separation for this
+container, which would keep it away from the X socket and the graphics card; the rest of rootless
+Podman's isolation stays. Changes nothing where SELinux is off.</td></tr>
+</tbody>
+</table>
 
 <h2 id="in-a-container">In a container, nothing installed</h2>
 
