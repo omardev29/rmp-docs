@@ -6,7 +6,7 @@ order: 20
 <h1>The repository</h1>
 
 <p class="lede">The framework is one repository,
-<a href="https://github.com/omardev29/raylib_multiplatform">omardev29/raylib_multiplatform</a>. It
+<a href="https://github.com/omardev29/rmp">omardev29/rmp</a>. It
 is also the template every game is made from, so it holds two kinds of thing side by side: what a
 game gets, and what only the framework needs to check itself. Knowing which is which is most of
 knowing where a change goes.</p>
@@ -14,7 +14,7 @@ knowing where a change goes.</p>
 <h2 id="beside-it">The repositories beside it</h2>
 
 <dl>
-<dt><a href="https://github.com/omardev29/raylib_multiplatform">raylib_multiplatform</a></dt>
+<dt><a href="https://github.com/omardev29/rmp">rmp</a></dt>
 <dd>The framework: the library, its tests, its examples, its tools and its CI. Every code change
 goes here.</dd>
 <dt><a href="https://github.com/omardev29/rmp-docs">rmp-docs</a></dt>
@@ -46,7 +46,7 @@ test or workflow of the framework reads it, and a change to the framework never 
 <tr><td><code>.github/workflows/</code></td><td><code>ci.yml</code>, which runs on every push to <code>main</code> and every pull request, and the reusable <code>_*.yml</code> per platform it calls; <code>deep.yml</code>, the nightly and weekly search; <code>canary.yml</code>, a weekly build against the versions the framework is not pinned to; and <code>web-backends.yml</code>.</td></tr>
 <tr><td><code>raymob/</code>, <code>ios/</code></td><td>The Android and iOS projects, partly generated from the <code>.toml</code>.</td></tr>
 <tr><td><code>resources/</code>, <code>branding/</code></td><td>The demo game's assets and its icon.</td></tr>
-<tr><td>The root</td><td><code>raylib_multiplatform.toml</code>, <code>CMakeLists.txt</code>, <code>CMakePresets.json</code>, the launchers <code>rmp</code>, <code>rmp.ps1</code> and <code>rmp.cmd</code>; <code>README.md</code> and <code>TECHNICAL.md</code>, the framework's own notes; <code>CLAUDE.md</code> and <code>.claude/</code>, the same rules for an agent; <code>.clang-format</code> and <code>.clang-tidy</code>.</td></tr>
+<tr><td>The root</td><td><code>rmp.toml</code>, <code>CMakeLists.txt</code>, <code>CMakePresets.json</code>, the launchers <code>rmp</code>, <code>rmp.ps1</code> and <code>rmp.cmd</code>; <code>README.md</code> and <code>TECHNICAL.md</code>, the framework's own notes; <code>CLAUDE.md</code> and <code>.claude/</code>, the same rules for an agent; <code>.clang-format</code> and <code>.clang-tidy</code>.</td></tr>
 </tbody>
 </table>
 

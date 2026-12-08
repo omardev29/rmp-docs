@@ -1,6 +1,6 @@
 # rmp-docs
 
-The documentation site of [raylib_multiplatform](https://github.com/omardev29/raylib_multiplatform),
+The documentation site of [rmp](https://github.com/omardev29/rmp),
 built from plain HTML fragments and from the framework's own headers, by one standard-library
 Python script, and checked against the framework at the commit in `FRAMEWORK_REF`.
 
@@ -14,7 +14,7 @@ bash tests/mutation/run.sh run          # mutation testing of tools/rmpdocs, in 
                                         # build image (RMP_FRAMEWORK must have tools/mutation_report.py)
 ```
 
-The framework is read from `--framework PATH`, `$RMP_FRAMEWORK`, or `../raylib_multiplatform`.
+The framework is read from `--framework PATH`, `$RMP_FRAMEWORK`, or `../rmp`.
 
 | Folder | Holds |
 | --- | --- |

@@ -156,7 +156,7 @@ its comment in the file says, and is held to the same rule until a run replaces 
 
 <h2 id="sanitizers">Every debug build, under the sanitizers</h2>
 
-<p data-fw-grep="raylib_multiplatform.toml::^sanitize = \[&quot;address&quot;, &quot;undefined&quot;\]">A
+<p data-fw-grep="rmp.toml::^sanitize = \[&quot;address&quot;, &quot;undefined&quot;\]">A
 test asserts what it can see, and a mistake in memory or in arithmetic often gives it nothing to
 see: a read one past
 the end that finds a zero, a use of freed memory that still holds the old value, a signed overflow
@@ -313,7 +313,7 @@ is not among them: it needs optimisation, and a debug build has none.</p>
 
 <h3 id="sanitizer-cost">What they cost</h3>
 
-<p data-fw-grep="raylib_multiplatform.toml::-- memory nobody freed, reported at exit\. About three times as\n#              slow \(the framework's unit tests: 5\.5 s, then 18\.6 s\) and two\n#              to three times the memory\.">AddressSanitizer
+<p data-fw-grep="rmp.toml::-- memory nobody freed, reported at exit\. About three times as\n#              slow \(the framework's unit tests: 5\.5 s, then 18\.6 s\) and two\n#              to three times the memory\.">AddressSanitizer
 is the expensive one. The framework's unit tests take 5.5 seconds without it and 18.6 with it,
 3.4 times as long, and the framework's <code>.toml</code> puts its memory at two to three times;
 UndefinedBehaviorSanitizer is cheap.
@@ -358,7 +358,7 @@ want your own game's mistakes found where they happen instead of where they cras
 sanitize = ["address", "undefined"]
 </pre>
 
-<p data-fw-grep="raylib_multiplatform.toml::# thread, memory, leak, hwaddress, integer, implicit-conversion and fuzzer are\n# refused, each with its reason\.">Those
+<p data-fw-grep="rmp.toml::# thread, memory, leak, hwaddress, integer, implicit-conversion and fuzzer are\n# refused, each with its reason\.">Those
 two are the ones that work on a game as it is, with the system's own libraries left
 uninstrumented. <a href="/reference/configuration.html#dev-sanitize"><code>[dev] sanitize</code></a>
 refuses the others by name, each with its reason — <code>thread</code>, <code>memory</code>,
@@ -370,7 +370,7 @@ refuses the others by name, each with its reason — <code>thread</code>, <code>
 sanitize = ["address", "thread"]
 </pre>
 
-<p data-fw-grep="raylib_multiplatform.toml::MSVC\n# has address and not undefined, MinGW's GCC has neither, OpenBSD has no\n# address; configure\.py refuses those\.">It
+<p data-fw-grep="rmp.toml::MSVC\n# has address and not undefined, MinGW's GCC has neither, OpenBSD has no\n# address; configure\.py refuses those\.">It
 also refuses what a platform cannot give: <code>undefined</code> with
 <code>[dev] compiler = "msvc"</code>, any sanitizer with <code>"mingw"</code>, whose GCC ships no
 runtime, and <code>address</code> on OpenBSD, whose clang has none.</p>
@@ -588,7 +588,7 @@ runs it.</dd>
 
 <h3 id="no-secrets">No secret in the repository</h3>
 
-<p data-fw-grep="raylib_multiplatform.toml::\[deploy\.itch\]\n# Leave empty to skip publishing\. The API key is a GitHub secret\n# \(BUTLER_API_KEY\), never here\.">The
+<p data-fw-grep="rmp.toml::\[deploy\.itch\]\n# Leave empty to skip publishing\. The API key is a GitHub secret\n# \(BUTLER_API_KEY\), never here\.">The
 <code>.toml</code> is committed with the game, so it holds no secret: every key, password and token
 CI needs is a GitHub secret, set in the repository's settings.
 <a href="/publishing/ci.html#secrets-and-variables">Secrets and variables</a> lists them, and
@@ -598,10 +598,10 @@ every one is optional.</p>
 anyone can download:</p>
 
 <ul>
-<li data-fw-grep="raylib_multiplatform.toml::# Obfuscation, not security: the password ends up inside the binary\."><a href="/reference/configuration.html#resources-rres_password"><code>[resources] rres_password</code></a>
+<li data-fw-grep="rmp.toml::# Obfuscation, not security: the password ends up inside the binary\."><a href="/reference/configuration.html#resources-rres_password"><code>[resources] rres_password</code></a>
 encrypts a release's resource pack. It keeps casual unpacking of the game's assets inconvenient,
 and nothing more.</li>
-<li data-fw-grep="raylib_multiplatform.toml::The key is derived from\n#   \[project\] name, so it lives in the binary: that stops a text editor, not a\n#   determined player,"><a href="/reference/configuration.html#save-encrypt"><code>[save] encrypt</code></a>
+<li data-fw-grep="rmp.toml::The key is derived from\n#   \[project\] name, so it lives in the binary: that stops a text editor, not a\n#   determined player,"><a href="/reference/configuration.html#save-encrypt"><code>[save] encrypt</code></a>
 seals a save with a key derived from <code>[project] name</code>. That stops a text editor, not a
 determined player.</li>
 </ul>

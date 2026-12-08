@@ -263,7 +263,7 @@ class TransformCounterexamples(unittest.TestCase):
     the markup a browser would read as something else."""
 
     def test_a_page_whose_comment_a_browser_would_end_early(self):
-        framework = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "raylib_multiplatform"))
+        framework = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "rmp"))
         if not (framework / "include" / "rmp").is_dir():
             self.skipTest("no framework checkout: set RMP_FRAMEWORK")
         site = load("site")

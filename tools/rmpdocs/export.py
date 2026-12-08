@@ -221,7 +221,7 @@ def bundle(site) -> dict[str, bytes]:
 
     # llms.txt: the index, each page by its Markdown.
     lines = [f"# {title}", "",
-             "> The documentation of raylib_multiplatform, a C++20 framework for shipping "
+             "> The documentation of rmp, a C++20 framework for shipping "
              "raylib games to every platform. Each link is one page as Markdown; "
              f"{base}llms-full.txt is all of them in one text.", ""]
     current = None
@@ -318,7 +318,7 @@ def print_page(site, order, base: str) -> str:
 <p class="print-hint">The whole manual in one page. Print it, or choose <em>Save as PDF</em> as the
 printer. The API reference stays on the site: <a href="{base}reference/index.html">{base}reference/</a>.</p>
 <h1>{html.escape(title)}</h1>
-<p>{html.escape(base)} &mdash; documents raylib_multiplatform at {html.escape(site.ref[:8])}.</p>
+<p>{html.escape(base)} &mdash; documents rmp at {html.escape(site.ref[:8])}.</p>
 <ol class="print-contents">{"".join(contents)}</ol>
 {"".join(parts)}
 </body>

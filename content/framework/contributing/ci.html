@@ -17,7 +17,7 @@ page adds what only the framework runs.</p>
 <h2 id="paths">The paths a run takes</h2>
 
 <p>Four things start a run of <code>ci.yml</code>, and every run begins with the <code>config</code>
-job, which reads <code>raylib_multiplatform.toml</code> once and hands every other job the same
+job, which reads <code>rmp.toml</code> once and hands every other job the same
 answers: the targets, whether this is the full matrix, whether this is the framework or a game, and
 where <code>linux-riscv64-glibc</code> is built. From there a run branches three ways: the checks,
 which only the framework's repository runs (but <code>lint</code>, which a game runs too, and

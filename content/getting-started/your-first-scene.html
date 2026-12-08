@@ -18,7 +18,7 @@ reading once:</p>
 <pre data-include="src/main.cpp"></pre>
 
 <p><a href="ref:RMP_GAME"><code>RMP_GAME</code></a> is the whole program. It opens the window
-described in <code>raylib_multiplatform.toml</code>, enters the scene you name, runs it every
+described in <code>rmp.toml</code>, enters the scene you name, runs it every
 frame, and closes everything on the way out. There is no <code>InitWindow()</code> and no frame
 loop in your code because the platforms do not agree on who owns the loop: on the desktop it is a
 <code>while</code> in <code>main()</code>, in the browser it is the browser, and on iOS it is
@@ -33,9 +33,9 @@ type means a typo is a compile error instead.</p>
 <h2>Name the game</h2>
 
 <p><code>rmp new</code> named the window after the folder. Give the game its real name in
-<code>raylib_multiplatform.toml</code>, under <code>[window]</code>:</p>
+<code>rmp.toml</code>, under <code>[window]</code>:</p>
 
-<pre data-lang="toml" data-project="my_game" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-project="my_game" data-file="rmp.toml">
 [window]
 title = "Coin Rabbit"
 </pre>

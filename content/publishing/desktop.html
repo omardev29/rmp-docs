@@ -152,7 +152,7 @@ included</td></tr>
 </tbody>
 </table>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [save]
 portable = true
 </pre>
@@ -200,7 +200,7 @@ them.</p>
 
 <p><code>[linux] glibc</code> is the oldest glibc the shipped binary may ask for:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [linux]
 glibc = "2.31"
 </pre>
@@ -213,7 +213,7 @@ naming the symbols. The game's own code is the same either way; this is a compat
 not a behaviour change. <code>""</code> builds against whatever the build machine has, which is
 right for a local build and wrong for a release. A version outside 2.17–2.99 is refused:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml" data-expect="reject">
+<pre data-lang="toml" data-file="rmp.toml" data-expect="reject">
 [linux]
 glibc = "2.16"
 </pre>
@@ -227,7 +227,7 @@ built that way and checked. The rest are built differently:</p>
 is the build machine's. Its job prints the floor the binary really has, on every run.</li>
 <li data-fw-grep=".github/workflows/_linux.yml::# Held to its OWN floor, not \[linux\] glibc's\. This target is\n      # cross-compiled with the image's riscv64 GNU toolchain[\s\S]*?run: bash tools/glibc_check\.sh build/release/\$\{\{ inputs\.project_name \}\} 2\.38\n\n      # The hardening[\s\S]*?- name: Test \(static\) — binary exists, is RISC-V ELF"><strong><code>linux-riscv64-glibc</code></strong> is built with the cross compiler in CI's
 image against that image's own riscv64 glibc, Ubuntu 24.04's, so <code>[linux] glibc</code> does
-not reach it. <span data-fw-grep="raylib_multiplatform.toml::linux-riscv64-glibc is cross-compiled with the distribution's GNU\n#        toolchain against Ubuntu 24\.04's glibc, and needs glibc 2\.38 or newer\n#        \(Ubuntu 24\.04, Debian 13 and Fedora 39 have it; Debian 12 and Ubuntu\n#        22\.04 do not\)">It needs glibc 2.38 or newer: Ubuntu 24.04, Debian 13 and Fedora 39 have
+not reach it. <span data-fw-grep="rmp.toml::linux-riscv64-glibc is cross-compiled with the distribution's GNU\n#        toolchain against Ubuntu 24\.04's glibc, and needs glibc 2\.38 or newer\n#        \(Ubuntu 24\.04, Debian 13 and Fedora 39 have it; Debian 12 and Ubuntu\n#        22\.04 do not\)">It needs glibc 2.38 or newer: Ubuntu 24.04, Debian 13 and Fedora 39 have
 it, Debian 12 and Ubuntu 22.04 do not.</span> Its job holds it to that floor of its own and fails
 if the binary ever asks for more, naming the symbols that do.</li>
 <li><strong><code>linux-x64-musl</code></strong> has no glibc to ask for.</li>
@@ -275,7 +275,7 @@ rendering on every player.</li>
 Apple silicon and Intel Macs, next to its <code>resources/</code> folder. It is a plain executable,
 not an <code>.app</code> bundle. CI checks both slices are in the file.</p>
 
-<p data-fw-grep="raylib_multiplatform.toml::The app icon on Android, iOS and\n# Windows comes out of this one file[\s\S]*?The other\n# targets ship a bare executable \(macOS, Linux, the BSDs\) or a page \(web\), with\n# no icon of their own to make from it\.">Like the Linux and BSD executables, it carries no icon:
+<p data-fw-grep="rmp.toml::The app icon on Android, iOS and\n# Windows comes out of this one file[\s\S]*?The other\n# targets ship a bare executable \(macOS, Linux, the BSDs\) or a page \(web\), with\n# no icon of their own to make from it\.">Like the Linux and BSD executables, it carries no icon:
 <code>[icon] source</code> makes the app icon of Windows, Android and iOS only, because the
 other targets ship a bare executable or a page, with no icon of their own to make from it.</p>
 
@@ -314,14 +314,14 @@ and not on itch.io, which has no BSD platform.</p>
 
 <h2 id="compressing-with-upx">Compressing with UPX</h2>
 
-<p data-fw-grep="raylib_multiplatform.toml::1 234 656 bytes\n# down to 365 836, a 70 % cut">UPX
+<p data-fw-grep="rmp.toml::1 234 656 bytes\n# down to 365 836, a 70 % cut">UPX
 compresses an executable into one that unpacks itself in memory when it starts, at the cost of a
 few milliseconds at every launch. On this framework's own game, built the way CI builds it, it
 takes <code>linux-x64-glibc</code> from 1 234 656 bytes to 365 836, 70% smaller,
 and <code>linux-x64-glibc-drm</code>, which links its graphics libraries instead of carrying them,
 58%. <code>[upx]</code> says which targets get it:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [upx]
 enabled  = ["linux"]
 disabled = ["linux-arm64-glibc-drm"]
@@ -350,7 +350,7 @@ an error that says it, not a setting that quietly does nothing:</p>
 .toml, at its line — on your machine, in <code>rmp test config</code>, long before a release would
 package anything:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml" data-expect="reject">
+<pre data-lang="toml" data-file="rmp.toml" data-expect="reject">
 [upx]
 enabled = ["macos"]
 </pre>
@@ -358,7 +358,7 @@ enabled = ["macos"]
 <p>So does a name that is no target or group at all, and that message lists every name
 <code>[upx]</code> knows:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml" data-expect="reject">
+<pre data-lang="toml" data-file="rmp.toml" data-expect="reject">
 [upx]
 enabled = ["linux-x64"]
 </pre>
@@ -378,7 +378,7 @@ releases. Above 768 it is refused, and so is a value below 1, since that would s
 emptying <code>enabled</code> says that better:</li>
 </ul>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml" data-expect="reject">
+<pre data-lang="toml" data-file="rmp.toml" data-expect="reject">
 [upx]
 max_size_mb = 0
 </pre>
@@ -387,7 +387,7 @@ max_size_mb = 0
 <code>upx -t</code> before it goes into the zip. The version is pinned with a checksum in
 <code>thirdparty/FROZEN_VERSIONS.md</code>.</p>
 
-<p data-fw-grep="raylib_multiplatform.toml::THE DEFAULT IS EXACTLY THE TARGETS WHOSE PACKED BINARY CI STARTS\. Each of\n# these four jobs unzips the archive it ships">The
+<p data-fw-grep="rmp.toml::THE DEFAULT IS EXACTLY THE TARGETS WHOSE PACKED BINARY CI STARTS\. Each of\n# these four jobs unzips the archive it ships">The
 default is exactly the targets whose packed binary CI starts. Each of those four jobs unzips the
 archive it ships, compressed, starts what is in it and checks it draws:
 <code>linux-x64-glibc</code> on every push, under a virtual X server; and on a full run

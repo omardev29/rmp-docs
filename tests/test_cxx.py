@@ -151,7 +151,7 @@ class FrameworkHeadersTest(unittest.TestCase):
     """Every header of the framework reads, without an error."""
 
     def test_every_header_reads(self):
-        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "raylib_multiplatform"))
+        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "rmp"))
         headers = sorted((fw / "include" / "rmp").glob("*.h"))
         if not headers:
             self.skipTest("no framework checkout next to rmp-docs")

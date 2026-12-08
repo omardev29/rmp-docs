@@ -46,13 +46,13 @@ alone, also fails when the line moves to another function.</p>
 <h2 id="running-the-checks">Running the checks</h2>
 
 <p>Clone the site next to the framework: it looks for the framework in
-<code>../raylib_multiplatform</code>, or wherever the environment variable RMP_FRAMEWORK or the
+<code>../rmp</code>, or wherever the environment variable RMP_FRAMEWORK or the
 option <code>--framework</code> says. The compile checks read the framework's compile commands, so
 configure them once:</p>
 
 <pre data-lang="shell">
 git clone https://github.com/omardev29/rmp-docs ~/rmp-docs
-(cd ~/raylib_multiplatform &amp;&amp; python3 tools/configure.py &amp;&amp; cmake --preset lint)
+(cd ~/rmp &amp;&amp; python3 tools/configure.py &amp;&amp; cmake --preset lint)
 cd ~/rmp-docs
 python3 tools/build.py check
 python3 tools/build.py check --tier compile
@@ -88,9 +88,9 @@ makes untrue, as part of the same piece of work:</p>
 change made untrue that no check could see. Search the site for the name you changed.</li>
 <li>Move <code>FRAMEWORK_REF</code> to the framework's commit, with the framework checked out at it:
 <pre data-lang="shell">
-git -C ../raylib_multiplatform fetch origin
-git -C ../raylib_multiplatform switch --detach origin/main
-git -C ../raylib_multiplatform rev-parse HEAD &gt; FRAMEWORK_REF
+git -C ../rmp fetch origin
+git -C ../rmp switch --detach origin/main
+git -C ../rmp rev-parse HEAD &gt; FRAMEWORK_REF
 </pre>
 </li>
 <li>Run the checks above until they pass, and look at the pages you changed with

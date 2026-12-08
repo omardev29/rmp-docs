@@ -1,12 +1,12 @@
 <!--
 title: What you get
 nav: What you get
-description: Everything raylib_multiplatform gives a game, in one page: the platforms, the framework on top of raylib, the tools, the checks and the way to ship.
+description: Everything rmp gives a game, in one page: the platforms, the framework on top of raylib, the tools, the checks and the way to ship.
 order: 2
 -->
 <h1>What you get</h1>
 
-<p class="lede">raylib_multiplatform takes a game written once in C++20 on top of
+<p class="lede">rmp takes a game written once in C++20 on top of
 <a href="https://www.raylib.com/">raylib</a> to {{count:targets}} targets — Windows, Linux, macOS,
 the web, Android, iOS and the three BSDs — and proves on every commit that each build works: CI
 builds every one of them, boots the ones its runners can run, and checks that they put pixels on
@@ -165,7 +165,7 @@ rmp deploy 1.2.3         # tag a release: CI builds every target and publishes t
 </pre>
 
 <ul>
-<li><strong>One config file</strong>, <code>raylib_multiplatform.toml</code>: the name, the window,
+<li><strong>One config file</strong>, <code>rmp.toml</code>: the name, the window,
 the app ids and which targets to build. It generates the CMake, Gradle and Xcode inputs, so they
 cannot drift apart, and a mistake in it fails in a second with the exact line, what is wrong and
 what to write instead. <a href="/manual/basics/configuration.html">Configuration</a>.</li>

@@ -12,7 +12,7 @@
 # verdict is the framework's own tools/mutation_report.py reading what
 # mutmut wrote (its .meta files, never what it printed): one checker, for
 # the framework and for its documentation. The framework is RMP_FRAMEWORK,
-# or ../raylib_multiplatform, as everywhere else here.
+# or ../rmp, as everywhere else here.
 #
 #   bash tests/mutation/run.sh run [MODULE]      mutate, run the tests, check the floor
 #   bash tests/mutation/run.sh resume [MODULE]   go on with a run that was stopped, then check
@@ -44,11 +44,11 @@ usage() {
 }
 
 framework() {
-  local fw="${RMP_FRAMEWORK:-../raylib_multiplatform}"
+  local fw="${RMP_FRAMEWORK:-../rmp}"
   # Said on stderr: this runs inside $(...), which keeps stdout.
   if [ ! -f "$fw/tools/mutation_report.py" ]; then
     echo "FAIL: no tools/mutation_report.py in the framework at '$fw': set RMP_FRAMEWORK to a" >&2
-    echo "      checkout of raylib_multiplatform that has it (the deep test campaign, phase 16)." >&2
+    echo "      checkout of rmp that has it (the deep test campaign, phase 16)." >&2
     exit 1
   fi
   (cd "$fw" && pwd)

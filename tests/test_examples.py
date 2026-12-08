@@ -66,7 +66,7 @@ class LoadTest(unittest.TestCase):
     def test_the_real_framework_and_examples_toml_agree(self):
         import os
         import tomllib
-        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "raylib_multiplatform"))
+        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "rmp"))
         if not (fw / "examples").is_dir():
             self.skipTest("no framework next to rmp-docs")
         conf = tomllib.loads((DOCS / "examples.toml").read_text())

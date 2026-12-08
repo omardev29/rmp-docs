@@ -17,7 +17,7 @@ only when it wants to quit or keep something across scenes.</p>
 <pre data-lang="cpp" data-include="src/main.cpp"></pre>
 
 <p><a href="ref:RMP_GAME"><code>RMP_GAME</code></a> takes the type of the first scene. It opens the
-window from <code>[window]</code> in <code>raylib_multiplatform.toml</code>, then makes that scene and
+window from <code>[window]</code> in <code>rmp.toml</code>, then makes that scene and
 puts it on the stack, runs the stack every frame, and shuts everything down when the game ends.
 The window is open before the scene is made, so a texture, a font or a sheet among the scene's
 members loads exactly as one in <code>_ready()</code> does. There is no <code>InitWindow()</code>, no
@@ -182,7 +182,7 @@ design fits:</p>
 </tbody>
 </table>
 
-<p data-fw-grep="raylib_multiplatform.toml::A \.toml\n# without this line gets &quot;none&quot;\.\nstretch = &quot;letterbox&quot;">The
+<p data-fw-grep="rmp.toml::A \.toml\n# without this line gets &quot;none&quot;\.\nstretch = &quot;letterbox&quot;">The
 framework's <code>.toml</code> says <code>letterbox</code>, and so does every game
 <code>rmp new</code> makes from it. A <code>.toml</code> without the line gets <code>none</code>.</p>
 

@@ -14,7 +14,7 @@ writes into too.</p>
 <p>Most of the framework's warnings about a game are said once, however many frames they happen in.
 With <code>[dev] strict = true</code> the first one stops a debug build instead, in the debugger, at
 the line that caused it, saying <samp>[dev] strict = true: the diagnostic above is fatal in a debug
-build. Fix it, or set strict = false in raylib_multiplatform.toml.</samp> A release build never
+build. Fix it, or set strict = false in rmp.toml.</samp> A release build never
 stops for one.</p>
 
 <h2>Before anything builds</h2>
@@ -45,7 +45,7 @@ well, and on a Linux console with no desktop the DRM/KMS ones in their place —
 
 <h3><code>rmp</code> does nothing outside a game</h3>
 
-<p><samp>rmp: not inside a project</samp> means there is no <code>raylib_multiplatform.toml</code>
+<p><samp>rmp: not inside a project</samp> means there is no <code>rmp.toml</code>
 in the folder or above it. <code>rmp</code> works from anywhere inside a game; <code>rmp new
 my_game</code> makes one.</p>
 

@@ -5,7 +5,7 @@ A block in a tutorial page says which project and which file it is:
     <pre data-lang="cpp" data-project="my_game" data-file="src/scenes/play.cpp">
 
 The block is that whole file at that step: it replaces whatever an earlier
-step put there. A toml block with data-file="raylib_multiplatform.toml" holds
+step put there. A toml block with data-file="rmp.toml" holds
 only the keys it changes, under their [section]; the step sets those keys.
 
 `build.py check --tier project` makes the project with the framework's own
@@ -95,7 +95,7 @@ def apply(project: Path, step: Step, framework: Path | None = None) -> None:
             target.parent.mkdir(parents=True, exist_ok=True)
             shutil.copy(source, target)
             continue
-        if f.lang == "toml" and f.path == "raylib_multiplatform.toml":
+        if f.lang == "toml" and f.path == "rmp.toml":
             target.write_text(set_toml_keys(target.read_text(encoding="utf-8"), f.code),
                               encoding="utf-8")
             continue

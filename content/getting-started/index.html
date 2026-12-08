@@ -5,7 +5,7 @@ order: 1
 -->
 <h1>Getting started</h1>
 
-<p class="lede">raylib_multiplatform is a C++20 framework for making a game once and shipping it to
+<p class="lede">rmp is a C++20 framework for making a game once and shipping it to
 {{count:targets}} targets — Windows, Linux, macOS, the web, Android, iOS and the three BSDs — on
 top of <a href="https://www.raylib.com/">raylib</a>, with CI that builds every one of them and
 proves they draw. <code>rmp</code> is its one command: it makes a game, builds it, runs it, tests it
@@ -249,7 +249,7 @@ places:</p>
 <tr><td><code>resources/</code></td><td>Pictures and sounds, loaded by name. <code>rabbit.png</code> is the one on the menu.</td></tr>
 <tr><td><code>tests/game/</code></td><td>Tests of your game, run with no window by <code>rmp test unit</code>. It starts with one, of the menu.</td></tr>
 <tr><td><code>branding/icon.png</code></td><td>The app's icon: the Android and iOS icons, and the one inside the Windows <code>.exe</code>, are all made from this one picture. It is not in <code>resources/</code> because the game never loads it.</td></tr>
-<tr><td><code>raylib_multiplatform.toml</code></td><td>The game's name, its window, its app ids and which platforms to build.</td></tr>
+<tr><td><code>rmp.toml</code></td><td>The game's name, its window, its app ids and which platforms to build.</td></tr>
 </tbody>
 </table>
 
@@ -257,7 +257,7 @@ places:</p>
 Every other <code>.cpp</code> under <code>src/</code>, in any folder, is compiled without being
 listed anywhere: adding a file to the game touches no build file.</p>
 
-<p>The new game's <code>raylib_multiplatform.toml</code> has your game's name in it, and app ids
+<p>The new game's <code>rmp.toml</code> has your game's name in it, and app ids
 that start with <code>com.example.</code>. Set real ones before your first release:
 <code>rmp deploy</code> refuses to tag a release while they are placeholders, because a Google Play
 app id can never change once it is published.</p>
@@ -267,7 +267,7 @@ app id can never change once it is published.</p>
 <p>The pages that follow turn the game <code>rmp new</code> made into a real one, a step at a time:
 <em>Coin Rabbit</em>, in which a rabbit gathers coins while bats close in on it. Each page shows
 every source file it adds or changes, whole, and the keys it sets in
-<code>raylib_multiplatform.toml</code>, and ends with a game that builds and runs.</p>
+<code>rmp.toml</code>, and ends with a game that builds and runs.</p>
 
 <ol>
 <li><a href="/getting-started/your-first-scene.html">Your first scene</a>: a menu of your own, and a second screen to go to.</li>

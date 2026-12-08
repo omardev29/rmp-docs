@@ -11,8 +11,8 @@ python3 tools/build.py check --tier compile   # and every C/C++ block compiled
 python3 tools/build.py serve                  # http://localhost:8040
 ```
 
-The framework is read from `../raylib_multiplatform`. The compile tier needs its `build/lint`:
-`(cd ../raylib_multiplatform && python3 tools/configure.py && cmake --preset lint)`.
+The framework is read from `../rmp`. The compile tier needs its `build/lint`:
+`(cd ../rmp && python3 tools/configure.py && cmake --preset lint)`.
 
 ## A page is a fragment
 
@@ -129,7 +129,7 @@ framework's CI builds and boots that file.
 
 **A tutorial is a real game.** A block with `data-project="my_game" data-file="src/scenes/play.cpp"`
 is that whole file of the tutorial's game at that page; the next page that gives the same file
-replaces it. A `toml` block with `data-file="raylib_multiplatform.toml"` holds only the keys it
+replaces it. A `toml` block with `data-file="rmp.toml"` holds only the keys it
 sets, under their `[section]`. A file the reader copies from the framework (art, a sound) is a
 shell block with `data-project`, `data-file="resources/hit.wav"` and
 `data-copy-from="examples/games/01_pong/resources/hit.wav"`. `--tier project` makes the game with
@@ -141,7 +141,7 @@ the test `rmp new` wrote tests gives its own version of that file.
 **Every `toml` block is run through `configure.py --check --config`**: it has to be accepted. A
 block that shows a refusal is `data-expect="reject"`; the build prints configure.py's real
 message under it — never type the error yourself. A toml block that is not
-`raylib_multiplatform.toml` is `data-config="no" data-reason="..."`.
+`rmp.toml` is `data-config="no" data-reason="..."`.
 
 **Every `rmp` command** in a shell block or in code is checked against `rmp help --json`, every
 `cmake --preset` against `CMakePresets.json`.

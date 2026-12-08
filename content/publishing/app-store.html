@@ -20,7 +20,7 @@ a macOS runner with its Xcode version pinned. The job:</p>
 <li>builds <code>raylib.xcframework</code>, for devices and for the simulator, from the raylib-iOS
 fork pinned as the submodule <code>thirdparty/raylib-ios</code> — upstream raylib has no iOS
 backend, and the fork draws through ANGLE, OpenGL ES on top of Metal;</li>
-<li>generates the Xcode project from <code>raylib_multiplatform.toml</code>;</li>
+<li>generates the Xcode project from <code>rmp.toml</code>;</li>
 <li>builds the app for the simulator, without signing;</li>
 <li>checks what it built: the executable is a Mach-O, the bundle's <code>Info.plist</code> has a
 readable bundle identifier, and your <code>resources/</code> folder is inside the bundle.</li>
@@ -83,7 +83,7 @@ simulator slices, the same way CI does. Once, and again only when the submodule 
 time the project is generated. <code>[ios.settings]</code> is copied into the Xcode project as
 build settings, word for word:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [ios.settings]
 DEVELOPMENT_TEAM = "ABCDE12345"
 CODE_SIGN_STYLE  = "Automatic"
@@ -127,7 +127,7 @@ it is generated; whatever the project needs belongs in <code>[ios]</code>,
 </tbody>
 </table>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml" data-expect="reject">
+<pre data-lang="toml" data-file="rmp.toml" data-expect="reject">
 [ios]
 deployment_target = "12.0"
 </pre>

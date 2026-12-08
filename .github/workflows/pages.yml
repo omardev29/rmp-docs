@@ -45,7 +45,7 @@ jobs:
           echo "ref=$REF" >> "$GITHUB_OUTPUT"
           # The image is the framework's own pin, read from its ci.yml at that
           # commit -- not a fourth copy of the digest kept here.
-          curl -fsSL "https://raw.githubusercontent.com/omardev29/raylib_multiplatform/$REF/.github/workflows/ci.yml" -o ci.yml
+          curl -fsSL "https://raw.githubusercontent.com/omardev29/rmp/$REF/.github/workflows/ci.yml" -o ci.yml
           IMAGE=$(sed -nE "s/^ *PINNED_IMAGE: '([^']+)'.*/\1/p" ci.yml)
           case "$IMAGE" in
             ghcr.io/omardev29/raylib-build@sha256:*) ;;
@@ -72,7 +72,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          repository: omardev29/raylib_multiplatform
+          repository: omardev29/rmp
           ref: ${{ needs.resolve.outputs.ref }}
           path: framework
 
@@ -123,7 +123,7 @@ jobs:
 
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          repository: omardev29/raylib_multiplatform
+          repository: omardev29/rmp
           ref: ${{ needs.resolve.outputs.ref }}
           path: framework
 

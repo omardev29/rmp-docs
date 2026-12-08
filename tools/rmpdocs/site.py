@@ -149,12 +149,12 @@ class Site:
     # -- the framework ---------------------------------------------------------
 
     def _framework(self, given: Path | None) -> Path:
-        candidates = [given, os.environ.get("RMP_FRAMEWORK"), self.docs.parent / "raylib_multiplatform"]
+        candidates = [given, os.environ.get("RMP_FRAMEWORK"), self.docs.parent / "rmp"]
         for c in candidates:
             if c and (Path(c) / "include" / "rmp").is_dir():
                 return Path(c).resolve()
         raise SystemExit("build.py: no framework checkout. Pass --framework PATH, set "
-                         "RMP_FRAMEWORK, or put raylib_multiplatform next to rmp-docs.")
+                         "RMP_FRAMEWORK, or put rmp next to rmp-docs.")
 
     def framework_head(self) -> str | None:
         got = subprocess.run(["git", "-C", str(self.framework), "rev-parse", "HEAD"],
@@ -164,7 +164,7 @@ class Site:
     def framework_dirty(self) -> bool:
         got = subprocess.run(["git", "-C", str(self.framework), "status", "--porcelain",
                               "--", "include", "src", "examples", "tools", "CMakeLists.txt",
-                              "CMakePresets.json", "raylib_multiplatform.toml"],
+                              "CMakePresets.json", "rmp.toml"],
                              capture_output=True, text=True)
         return bool(got.stdout.strip())
 
@@ -532,13 +532,13 @@ class Site:
             return ""
         expect = pre.get("data-expect", "")
         with tempfile.TemporaryDirectory() as tmp:
-            cfg = Path(tmp) / "raylib_multiplatform.toml"
+            cfg = Path(tmp) / "rmp.toml"
             cfg.write_text(code + "\n", encoding="utf-8")
             got = subprocess.run([sys.executable, "tools/configure.py", "--check", "--config", str(cfg)],
                                  capture_output=True, text=True, cwd=self.framework)
         # Blank lines go, indentation stays: configure.py puts a caret under
         # the column it means, and a stripped first line moves it.
-        said = (got.stdout + got.stderr).replace(str(cfg), "raylib_multiplatform.toml")
+        said = (got.stdout + got.stderr).replace(str(cfg), "rmp.toml")
         said = re.sub(r"^configure: (warning: thirdparty/raylib-ios is empty.*|\d+ warning\(s\) above)\n?",
                       "", said, flags=re.M).strip("\n").rstrip()
         if expect == "reject":

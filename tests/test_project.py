@@ -12,7 +12,7 @@ sys.path.insert(0, str(DOCS / "tools"))
 
 from rmpdocs import project  # noqa: E402
 
-FRAMEWORK = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "raylib_multiplatform"))
+FRAMEWORK = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "rmp"))
 
 
 class TomlEditTest(unittest.TestCase):
@@ -49,7 +49,7 @@ class BuildTest(unittest.TestCase):
 
     def test_a_step_that_breaks_the_game_is_red_and_the_ones_before_are_green(self):
         good = project.Step("content/one.html", [project.ProjectFile(
-            "content/one.html", 1, "raylib_multiplatform.toml", '[window]\ntitle = "Step one"', "toml")])
+            "content/one.html", 1, "rmp.toml", '[window]\ntitle = "Step one"', "toml")])
         bad = project.Step("content/two.html", [project.ProjectFile(
             "content/two.html", 1, "src/scenes/main_menu.cpp", "this is not C++", "cpp")])
         results = project.run(FRAMEWORK, "tutorial_check", [good, bad])
@@ -72,9 +72,9 @@ class BuildTest(unittest.TestCase):
 
     def test_a_page_that_shows_the_game_gets_its_picture_and_the_others_none(self):
         one = project.Step("content/one.html", [project.ProjectFile(
-            "content/one.html", 1, "raylib_multiplatform.toml", '[window]\ntitle = "One"', "toml")])
+            "content/one.html", 1, "rmp.toml", '[window]\ntitle = "One"', "toml")])
         two = project.Step("content/two.html", [project.ProjectFile(
-            "content/two.html", 1, "raylib_multiplatform.toml", '[window]\ntitle = "Two"', "toml")])
+            "content/two.html", 1, "rmp.toml", '[window]\ntitle = "Two"', "toml")])
         with tempfile.TemporaryDirectory() as tmp:
             shots = Path(tmp) / "shots"
             results = project.run(FRAMEWORK, "tutorial_check", [one, two], shots=shots,

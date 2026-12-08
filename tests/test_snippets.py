@@ -18,7 +18,7 @@ sys.path.insert(0, str(DOCS / "tools"))
 from rmpdocs import snippets  # noqa: E402
 from rmpdocs.site import Site  # noqa: E402
 
-FRAMEWORK = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "raylib_multiplatform"))
+FRAMEWORK = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "rmp"))
 
 
 class CompileTest(unittest.TestCase):

@@ -1,6 +1,6 @@
 <!--
 title: The framework
-description: How raylib_multiplatform is put together — its layers, one frame in order, the config pipeline, how it is tested, its licences — why it is built the way it is, how to work on it, and how to keep it alive for years.
+description: How rmp is put together — its layers, one frame in order, the config pipeline, how it is tested, its licences — why it is built the way it is, how to work on it, and how to keep it alive for years.
 order: 1
 -->
 <h1>The framework</h1>
@@ -14,7 +14,7 @@ the picture on the screen.</p>
 
 <p>Three things. The <code>rmp</code> library: one header per module under
 <code>include/rmp/</code> and their implementation under <code>src/rmp/</code>, compiled into
-your game. One configuration file, <code>raylib_multiplatform.toml</code>, which
+your game. One configuration file, <code>rmp.toml</code>, which
 <code>tools/configure.py</code> turns into what CMake, Gradle and Xcode read, so they cannot
 disagree with it. And a CI that builds the game for {{count:targets}} targets, starts it, and
 checks that it drew.</p>

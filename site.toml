@@ -2,8 +2,8 @@
 # NOT here: counts, lists and tables come from the framework at FRAMEWORK_REF.
 
 [site]
-title = "raylib_multiplatform"
-framework_repo = "https://github.com/omardev29/raylib_multiplatform"
+title = "rmp"
+framework_repo = "https://github.com/omardev29/rmp"
 docs_repo = "https://github.com/omardev29/rmp-docs"
 base_url = "https://omardev29.github.io/rmp-docs/"
 

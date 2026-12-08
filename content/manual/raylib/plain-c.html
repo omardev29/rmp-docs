@@ -8,7 +8,7 @@ order: 40
 <p class="lede">The framework has two halves, and the second can go without the first. One is the
 runtime layer — <code>rmp::</code>, scenes, the interface, the asset pack. The other is everything
 around your code: the build for each target, the icons and identifiers generated from
-<code>raylib_multiplatform.toml</code>, the pinned toolchains, CI and the release. A game in plain
+<code>rmp.toml</code>, the pinned toolchains, CI and the release. A game in plain
 C, with its own <code>main()</code> and raylib, keeps the second half and gives up the first.</p>
 
 <h2>The example</h2>
@@ -68,7 +68,7 @@ C++ game keeps <code>src/rmp/</code>, and with it the framework's entry point an
 files are read from — an absolute path to <code>resources/</code> in a debug build,
 <code>./resources/</code> in a release, and empty on Android, where the files sit at the root of the
 APK's assets — and RMP_PRODUCTION_BUILD, <code>0</code> or <code>1</code>.
-So is everything <code>raylib_multiplatform.toml</code> sets, through <code>rmp/config.h</code>, the
+So is everything <code>rmp.toml</code> sets, through <code>rmp/config.h</code>, the
 one header of ours that is plain <code>#define</code>s: its one include is
 <code>rmp/generated/config.h</code>, the file <code>configure.py</code> writes from the
 <code>.toml</code>, which includes nothing. A plain C game's include path is
@@ -96,7 +96,7 @@ int main(void) {
 
 <ul>
 <li>The build for the targets that can run the file (below), configured from
-<code>raylib_multiplatform.toml</code> as it is for every game: <code>rmp run</code>,
+<code>rmp.toml</code> as it is for every game: <code>rmp run</code>,
 <code>rmp build release</code> and <code>cmake --preset debug</code> work the same.</li>
 <li>The identifiers and the icons: the Android application id, the iOS bundle id, and the
 Android icons, the iOS AppIcon and the Windows <code>.ico</code> generated from
