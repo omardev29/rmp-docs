@@ -10,13 +10,49 @@ order: 15
 there is no CI — another forge, no network, a GitHub that is gone — <code>--local</code> makes the
 release on your own machine, and <code>--ssh</code> also copies it to a server of your own.</p>
 
+<h2 id="destinations">Where a release goes</h2>
+
+<p data-fw-grep="tools/configure.py::^DEPLOY_DESTINATIONS = \(&quot;github&quot;, &quot;local&quot;, &quot;ssh&quot;\)"><code>[deploy] destinations</code>
+says where one <code>rmp deploy</code> sends the release, every one of them in the same run:</p>
+
+<table>
+<thead><tr><th>Destination</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>"github"</code> (the default)</td><td>Pushes the tag; CI builds every target and publishes the
+release.</td></tr>
+<tr><td><code>"local"</code></td><td>Makes here every package this machine can, as below, and keeps it in
+<code>build/deploy/</code>.</td></tr>
+<tr><td><code>"ssh"</code></td><td>Makes them here and copies them to your server (<a href="#ssh">below</a>).</td></tr>
+</tbody>
+</table>
+
+<pre data-lang="toml">
+[deploy]
+destinations = ["local", "ssh"]
+local_targets = ["machine", "web"]
+
+[deploy.ssh]
+host = "releases.example.com"
+path = "."
+</pre>
+
+<p>Every destination named is checked before anything is built — the remote for
+<code>"github"</code>, the server's settings and tools for <code>"ssh"</code> — and the commit is
+tagged once, after the copy to the server and before the push. <code>rmp deploy 1.2.3 --local</code>
+or <code>--ssh</code> is that destination alone, for one run, whatever the file says.</p>
+
+<p><code>[deploy] local_targets</code> says what <code>"local"</code> and <code>"ssh"</code> make:
+<code>"machine"</code>, this machine's own desktop target; <code>"windows"</code>, cross-built with
+MinGW-w64; <code>"web"</code>; and <code>"android"</code>. Each still has to be enabled in
+<code>[targets]</code>, and one that is not asked for is listed as not asked.</p>
+
 <h2 id="local">Made here: --local</h2>
 
 <pre data-lang="shell">
 rmp deploy 1.2.3 --local
 </pre>
 
-<p data-fw-grep="tools/rmp.py::def local_plan\(ctx, targets: list\[str\]\)">It checks the version the
+<p data-fw-grep="tools/rmp.py::def local_plan\(ctx, targets: list\[str\], wanted=LOCAL_TARGETS\)">It checks the version the
 way CI checks a tag, then makes, for each target enabled in <code>[targets]</code>, the same package
 <code>rmp package</code> makes, as far as this machine can:</p>
 
