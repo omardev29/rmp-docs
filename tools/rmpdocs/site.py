@@ -43,6 +43,17 @@ from . import shots as shots_mod
 DOCS = Path(__file__).resolve().parents[2]
 
 CSS_ORDER = ("tokens.css", "base.css", "layout.css", "components.css")
+
+# A reader may read the site through a translator -- Google Translate, the
+# browser's own -- and the pages say so. Code, a command and what a tool prints
+# are the same in every language, and a translated `rmp new` is no command, so
+# every <pre>, <code>, <samp> and <kbd> is marked translate="no" as it is written.
+UNTRANSLATED = re.compile(r"<(pre|code|samp|kbd)(?=[\s>])(?![^>]*\btranslate=)")
+
+
+def untranslated(text: str) -> str:
+    """The page with every code element marked for translators to leave alone."""
+    return UNTRANSLATED.sub(r'<\1 translate="no"', text)
 SKIP_TEXT = {"pre", "code", "script", "style", "kbd", "samp", "svg", "title"}
 EXT_LANG = {".cpp": "cpp", ".hpp": "cpp", ".h": "cpp", ".c": "c", ".toml": "toml",
             ".sh": "shell", ".ps1": "powershell", ".cmake": "cmake", ".txt": "cmake",
@@ -848,6 +859,8 @@ class Site:
         for url, text in self.outputs.items():
             path = self.out / url
             path.parent.mkdir(parents=True, exist_ok=True)
+            if url.endswith(".html"):
+                text = untranslated(text)
             path.write_text(text, encoding="utf-8")
         assets = self.out / "assets"
         css = "\n".join((self.docs / "assets" / "css" / name).read_text(encoding="utf-8")

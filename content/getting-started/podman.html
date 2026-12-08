@@ -1,0 +1,262 @@
+<!--
+title: A quick look at Podman
+nav: Podman, quickly
+description: Podman for someone who has never used it, applied to this framework: install it rootless, run the build image, keep a container or throw it away, leave it running, start it on its own, stop it and remove all of it.
+order: 6
+-->
+<h1>A quick look at Podman</h1>
+
+<p class="lede">Podman runs containers: a program and the whole system it needs, in a box of its
+own, with nothing installed on your machine. For this framework that system is the build image CI
+uses, with every compiler and tool <code>rmp</code> needs. This page is all the Podman a game needs,
+and nothing more.</p>
+
+<p>You do not need Podman to make a game: <a href="/getting-started/index.html#linux-packages">the
+packages of your distribution</a> do the same on the machine itself. Podman is the way to build
+exactly what CI builds, with nothing to install but Podman.
+<a href="/getting-started/install.html#in-the-build-image">In the build image, with Podman</a> has
+the commands; this page explains them.</p>
+
+<h2 id="words">Three words</h2>
+
+<dl>
+<dt>Image</dt>
+<dd>A read-only snapshot of a system: Ubuntu with every tool CI uses, for this framework. You
+download it once. It never changes; a new version is a new image.</dd>
+<dt>Container</dt>
+<dd>An image being used: a private, writable copy of it in which commands run. Many containers can
+come from one image, and removing a container never touches the image.</dd>
+<dt>Volume, or a mounted folder</dt>
+<dd>A folder of your machine that appears inside the container. Your game's folder goes in this way,
+so what you edit in your editor is what the container builds, and what the build writes is on your
+disk after the container is gone.</dd>
+</dl>
+
+<h2 id="rootless">Rootless, and why it matters</h2>
+
+<p>Podman can run every container as you, with no daemon and no administrator: that is
+<em>rootless</em>. Inside the container you are <code>root</code>, but that root is your own user
+outside, mapped by the kernel; it cannot do anything to your system that you could not do yourself,
+and every file it writes in your game's folder belongs to you. Docker, by default, runs its
+containers through a daemon that is root on your machine.</p>
+
+<p>Rootless is what you get by running <code>podman</code> as yourself. Never run it with
+<code>sudo</code>: <code>sudo podman</code> is a second, separate Podman, owned by root, with its own
+images and containers, and the files it writes in your folder belong to root.</p>
+
+<h2 id="install">Installing it</h2>
+
+<p>On Linux it is a package of your distribution, called <code>podman</code> everywhere:</p>
+
+<pre data-lang="shell">
+sudo apt install podman        # Debian, Ubuntu
+sudo dnf install podman        # Fedora (Workstation already has it)
+sudo pacman -S podman          # Arch
+doas apk add podman            # Alpine
+</pre>
+
+<p>That is the one <code>sudo</code> on this page: installing the package. On macOS and Windows,
+Podman runs a small Linux virtual machine and the containers run in it. Install Podman, from
+<a href="https://podman.io/">podman.io</a>, <code>brew install podman</code> on macOS or
+<code>winget install RedHat.Podman</code> on Windows, then make the machine and start it once:</p>
+
+<pre data-lang="shell">
+podman machine init
+podman machine start
+</pre>
+
+<p>Builds and tests work the same there. A game's window has no screen to open on inside that
+machine; for the window, use the development container, which brings a desktop in the browser
+(<a href="/getting-started/install.html#in-a-container">In a container, nothing installed</a>).</p>
+
+<h2 id="check-rootless">Checking it is rootless</h2>
+
+<p>As yourself, not with <code>sudo</code>:</p>
+
+<pre data-lang="shell">
+podman info | grep -i rootless          # rootless: true
+grep "^$(id -un):" /etc/subuid /etc/subgid
+podman unshare cat /proc/self/uid_map
+</pre>
+
+<p>The first line has to say <code>rootless: true</code>. The second shows the range of user ids
+your user may hand out inside containers: one line in each file. The third shows the mapping
+itself: id 0, root inside, is your own id outside, and the rest of the range covers the other users
+a container may have.</p>
+
+<p>If <code>/etc/subuid</code> or <code>/etc/subgid</code> has no line for you — an account made
+before Podman was installed, on some distributions — give yourself a range and tell Podman:</p>
+
+<pre data-lang="shell">
+sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$(id -un)"
+podman system migrate
+</pre>
+
+<h2 id="the-image">The framework's image</h2>
+
+<p>Every game names the build image it was made with by its digest, a fingerprint of its exact
+contents, in <code>thirdparty/FROZEN_VERSIONS.md</code>: the image CI builds that game in. A name
+like <code>:latest</code> can point at another image tomorrow; a digest cannot. From your game's
+folder:</p>
+
+<pre data-lang="shell">
+IMAGE=ghcr.io/omardev29/raylib-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
+podman pull "$IMAGE"       # once: several gigabytes
+podman images              # the images you have, and their size
+</pre>
+
+<p><code>IMAGE</code> lives only in that terminal; set it again in a new one, or write the whole
+name out.</p>
+
+<p>And the proof that it is rootless, from your game's folder: a file made by root inside the
+container is yours outside.</p>
+
+<pre data-lang="shell">
+podman run --rm -v "$PWD":/work:Z -w /work "$IMAGE" touch made-inside
+ls -l made-inside        # your user, your group
+rm made-inside
+</pre>
+
+<h2 id="disposable">A container you throw away</h2>
+
+<p><code>podman run --rm</code> makes a container, runs one command in it and deletes the container
+when the command ends. Nothing you change inside it survives, but your game's folder is your own
+disk, so what the build writes there stays:</p>
+
+<pre data-lang="shell">
+podman run --rm --init -v "$PWD":/work:Z -w /work "$IMAGE" ./rmp test
+podman run --rm --init -v "$PWD":/work:Z -w /work "$IMAGE" ./rmp build windows
+</pre>
+
+<p>Or a shell, for as long as you want it, and gone when you type <code>exit</code>:</p>
+
+<pre data-lang="shell">
+podman run --rm -it --init -v "$PWD":/work:Z -w /work "$IMAGE" bash
+</pre>
+
+<p>This is the simplest way to work: every session starts from the image as CI has it.</p>
+
+<h2 id="persistent">A container you keep</h2>
+
+<p><code>podman create</code> makes a container with a name and keeps it until you remove it. What
+you change inside it — a package you added, a file outside <code>/work</code>, your shell's history
+— is still there next time:</p>
+
+<pre data-lang="shell">
+podman create --name my-game-dev -it --init -v "$PWD":/work:Z -w /work "$IMAGE" bash
+podman start -ai my-game-dev       # in, with a shell; exit to leave, and it stops
+</pre>
+
+<p>The folder and the options are fixed when the container is made. To change them, remove the
+container and make it again: your game is in your folder, not in the container, so nothing of it is
+lost.</p>
+
+<h2 id="running">Leaving it running</h2>
+
+<p>Start the kept container without entering it, and it runs in the background, its shell waiting.
+Then open as many shells in it as you like, from any terminal, and close them without stopping
+it:</p>
+
+<pre data-lang="shell">
+podman start my-game-dev           # runs in the background
+podman exec -it my-game-dev bash   # a shell in it; exit closes only this shell
+podman attach my-game-dev          # its own shell; Ctrl+P then Ctrl+Q leaves it running
+</pre>
+
+<h2 id="seeing">Seeing what is there</h2>
+
+<pre data-lang="shell">
+podman ps                     # the containers running now
+podman ps -a                  # every container, running or stopped
+podman images                 # every image
+podman top my-game-dev        # the processes inside one
+podman stats --no-stream      # what each running container uses: processor, memory
+podman system df              # the disk taken by images and containers
+</pre>
+
+<h2 id="on-its-own">Starting it on its own</h2>
+
+<p>A container that should be there whenever you log in — or whenever the machine boots — is a
+service of your user's systemd, described by a <em>Quadlet</em> file. Podman 4.4 or newer has it;
+<code>podman --version</code> says which you have. Write this as
+<code>~/.config/containers/systemd/my-game-dev.container</code>, with the digest your game's
+<code>thirdparty/FROZEN_VERSIONS.md</code> names and the path of your game:</p>
+
+<pre data-lang="text">
+[Unit]
+Description=The build container of my_game
+
+[Container]
+ContainerName=my-game-dev
+Image=ghcr.io/omardev29/raylib-build@sha256:the-digest-of-your-game
+Volume=%h/my_game:/work:Z
+WorkingDir=/work
+RunInit=true
+Exec=sleep infinity
+
+[Install]
+WantedBy=default.target
+</pre>
+
+<p><code>%h</code> is your home folder. Then let systemd read it, and start it:</p>
+
+<pre data-lang="shell">
+systemctl --user daemon-reload
+systemctl --user start my-game-dev
+podman exec -it my-game-dev bash
+</pre>
+
+<p>From now on it starts when you log in. To have it start at boot, before anyone logs in, allow
+your user's services to run without a session:</p>
+
+<pre data-lang="shell">
+loginctl enable-linger "$(id -un)"
+</pre>
+
+<p>A container made this way is made fresh from the image each time the service starts: keep in it
+nothing that is not in <code>/work</code>.</p>
+
+<h2 id="stopping">Stopping it</h2>
+
+<pre data-lang="shell">
+podman stop my-game-dev                  # a container you made yourself
+systemctl --user stop my-game-dev        # one a Quadlet file starts
+</pre>
+
+<p>A stopped container keeps everything it had, and <code>podman start</code> brings it back. A
+container made with <code>--rm</code> is deleted as it stops.</p>
+
+<h2 id="removing">Removing all of it</h2>
+
+<p>Your game's folder is never inside a container, so none of this touches it. From the smallest
+step to everything:</p>
+
+<pre data-lang="shell">
+podman rm -f my-game-dev                 # the container, stopped first if it is running
+podman rmi "$IMAGE"                      # the image: its gigabytes back
+podman image prune -a                    # every image no container uses
+</pre>
+
+<p>A Quadlet file is removed by deleting it and telling systemd, and the linger undone with
+<code>loginctl disable-linger "$(id -un)"</code>:</p>
+
+<pre data-lang="shell">
+rm ~/.config/containers/systemd/my-game-dev.container
+systemctl --user daemon-reload
+</pre>
+
+<p>Everything Podman keeps for your user — every container, image and volume, under
+<code>~/.local/share/containers</code> — goes with one command, which asks first; on macOS and
+Windows, the virtual machine goes with the second:</p>
+
+<pre data-lang="shell">
+podman system reset
+podman machine rm
+</pre>
+
+<p>Then uninstall the package as you installed it (<code>sudo apt remove podman</code>, and so on),
+and what is left is <code>~/.config/containers</code> — the Quadlet folder and any settings you
+wrote — which you can delete.</p>
+
+<p>Next: <a href="/getting-started/install.html#in-the-build-image">the build image, with
+Podman</a>, or <a href="/getting-started/index.html#make-a-game">make a game</a>.</p>

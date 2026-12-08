@@ -1,0 +1,225 @@
+<!--
+title: What you get
+nav: What you get
+description: Everything raylib_multiplatform gives a game, in one page: the platforms, the framework on top of raylib, the tools, the checks and the way to ship.
+order: 2
+-->
+<h1>What you get</h1>
+
+<p class="lede">raylib_multiplatform takes a game written once in C++20 on top of
+<a href="https://www.raylib.com/">raylib</a> to {{count:targets}} targets — Windows, Linux, macOS,
+the web, Android, iOS and the three BSDs — and proves on every commit that each build works: CI
+builds every one of them, boots the ones its runners can run, and checks that they put pixels on
+the screen. You write the game; the framework, the build and the checks are already there.</p>
+
+<p>This page is the whole tour. Every line of it links to the part of the manual that explains it,
+and nothing here is a plan: it is what a game made with <code>rmp new</code> has today.</p>
+
+<h2 id="the-idea">The idea</h2>
+
+<ul>
+<li><strong>Simple first.</strong> A main menu is three calls —
+<code>rmp::ui::begin()</code>, an <code>rmp::ui::button()</code> per entry,
+<code>rmp::ui::end()</code> — and that is the benchmark for every API in the framework. More
+control is always there; it is never in the way of the simple case.</li>
+<li><strong>raylib stays yours.</strong> Inside a scene you call <code>DrawTexture</code>,
+<code>DrawCircle</code> or <code>BeginMode2D</code> exactly as you would without the framework.
+What it adds lives under <code>rmp::</code>, one header per module, and a game includes only the
+ones it uses: there is no umbrella header, and a module you never include costs nothing.</li>
+<li><strong>One codebase, no <code>#ifdef</code>s.</strong> The same <code>src/</code> builds for
+every target. Saves go to the right folder, <code>rmp::app::quit()</code> does the right thing on a
+phone, ads exist on Android and are nothing everywhere else, and the game never asks which
+platform it is on.</li>
+<li><strong>Checked, not hoped.</strong> The framework's own repository plays its games and menus
+from scripts and compares every frame pixel for pixel, runs its tests under sanitizers, fuzzes its
+parsers and only lets coverage rise. A game inherits the same pipeline.</li>
+</ul>
+
+<h2 id="platforms">Every platform from one codebase</h2>
+
+<p>The targets, by the names the build and the release archives use:
+{{list:targets}}.</p>
+
+<ul>
+<li><strong>Desktop</strong>: Windows, Linux on glibc and on musl, x64, arm64 and RISC-V, and a
+universal macOS binary. <a href="/manual/platforms/desktop.html">Desktop</a>.</li>
+<li><strong>Windows from Linux</strong>: <code>rmp build windows</code> makes the <code>.exe</code>
+with MinGW-w64, or with clang-cl and Microsoft's own libraries, and <code>rmp run windows</code>
+starts it under Wine.</li>
+<li><strong>The web</strong>: one command, <code>rmp web</code>, and the game runs in a browser,
+ready for itch.io or any static host. <a href="/manual/platforms/web.html">The web</a>.</li>
+<li><strong>Android and iOS</strong>: <code>rmp android</code> builds the app, <code>rmp package
+android</code> makes the signed release a store takes, the Xcode inputs for iOS are generated from
+the same config, and touch goes through the same input code as the mouse. <a href="/manual/platforms/android.html">Android</a>,
+<a href="/manual/platforms/ios.html">iOS</a>.</li>
+<li><strong>A Linux console with no desktop</strong>: <code>rmp</code> builds for DRM/KMS and the
+game draws straight to the screen, no X11. <a href="/manual/platforms/linux-console.html">Linux from
+a console</a>.</li>
+<li><strong>FreeBSD, OpenBSD and NetBSD</strong>, built and booted in virtual machines by CI.</li>
+</ul>
+
+<h2 id="the-game">Writing the game</h2>
+
+<h3 id="scenes-objects-behaviors">Scenes, objects and behaviors</h3>
+
+<ul>
+<li><strong>Scenes on a stack</strong> (<code>rmp::Scene</code>): change, push and pop. A pause menu
+is a scene pushed on top of the game, and popping it comes back to where you were. A scene is three
+hooks: <code>_ready()</code> builds it, <code>_update()</code> runs its logic, <code>_draw()</code>
+draws its interface. <a href="/manual/core/scenes.html">Scenes</a>.</li>
+<li><strong>Objects</strong> (<code>rmp::Object</code>): a position, a velocity, a shape or an
+animated sprite, collision layers and masks, and hooks or callbacks of their own. The scene moves
+them, sweeps and separates their collisions, answers raycasts and draws them in order; an
+<code>rmp::Handle</code> keeps one across frames and goes empty when it dies instead of dangling.
+<a href="/manual/core/objects.html">Objects</a>, <a href="/manual/core/collision.html">Collision</a>.</li>
+<li><strong>Behaviors</strong> (<code>rmp::behavior</code>): how an object moves or what it does,
+one <code>add&lt;B&gt;()</code> each — eight-direction and platformer movement, an endless runner,
+a ball, projectiles, following, patrolling, chasing, path-finding, orbiting, tweens, grid snapping,
+parallax, spawners, timers, lifespans, health, hitboxes, areas that say enter and exit, collectibles,
+shooters, dragging, animation rules and state machines. The ones a level designer places read their
+settings from the level editor. <a href="/manual/core/behaviors.html">Behaviors</a>.</li>
+<li><strong>A camera</strong> (<code>rmp::Camera</code>) that follows, stays inside limits, smooths
+the same at 30 and 144 Hz and shakes. <a href="/manual/core/camera.html">Camera</a>.</li>
+<li><strong>A window of any size</strong>: the game is designed at one resolution and letterboxed or
+expanded to the window it gets (<code>[window] stretch</code>). A minimized window costs nothing,
+and <code>[window] pause_unfocused</code> stops the game while it has no focus.
+<a href="/manual/core/app.html">The app</a>.</li>
+</ul>
+
+<h3 id="interface">The interface</h3>
+
+<ul>
+<li><strong>Menus, HUDs, settings screens and shops</strong> (<code>rmp::ui</code>): buttons,
+labels, checkboxes, sliders, dropdowns, text fields, lists and grids, as calls or as widgets you
+keep as members, each with its own look, sounds and callbacks.
+<a href="/manual/modules/ui.html">The interface</a>.</li>
+<li><strong>Every input device without a line about any of them</strong>: a mouse, a finger, a
+keyboard and a gamepad all drive the same menu, with focus that moves the way a player
+expects.</li>
+<li><strong>A look of its own</strong>: dark and light themes, styles that children inherit,
+nine-slices and per-state skins from your own art, soft shadows, text outlines, motion on hover,
+press and appear, any font with any letter baked on demand.
+<a href="/manual/modules/ui-style.html">Style</a>.</li>
+<li><strong>Layers over the game</strong>: overlays that dim or blur the game behind them,
+tooltips, notices and scroll areas that follow the focus.
+<a href="/manual/modules/ui-layout.html">Layout</a>.</li>
+</ul>
+
+<h3 id="content">Levels, art, sound and words</h3>
+
+<ul>
+<li><strong>Levels from <a href="https://ldtk.io">LDtk</a> or
+<a href="https://www.mapeditor.org/">Tiled</a></strong> (<code>rmp::Tilemap</code>), drawn, collided
+and populated through factories of yours: an enemy, a coin or a door is placed, linked and tuned in
+the editor, and the code holds the behaviour. Only what the camera shows is drawn.
+<a href="/manual/modules/tilemaps.html">Tilemaps</a>.</li>
+<li><strong>Sprites from <a href="https://www.aseprite.org/">Aseprite</a></strong>, with its tags as
+animations and its slices as the interface's pictures.
+<a href="/manual/modules/sprites.html">Sprites</a>.</li>
+<li><strong>Assets by name</strong> (<code>rmp::assets</code>), from loose files while you work and
+from one packed, encrypted <code>.rres</code> in a release, in counted handles that release
+themselves. A JSON file or a texture you save in your editor reloads while the game runs, in a
+debug build on the desktop. <a href="/manual/modules/assets.html">Assets</a>.</li>
+<li><strong>Sound and music by name</strong> (<code>rmp::audio</code>), whatever the format, on
+three volume buses. <a href="/manual/modules/audio.html">Audio</a>.</li>
+<li><strong>Input by action</strong> (<code>rmp::input</code>): name an action once, bind it to any
+keys and buttons, read axes and vectors, and the game stops hearing the pointer while the interface
+wants it. <a href="/manual/modules/input.html">Input</a>.</li>
+<li><strong>Saves as real structures</strong> (<code>rmp::save</code> and <code>rmp::Value</code>),
+with a default on every read, in the right folder on every platform, sealed when you ask for it
+(<code>[save] encrypt</code>). <a href="/manual/modules/saving.html">Saving</a>.</li>
+<li><strong>The game in more than one language</strong> (<code>rmp::Text</code> and
+<code>rmp::lang</code>): every literal the interface is handed is its own translation key, in a
+table with a column per language, with placeholders, plural forms and a font per language; the
+player's system language by default. <code>rmp text scan</code> finds the texts and
+<code>rmp text check</code> holds the tables complete.
+<a href="/manual/modules/localization.html">Localization</a>.</li>
+<li><strong>Dialogue written in <a href="https://docs.yarnspinner.dev/">Yarn Spinner</a></strong>
+(<code>rmp::Dialogue</code>), compiled by the framework's own C++: options, conditions, variables
+bound to the game's own, typed functions and commands, and a box, speech bubbles or a stage of
+portraits to show it. <code>rmp yarn check</code> compiles every script against the C++ before
+the game runs. <a href="/manual/modules/dialogue.html">Dialogue</a>.</li>
+<li><strong>Randomness you can replay</strong> (<code>rmp::random</code>), seeded and reproducible,
+and <strong>ads on Android</strong> (<code>rmp::ads</code>), interstitial and rewarded.
+<a href="/manual/modules/random.html">Random</a>, <a href="/manual/modules/ads.html">Ads</a>.</li>
+</ul>
+
+<p>Rather write plain C? A game can drop every <code>rmp::</code> piece, keep the build, the
+platforms and CI, and have its own <code>main()</code>.
+<a href="/manual/raylib/plain-c.html">Plain C</a>.</p>
+
+<h2 id="tools">One command</h2>
+
+<p><code>rmp</code> makes the game, builds it, runs it, tests it and ships it, on Linux, macOS,
+Windows and the BSDs, and <code>rmp help</code> lists all of it:</p>
+
+<pre data-lang="shell">
+rmp new my_game          # a game of your own: the framework, the build and CI for every target
+rmp run                  # build a debug build and play it
+rmp test                 # the .toml, the pins, the licences, a frame drawn, a boot
+rmp build release        # the build players get
+rmp web                  # the web build
+rmp build windows        # the Windows .exe, from Linux
+rmp package android      # what a release ships, made here
+rmp deploy 1.2.3         # tag a release: CI builds every target and publishes them
+</pre>
+
+<ul>
+<li><strong>One config file</strong>, <code>raylib_multiplatform.toml</code>: the name, the window,
+the app ids and which targets to build. It generates the CMake, Gradle and Xcode inputs, so they
+cannot drift apart, and a mistake in it fails in a second with the exact line, what is wrong and
+what to write instead. <a href="/manual/basics/configuration.html">Configuration</a>.</li>
+<li><strong>Fast debug builds</strong>: on x86-64 Linux, the C of raylib and its libraries is
+compiled by tcc where it is installed (<code>[dev] c_compiler</code>), many times faster than gcc or
+clang.</li>
+<li><strong>Mistakes said on screen</strong>: an action nobody defined, a <code>pop()</code> with
+nothing underneath, a sprite tag that is not in the sheet — the framework says each once, in the log
+and as a notice on the screen of a debug build, and <code>[dev] strict</code> stops the game at the
+first one.</li>
+<li><strong>Your editor understands the code</strong>: <code>.clangd</code> gives completion, hover
+and go-to-declaration in VS Code, LazyVim, Zed and the rest.
+<a href="/getting-started/install.html#in-your-editor">In your editor</a>.</li>
+<li><strong>Nothing to install, if you prefer</strong>: every game carries a development container,
+the same image CI builds in, with a desktop in the browser for the game's window — or run that image
+yourself with Podman. <a href="/getting-started/install.html#in-the-build-image">In the build
+image</a>, <a href="/getting-started/podman.html">A quick look at Podman</a>.</li>
+</ul>
+
+<h2 id="checks">Checks that prove things</h2>
+
+<ul>
+<li><strong>CI for every target</strong>, in every game: every target built, the desktop, web,
+Android, iOS-simulator and BSD builds booted, and a frame read back.
+<a href="/publishing/ci.html">Continuous integration</a>.</li>
+<li><strong>Tests of your own</strong>: <code>tests/game/</code> holds doctest tests of your game,
+run with no window by <code>rmp test unit</code> and by CI.</li>
+<li><strong>Release binaries that are hardened and measured</strong>: stack protection, fortified
+library calls, position-independent executables and read-only relocations, packed with UPX where CI
+starts the packed binary, and a size budget per binary, once you commit one, that a build cannot
+outgrow by accident.
+<a href="/framework/security.html">Security</a>, <a href="/framework/performance.html">Performance</a>.</li>
+<li><strong>Licences handled</strong>: every vendored component's licence is known, the notices ship
+next to the binary, in the APK and in the iOS bundle, and the build fails on anything copyleft.
+<a href="/framework/licences.html">Licences</a>.</li>
+<li><strong>A framework tested to the point of paranoia</strong>: its own debug builds run under
+AddressSanitizer and UndefinedBehaviorSanitizer, its parsers are fuzzed, its public functions are
+checked by property tests, its coverage and mutation scores only rise, and its games are played to
+the end from scripts every commit. <a href="/framework/testing.html">Testing</a>.</li>
+</ul>
+
+<h2 id="shipping">Shipping</h2>
+
+<p>A release is a git tag: <code>rmp deploy 1.2.3</code>, and CI builds every target and publishes
+the archives as a GitHub release. From there, <a href="/publishing/google-play.html">Google Play</a>,
+<a href="/publishing/app-store.html">the App Store</a>, <a href="/publishing/itch.html">itch.io</a>
+and <a href="/publishing/web.html">any web host</a>. <code>rmp deploy</code> refuses to tag a release while your app
+ids are still the placeholders <code>rmp new</code> wrote, because a Google Play app id can never
+change once it is published. <a href="/publishing/index.html">Publishing</a>.</p>
+
+<h2 id="licence">Free, and yours</h2>
+
+<p>The framework's own code is MIT. It is built on raylib, which is zlib-licensed and not ours; the
+copy it carries is modified, and every change is listed in <code>thirdparty/raylib/PATCHES.md</code>.
+Your game is yours: the framework asks nothing of its licence.</p>
+
+<p>Next: <a href="/getting-started/install.html">install <code>rmp</code></a>.</p>

@@ -5,10 +5,41 @@ order: 1
 -->
 <h1>Getting started</h1>
 
-<p class="lede"><code>rmp</code> is the one command: it makes a game, builds it, runs it, tests
-it and ships it. You install it once, and every game you make has its own copy.</p>
+<p class="lede">raylib_multiplatform is a C++20 framework for making a game once and shipping it to
+{{count:targets}} targets — Windows, Linux, macOS, the web, Android, iOS and the three BSDs — on
+top of <a href="https://www.raylib.com/">raylib</a>, with CI that builds every one of them and
+proves they draw. <code>rmp</code> is its one command: it makes a game, builds it, runs it, tests it
+and ships it. You install it once, and every game you make has its own copy.</p>
 
-<h2>What you need</h2>
+<p>A main menu is three calls; scenes, objects and ready-made behaviors move your game; levels come
+from LDtk or Tiled and sprites from Aseprite; the interface, input, sound, saves, translations and
+dialogue are a header each, and raylib's own API stays yours underneath. One config file drives the
+build for every platform, and one tag releases it.
+<a href="/getting-started/features.html">What you get</a> is the whole tour, feature by
+feature.</p>
+
+<h2 id="what-we-assume">What this documentation assumes</h2>
+
+<ul>
+<li><strong>C++ at a beginner-to-junior level.</strong> You can read and write a
+<code>class</code> or <code>struct</code> with member functions, use references and
+<code>const</code>, <code>std::string</code> and <code>std::vector</code>, write a short lambda —
+<code>[this] { play(); }</code> — and you know what a header and an <code>#include</code> are for.
+That is enough: a game never writes a template or manages memory by hand, <code>rmp</code> drives
+the build system for you, and the tutorial explains everything else as it goes. raylib is not required; knowing it
+helps.</li>
+<li><strong>A terminal.</strong> You can open one, change folder and run a command.</li>
+<li><strong>English.</strong> The pages, the code, the comments and the names are in English.</li>
+</ul>
+
+<aside class="callout"><span class="callout-title">In your language</span><p>The pages read well
+through a translator: open them in Google Translate or let the browser translate them, and the
+code, the commands and what the tools print stay exactly as they are, so they can still be copied.
+<code>rmp</code> itself is always in English: its commands, its help and every message of its own,
+on every system, whatever its language — the same words as these pages and as any search for
+them.</p></aside>
+
+<h2 id="what-you-need">What you need</h2>
 
 <ul>
 <li data-fw-grep="CMakeLists.txt::^cmake_minimum_required\(VERSION 3\.30\)"><strong>Python 3.11</strong>
@@ -61,7 +92,9 @@ doas apk add build-base cmake samurai python3 git linux-headers \
 </pre>
 
 <p>Or install nothing on the machine at all, and work inside the image CI builds in:
-<a href="/getting-started/install.html#in-the-build-image">In the build image, with Podman</a>.</p>
+<a href="/getting-started/install.html#in-the-build-image">In the build image, with Podman</a>. New
+to Podman? <a href="/getting-started/podman.html">A quick look at Podman</a> is all of it this
+framework needs.</p>
 
 <p>On a Linux console with no desktop, <code>rmp</code> builds for DRM/KMS instead, and needs the
 DRM headers in their place; <a href="/manual/platforms/linux-console.html">Linux from a

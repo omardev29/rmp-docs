@@ -81,6 +81,7 @@ allow = [
   "https://github.com/mfussenegger/nvim-lint",
   "https://riscv-runners.riseproject.dev/",
   "https://cloud-v.co/github-riscv-runner",
+  "https://podman.io/",
 ]
 
 [counted]
