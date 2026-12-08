@@ -213,6 +213,16 @@ MSVC, which has AddressSanitizer and nothing else: <code>/fsanitize=address</cod
 <code>/INCREMENTAL:NO</code> to link, which it requires, and the run-time checks (<code>/RTC1</code>)
 taken out of the debug flags, which it cannot be combined with.</p>
 
+<p data-fw-grep="cmake/sanitize.cmake::# clang-cl: LLVM's sanitizers through cl's command line\.">With
+clang-cl, LLVM's sanitizers through cl's command line: the same <code>-fsanitize=</code> list, and
+what only clang's own driver reads passed through it —
+<code>/clang:-fno-sanitize-recover=all</code> and <code>/clang:-fsanitize-ignorelist=</code>, with
+the same meaning as above — and <code>/Oy-</code>, cl's spelling of keeping the frame pointer. The
+link takes <code>/INCREMENTAL:NO</code> and the runtime's libraries, which clang-cl is asked for
+(<a href="/manual/basics/configuration.html#sanitizers">[dev] sanitize</a> says why). On Windows
+either clang links the release C runtime when it sanitizes, and gets ASan's DLL beside the
+<code>.exe</code>.</p>
+
 <p data-fw-grep="cmake/sanitizer_hooks.c::return &quot;detect_stack_use_after_return=1:check_initialization_order=1:&quot;\n           &quot;strict_init_order=1:halt_on_error=1&quot;;">The
 runtimes' own options are set in <code>cmake/sanitizer_hooks.c</code>, linked into every
 instrumented program: AddressSanitizer also checks use after return and the order globals are

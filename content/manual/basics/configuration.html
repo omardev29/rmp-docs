@@ -327,7 +327,9 @@ own build is invalid traffic, and invalid traffic is how an AdMob account gets s
 
 <p data-fw-grep="CMakeLists.txt::if\(NOT PRODUCTION_BUILD AND RMP_DEV_TOOLCHAIN\)\s+include\(&quot;\$\{CMAKE_CURRENT_SOURCE_DIR\}/cmake/generated/dev_toolchain\.cmake&quot; OPTIONAL\)"><code>[dev]</code> applies to debug builds and to nothing else. The release and web presets never
 read it, so nothing in it can change what ships. <code>compiler</code> picks the compiler of a debug
-build, when the machine has it, <code>linker</code> a faster linker when one works, and
+build, when the machine has it, <code>linker</code> a faster linker when one works (on macOS,
+<code>"auto"</code> keeps Apple's: Homebrew's lld links a test program and then fails on the
+Objective-C a newer clang emits for the window), and
 <code>strict = true</code> turns the first warning the framework prints about a mistake in the game —
 an action nobody defined, a <code>pop()</code> with nothing underneath — into an abort, in the
 debugger, at the line that caused it. Release builds compile that check out.</p>
@@ -433,6 +435,17 @@ sanitize = ["thread"]
 <code>[dev] compiler = "msvc"</code>, whose <code>/fsanitize</code> has address only; any
 sanitizer with <code>"mingw"</code>, whose GCC ships no runtime; and <code>"address"</code> on
 OpenBSD, whose clang has no AddressSanitizer.</p>
+
+<p data-fw-grep="cmake/sanitize.cmake::function\(_rmp_windows_clang_link names out_link\)">On
+Windows, clang and clang-cl give LLVM's sanitizers, with two conditions of LLVM's that the build
+meets for you. A sanitized debug build links the release C runtime, <code>/MT</code>, because
+clang-cl refuses the debug one with AddressSanitizer and LLVM's ASan has no library for it. And
+ASan's DLL, which LLVM keeps in its own <code>lib/clang/&lt;N&gt;/lib/windows</code> and puts on no
+one's <code>PATH</code>, is copied beside every sanitized <code>.exe</code>; Visual Studio's DLL
+of the same name, which often is on <code>PATH</code>, belongs to another ASan. With clang-cl the
+build also hands the runtime's libraries to the linker, as the driver would: it asks clang-cl
+which ones, since that changes between LLVM releases. A build that cannot have them still says
+so, and goes on with the debug runtime.</p>
 
 <p data-fw-grep="tools/render_check.sh::if grep -qE 'ERROR: \(AddressSanitizer\|LeakSanitizer\)\|runtime error:' &quot;\$LOG&quot;; then">A
 report fails the checks that boot the game in debug. <code>rmp test smoke</code>, <code>rmp test
