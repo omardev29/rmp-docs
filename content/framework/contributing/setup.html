@@ -115,7 +115,7 @@ it found, and a failed stage, before it has reformatted anything.</p>
 <h2 id="the-image">The build image</h2>
 
 <p data-fw-grep="thirdparty/FROZEN_VERSIONS.md::build_image_digest        sha256:[0-9a-f]{64}">Every
-Linux job of CI runs inside one image, <code>ghcr.io/omardev29/raylib-build</code>, pinned by its
+Linux job of CI runs inside one image, <code>ghcr.io/omardev29/rmp-image-build</code>, pinned by its
 digest in <code>thirdparty/FROZEN_VERSIONS.md</code>. It carries every compiler and tool those jobs
 use, so a job downloads nothing, and it is the one place where a few checks are exact: the e2e
 shots compared pixel for pixel, the coverage floors, the cost of each header, the versions against
@@ -126,7 +126,7 @@ your machine gives the answer CI will give.</p>
 it:</p>
 
 <pre data-lang="shell">
-IMAGE=ghcr.io/omardev29/raylib-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
+IMAGE=ghcr.io/omardev29/rmp-image-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
 podman pull "$IMAGE"
 </pre>
 
@@ -153,7 +153,7 @@ git switch --detach my-branch
 that folder too, read-only, at the same path:</p>
 
 <pre data-lang="shell">
-IMAGE=ghcr.io/omardev29/raylib-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
+IMAGE=ghcr.io/omardev29/rmp-image-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
 repo_git=$(git rev-parse --path-format=absolute --git-common-dir)
 podman run --rm --init --network=none \
     -v "$PWD":/work -v "$repo_git":"$repo_git":ro -w /work "$IMAGE" \

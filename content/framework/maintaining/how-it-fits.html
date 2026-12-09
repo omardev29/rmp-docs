@@ -31,7 +31,7 @@ one of these joints.</p>
   <text class="name" x="320" y="154" text-anchor="middle">rmp</text>
   <text class="sub" x="320" y="172" text-anchor="middle">the framework, and what a game is copied from</text>
   <rect class="box" x="10" y="16" width="190" height="56" rx="6"/>
-  <text class="name" x="105" y="40" text-anchor="middle">raylib-build-image</text>
+  <text class="name" x="105" y="40" text-anchor="middle">rmp-image</text>
   <text class="sub" x="105" y="57" text-anchor="middle">the build image, the Alpine run image</text>
   <rect class="box" x="440" y="16" width="190" height="56" rx="6"/>
   <text class="name" x="535" y="40" text-anchor="middle">rmp-docs</text>
@@ -65,9 +65,9 @@ the tests, the examples, the workflows. A game is not a fork of it but a copy of
 <code>INCLUDE</code> in <code>tools/rmp.py</code> lists, made by <code>rmp new</code>; from then on
 the game keeps the framework it was made with, and only <code>rmp update</code>, run on purpose,
 moves it.</dd>
-<dt><a href="https://github.com/omardev29/raylib-build-image">raylib-build-image</a></dt>
-<dd>Two images: <code>ghcr.io/omardev29/raylib-build</code>, the toolchain of every Linux, web and
-Android job, and <code>ghcr.io/omardev29/raylib-run-alpine</code>, the Alpine the musl build is
+<dt><a href="https://github.com/omardev29/rmp-image">rmp-image</a></dt>
+<dd>Two images: <code>ghcr.io/omardev29/rmp-image-build</code>, the toolchain of every Linux, web and
+Android job, and <code>ghcr.io/omardev29/rmp-image-run-alpine</code>, the Alpine the musl build is
 started on. The framework pins both by digest. The build image's Gradle home is warmed by building
 the framework's Android project at a commit the image names, so the two repositories point at each
 other: <a href="/framework/maintaining/build-image.html#android-bump">an Android bump</a> moves

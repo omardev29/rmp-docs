@@ -136,7 +136,7 @@ riscv64 = "rise"
 </pre>
 
 <p>Both boards run the same job, <code>riscv64-native</code>, which builds, packs and starts the game
-inside the pinned <code>raylib-build-riscv64</code> image, so the binary is the cross build's: one
+inside the pinned <code>rmp-image-build-riscv64</code> image, so the binary is the cross build's: one
 size line, one glibc floor. Each provider needs its GitHub App installed on the repository first.
 Without it, no board ever picks the job up, and it waits in GitHub's queue for a day before the
 fallback runs, so a game stays on <code>"cross"</code> until an app is in. A board with no Docker
@@ -395,7 +395,7 @@ pinned wherever it can be:</p>
 
 <ul>
 <li><strong>The build image, by digest.</strong> The Linux builds, the web and Android builds, the
-lint job and the itch.io upload run inside <code>ghcr.io/omardev29/raylib-build</code>, named by its
+lint job and the itch.io upload run inside <code>ghcr.io/omardev29/rmp-image-build</code>, named by its
 <code>sha256</code> digest and never by a tag, which could be moved. The image carries the compilers
 and tools those jobs use — CMake, Ninja, Emscripten, the Android SDK and NDK, zig, UPX, butler,
 actionlint and shellcheck, LLVM 18 with the runtimes the sanitizers need, cppcheck, and the Python
@@ -426,9 +426,9 @@ UPX on Windows — at a fixed version, checked against its <code>sha256</code>; 
 Windows jobs install to make the icon, comes from PyPI with <code>pip --require-hashes</code>, so
 no other file is accepted. Chromium itself, for the web test, comes through Playwright, pinned
 by <code>package-lock.json</code>.</li>
-<li data-fw-grep=".github/workflows/_linux.yml::RUN_IMAGE: 'ghcr\.io/omardev29/raylib-run-alpine@sha256:[0-9a-f]{64}'"><strong>The
+<li data-fw-grep=".github/workflows/_linux.yml::RUN_IMAGE: 'ghcr\.io/omardev29/rmp-image-run-alpine@sha256:[0-9a-f]{64}'"><strong>The
 Alpine the musl build is started on</strong> is the framework's own image,
-<code>ghcr.io/omardev29/raylib-run-alpine</code>, by digest: Alpine itself pinned by its digest,
+<code>ghcr.io/omardev29/rmp-image-run-alpine</code>, by digest: Alpine itself pinned by its digest,
 with the virtual X server, Mesa and the X libraries an Alpine desktop gives the game, and checked
 when it is built by drawing on it. The job downloads nothing into it, and every container it starts
 runs with the network off. No workflow takes an image from Docker Hub.

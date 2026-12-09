@@ -180,7 +180,7 @@ compiler's path, such as <code>--query-driver=C:/msys64/ucrt64/bin/*</code>.</p>
 
 <p data-fw-grep="thirdparty/FROZEN_VERSIONS.md::^build_image_digest +sha256:[0-9a-f]{64}">The
 packages above go on your machine, one distribution at a time. The other way is to install none
-of them: CI builds every target inside one image, <code>ghcr.io/omardev29/raylib-build</code>, and
+of them: CI builds every target inside one image, <code>ghcr.io/omardev29/rmp-image-build</code>, and
 you can work inside the same one. It is Ubuntu with every compiler and tool <code>rmp</code> uses —
 clang, gcc, CMake, Ninja, zig, Emscripten for the web, MinGW-w64, clang-cl and Wine for Windows,
 tcc, the Android SDK and NDK, the X11, Wayland and DRM headers — at the versions CI's own builds
@@ -201,7 +201,7 @@ installing it rootless and checking that it is, the image, containers you throw 
 you keep, leaving one running, starting it on its own, stopping it and removing every trace.</p></aside>
 
 <pre data-lang="shell">
-IMAGE=ghcr.io/omardev29/raylib-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
+IMAGE=ghcr.io/omardev29/rmp-image-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
 podman pull "$IMAGE"
 podman create --name my-game-dev -it --init \
     -v "$PWD":/work:Z -w /work "$IMAGE" bash
@@ -289,7 +289,7 @@ Podman's isolation stays. Changes nothing where SELinux is off.</td></tr>
 
 <h2 id="in-a-container">In a container, nothing installed</h2>
 
-<p data-fw-grep=".devcontainer/devcontainer.json::&quot;image&quot;: &quot;ghcr.io/omardev29/raylib-build@sha256:">The
+<p data-fw-grep=".devcontainer/devcontainer.json::&quot;image&quot;: &quot;ghcr.io/omardev29/rmp-image-build@sha256:">The
 framework, and every game <code>rmp new</code> makes, carries a development container:
 <code>.devcontainer/devcontainer.json</code>. It is the build image CI runs in, pinned by the same
 digest — every compiler, tool and library <code>rmp</code> uses, tcc, MinGW-w64, clang-cl and Wine

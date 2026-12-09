@@ -115,7 +115,7 @@ throw-away virtual environment. The command is in its docstring and in the image
 <li>In the image repository, change the version in <code>python/requirements-ci.in</code>.</li>
 <li>Regenerate the lock inside the current image:
 <pre data-lang="shell">
-docker run --rm -v "$PWD":/w -w /w ghcr.io/omardev29/raylib-build:latest sh -c '
+docker run --rm -v "$PWD":/w -w /w ghcr.io/omardev29/rmp-image-build:latest sh -c '
     apt-get update -qq &amp;&amp; apt-get install -y -qq python3-venv &gt;/dev/null &amp;&amp;
     python3 -m venv /tmp/v &amp;&amp; /tmp/v/bin/pip install -q pip-tools==7.6.2 &amp;&amp;
     /tmp/v/bin/python python/lock.py'

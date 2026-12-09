@@ -100,7 +100,7 @@ like <code>:latest</code> can point at another image tomorrow; a digest cannot. 
 folder:</p>
 
 <pre data-lang="shell">
-IMAGE=ghcr.io/omardev29/raylib-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
+IMAGE=ghcr.io/omardev29/rmp-image-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
 podman pull "$IMAGE"       # once: several gigabytes
 podman images              # the images you have, and their size
 </pre>
@@ -188,7 +188,7 @@ Description=The build container of my_game
 
 [Container]
 ContainerName=my-game-dev
-Image=ghcr.io/omardev29/raylib-build@sha256:the-digest-of-your-game
+Image=ghcr.io/omardev29/rmp-image-build@sha256:the-digest-of-your-game
 Volume=%h/my_game:/work:Z
 WorkingDir=/work
 RunInit=true
