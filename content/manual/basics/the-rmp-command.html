@@ -43,6 +43,26 @@ for each of Debian and Ubuntu, Fedora, Arch and Alpine is in
 <a href="/getting-started/install.html#in-the-build-image">the build image</a> needs none of
 them on your machine.</p>
 
+<p data-fw-grep="tools/rmp.py::&quot;doctor&quot;: Command\(">To see what this machine has and what it lacks, ask it:</p>
+
+<pre data-lang="shell">
+rmp doctor
+</pre>
+
+<p>It lists, in two groups, what a build cannot run without — Python, git, CMake, Ninja, a C++
+compiler and, on a Linux desktop, the display headers — and what only some commands or a faster
+build need: podman or Docker for <a href="/getting-started/install.html#in-the-build-image">the
+build image</a>, ccache, mold, lld and tcc, emsdk for <code>rmp web</code>, the Android SDK, NDK
+and JDK for <code>rmp android</code>, MinGW-w64, clang-cl and Wine for
+<a href="#windows-from-linux">Windows from Linux</a>, UPX, the GitHub CLI, clangd and
+clang-format, rsync and ssh for <code>rmp deploy --ssh</code>. What is here is green, with its
+version and where it is; what is missing says what it is for and the command that installs it
+with this machine's package manager — apt, dnf, pacman, zypper, apk, Homebrew, pkg, pkgin,
+winget, Chocolatey or Scoop — or the page to get it from. It installs nothing. It ends with status
+1 only when something a build needs is missing; <code>NO_COLOR=1</code> takes the colours away.
+Like every command but <code>rmp help</code> and <code>rmp clean</code>, it refuses to run under
+<code>sudo</code>.</p>
+
 <h2>The launchers</h2>
 
 <p>The framework's root, and every game's, holds three files that do one thing each: find a Python

@@ -296,6 +296,59 @@ protocol fails the Linux jobs, and inside the build image a UPX that is not the 
 A compiler's own warnings are not in the zip: only what the build left out. Android and iOS build
 through Gradle and Xcode, which record nothing, and their <code>.txt</code> says so.</p>
 
+<h3 id="toml-check">What rmp.toml says is what ships</h3>
+
+<p data-fw-grep=".github/workflows/_web.yml::run: python3 tools/toml_check\.py web">Between
+<code>rmp.toml</code> and the binary stand <code>configure.py</code>, CMake, raylib's own CMake,
+Gradle and Xcode, and a setting one of them drops still builds, boots and passes every other
+check — it is only wrong. So every job that ships a target reads the settings back out of what it
+ships, in a step called <em>The binary is what rmp.toml says</em>, and fails on the first that
+does not hold, naming the line of the <code>.toml</code>:</p>
+
+<ul>
+<li>Linux, Windows, macOS and the BSDs: the backend raylib was built against
+(<code>[linux] backend</code>, <code>[windows] backend</code>; raylib's DRM backend on the
+<code>-drm</code> targets), known by the line each backend logs when it starts; on a desktop Linux
+built with GLFW, each display protocol of <code>[linux] protocol</code> and no other, read from
+the library GLFW opens for it; the window's title, as UTF-8; that a module of
+<code>[raylib] disabled_modules</code> left nothing of itself; and that the copy in the archive
+is packed by UPX exactly when <code>[upx]</code> packs that target.</li>
+<li>The web: <code>[web] backend</code> (Emscripten's GLFW shim in the <code>.js</code>, or none),
+<code>[web] memory</code> as the memory the <code>.wasm</code> declares, and <code>[web]
+grow</code> as its maximum: the same as the start, or more.</li>
+<li>Android: the manifest inside the App Bundle, as Gradle wrote it — <code>[android]
+application_id</code>, <code>min_sdk</code>, <code>gl_version</code>, the permissions and the
+features — and <code>[window] orientation</code>.</li>
+<li>iOS: the app's <code>Info.plist</code>, as Xcode wrote it — <code>[ios] bundle_id</code>,
+<code>deployment_target</code> and <code>[window] orientation</code>.</li>
+</ul>
+
+<p>A red step is a bug in the step that dropped the setting, not in the <code>.toml</code>. The
+same check runs on a binary built here, against this project's <code>.toml</code>:</p>
+
+<pre data-lang="shell">
+python3 tools/toml_check.py linux-x64-glibc build/release/my_game
+python3 tools/toml_check.py web build/web/my_game.wasm
+</pre>
+
+<h3 id="dependency-warnings">A dependency's warnings are not shown</h3>
+
+<p data-fw-grep="CMakeLists.txt::option\(RMP_QUIET_DEPENDENCIES">A warning about your game's code
+or the framework's is worth reading; one about a vendored library, or the compiler's own headers,
+is not yours to fix, and it buried yours. So every library under <code>thirdparty/</code> compiles
+with its warnings off, in every build, and a link goes through
+<code>tools/build_noise.py</code>, which prints everything a failed link said and, of one that
+worked, everything but the warnings whose every place is a dependency's: those GCC's link-time
+optimisation says about raylib's image loader, and those zig says building its own C++ library.
+They are kept, in <code>rmp-hidden-warnings.log</code> beside the build. An error is never hidden,
+and a warning that names your code anywhere — the line, a note, an inlining, a template
+instantiated from it — is yours and is shown. <code>-DRMP_QUIET_DEPENDENCIES=OFF</code> at
+configure shows everything.</p>
+
+<p>The Linux, Windows and web jobs keep their build's log and read it afterwards: a dependency's
+warning that reached it fails the job, with the warning, so the next one is seen the day it
+appears rather than learnt to be ignored.</p>
+
 <h2 id="size-budget">The size budget</h2>
 
 <p data-fw-grep="tools/size_check.py::WARN_AT = Fraction\(15, 1000\)\nFAIL_AT = Fraction\(10, 100\)">A
@@ -465,6 +518,8 @@ print a line starting with <code>FAIL</code> that says what they found.</p>
 <tr><td><em>every slice runs on the macOS the build declares</em>, in <code>apple / macos</code></td><td>A slice of the binary asks for a newer macOS than <code>CMAKE_OSX_DEPLOYMENT_TARGET</code>; the step names the slice and the version.</td><td><code>python3 tools/binary_check.py macos build/release/my_game --min-os 10.15</code></td></tr>
 <tr><td><em>It runs on older distributions than this one</em>, or in <code>linux / riscv64</code> <em>The glibc it needs, against the floor the .toml gives it</em></td><td>The Linux binary needs a newer glibc than <code>[linux] glibc</code> — or, for <code>linux-riscv64-glibc</code>, than 2.38; the step lists the symbols that ask for it.</td><td><code>tools/glibc_check.sh</code> on the binary</td></tr>
 <tr><td><em>Linked hardened</em>, in a Linux job, or <em>It needs nothing but musl</em></td><td>The release lacks something it is linked with: read-only relocations (RELRO), symbols bound at start (BIND_NOW), a stack that is not executable, or, with <code>RMP_RELEASE_PIE</code> on, position independence; or a musl binary asks for a loader or a library that is not musl's. The step says which, and the linker flag that gives it.</td><td><code>python3 tools/binary_check.py elf --pie build/release/my_game</code></td></tr>
+<tr><td><em>The binary is what rmp.toml says</em></td><td>A setting of <code>rmp.toml</code> did not reach what the job ships: another backend, a display protocol too many or too few, another title, a module left in, UPX where it should not be or not where it should, the web's memory, or a manifest or <code>Info.plist</code> value. The step names the line of the <code>.toml</code> and what the binary holds instead.</td><td><a href="#toml-check"><code>python3 tools/toml_check.py linux-x64-glibc build/release/my_game</code></a></td></tr>
+<tr><td><em>Build</em>, ending in <em>warning(s) of a dependency reached</em></td><td>A vendored library's warning got into the build's log: a target under <code>thirdparty/</code> that does not compile with its warnings off, or a link that did not go through <code>tools/build_noise.py</code>. The step prints the warnings.</td><td><a href="#dependency-warnings"><code>python3 tools/build_noise.py check build.log</code></a></td></tr>
 <tr><td><em>Within its size budget</em></td><td>A binary is more than 10% away from its line in <code>tools/size_budget.txt</code>, either way, or its line is <code>?</code>, a size nobody has measured. The step prints the line measured on this run, ready to paste. Between 1.5% and 10% it is a warning, and the job stays green.</td><td><a href="#size-budget">The size budget</a></td></tr>
 <tr><td>A BSD job, after everything else passed</td><td>Most often the package mirror. If the step <em>The VM script reached its end</em> failed, the build script stopped early without saying so.</td><td><code>sh tools/render_check.sh Ninja "" my_game</code> runs its check anywhere</td></tr>
 <tr><td><em>Gradle, from the image</em>, in <code>android / build</code></td><td>The build image does not carry the Gradle the wrapper asks for, so an offline build would have to download it; or, in the build that follows, a library the app needs is not in the image's Gradle home, and Gradle names it.</td><td>A game that added a Gradle dependency of its own: <a href="/reference/configuration.html#android-gradle_offline"><code>[android] gradle_offline = false</code></a></td></tr>
