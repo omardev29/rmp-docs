@@ -164,7 +164,7 @@ a header to all four.</p>
 
 <h2 id="builds">Debug is sanitized, release is hardened</h2>
 
-<p data-fw-grep="raylib_multiplatform.toml::^sanitize = \[&quot;address&quot;, &quot;undefined&quot;\]">Every
+<p data-fw-grep="rmp.toml::^sanitize = \[&quot;address&quot;, &quot;undefined&quot;\]">Every
 debug build of the framework — the library, the examples, every test program — runs under
 AddressSanitizer and UndefinedBehaviorSanitizer, because the framework's own <code>[dev]
 sanitize</code> lists both. CI sets <code>RMP_REQUIRE_SANITIZERS</code>, so a machine that cannot

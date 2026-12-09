@@ -601,7 +601,7 @@ a red is the commit's and never the dice's. The search is <code>deep.yml</code>'
 fuzzes each target for ten minutes and runs the properties at a random seed, and what it finds
 becomes an issue labelled <code>nightly-finding</code>, one per signature, with the command that
 plays it again.
-<span data-fw-grep=".github/workflows/deep.yml::  plan:\n(?:    [^\n]*\n)*?    if: github\.repository == 'omardev29/raylib_multiplatform'">Like
+<span data-fw-grep=".github/workflows/deep.yml::  plan:\n(?:    [^\n]*\n)*?    if: github\.repository == 'omardev29/rmp'">Like
 the canary, it runs only in the framework's own repository.</span></p>
 
 <p data-fw-grep=".github/workflows/ci.yml::#   push / pull_request  -&gt;  fast lane: Linux x64, Web, Android, Windows x64"><span data-fw-grep=".github/workflows/ci.yml::  coverage:\n    needs: config\n[\s\S]*?  deep:\n    needs: config\n[\s\S]*?  docs:\n    needs: config\n">Each

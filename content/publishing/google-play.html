@@ -16,7 +16,7 @@ release, ready to upload in the Play Console. Nothing is uploaded to Play for yo
 not moved. A different id is a different listing, without the installs and reviews of the old
 one. It is <code>[android] application_id</code>:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [android]
 application_id = "com.yourname.yourgame"
 </pre>
@@ -25,7 +25,7 @@ application_id = "com.yourname.yourgame"
 a letter; no <code>-</code>, which Apple's bundle ids allow and Android's do not, so the refusal
 names the hyphen and writes the id the way Android takes it:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml" data-expect="reject">
+<pre data-lang="toml" data-file="rmp.toml" data-expect="reject">
 [android]
 application_id = "com.yourname.your-game"
 </pre>
@@ -77,7 +77,7 @@ it, CI checks the bundle is signed by that one.</p></li>
 </ol>
 
 <aside class="callout danger"><span class="callout-title">Never</span><p>Never commit the
-keystore, and never write its passwords in <code>raylib_multiplatform.toml</code> or anywhere else
+keystore, and never write its passwords in <code>rmp.toml</code> or anywhere else
 in the repository. Whoever has the upload key and its passwords can publish as you.</p></aside>
 
 <h3>What CI does with them</h3>
@@ -193,7 +193,7 @@ the Android build carries the Google Mobile Ads SDK, the <code>AD_ID</code> perm
 <code>INTERNET</code> permission with it, and the duty to declare advertising-id collection in
 Play's Data safety form:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [android.admob]
 enabled = true
 </pre>
@@ -209,7 +209,7 @@ each one has to have AdMob's shape — the app id <code>ca-app-pub-</code>, 16 d
 <code>~</code>, 10 digits; a unit id the same with a <code>/</code>. An empty id, a malformed one,
 or an app id and a unit id swapped is refused at its line:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml" data-expect="reject">
+<pre data-lang="toml" data-file="rmp.toml" data-expect="reject">
 [android.admob]
 enabled = true
 app_id  = "ca-app-pub-3940256099942544/1033173712"
@@ -234,7 +234,7 @@ reports whether it started and kept running.</p>
 
 <p>It is optional, and off until it is configured:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [deploy.firebase]
 project_id = "your-gcp-project"
 device     = "model=MediumPhone.arm,version=33,locale=en,orientation=portrait"
@@ -246,7 +246,7 @@ notation; the line above is the default. Google retires device models every few 
 that the one you name still exists with
 <code>gcloud firebase test android models list</code>.</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml" data-expect="reject">
+<pre data-lang="toml" data-file="rmp.toml" data-expect="reject">
 [deploy.firebase]
 project_id = "My Game"
 </pre>

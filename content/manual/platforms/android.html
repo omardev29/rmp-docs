@@ -9,7 +9,7 @@ order: 30
 raymob, a small implementation of raylib for Android — a Java activity and a C library of Android
 extras, vendored with the framework and patched where marked — and the Gradle build that makes it is
 driven by
-<code>raylib_multiplatform.toml</code> like every other build. The game's code does not change:
+<code>rmp.toml</code> like every other build. The game's code does not change:
 raylib's Android glue starts it through the same <code>main()</code> a desktop uses.</p>
 
 <h2>Building it</h2>
@@ -211,7 +211,7 @@ process that simply stopped would leave its task in the recent-apps list, pointi
 <h2>Signing for Google Play</h2>
 
 <p>Google Play takes an Android App Bundle (an AAB) signed with your upload key. The key, and every
-password for it, are secrets, and none of them ever goes in <code>raylib_multiplatform.toml</code> —
+password for it, are secrets, and none of them ever goes in <code>rmp.toml</code> —
 the <code>.toml</code> is committed, and there is no key in it for them. Create the upload keystore
 once and keep it somewhere you will not lose it:</p>
 
@@ -285,7 +285,7 @@ name. Before that, a step checks that the Gradle the wrapper asks for is in the 
 <code>--offline</code> does not reach the wrapper. A game that adds a Gradle dependency of its own
 turns it off:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [android]
 gradle_offline = false
 </pre>

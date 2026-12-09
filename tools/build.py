@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""rmp-docs: builds and checks the documentation site of raylib_multiplatform.
+"""rmp-docs: builds and checks the documentation site of rmp.
 
     python3 tools/build.py build            write _site/, then run every gate
     python3 tools/build.py check            the gates, without writing
@@ -9,7 +9,7 @@
     python3 tools/build.py gates            list the gates and what each one says
 
 The framework is found with --framework PATH, $RMP_FRAMEWORK, or next to this
-repository as ../raylib_multiplatform. FRAMEWORK_REF says which commit the site
+repository as ../rmp. FRAMEWORK_REF says which commit the site
 documents; building against anything else says so.
 
 Standard library only, Python 3.11 or newer.

@@ -58,7 +58,7 @@ that <code>rmp::input</code> was never declared — the compiler telling you whi
 <tr><td><code>rmp/random.h</code></td><td><a href="ref:rmp::random"><code>rmp::random</code></a>: one seeded generator, so a run can be reproduced.</td><td><a href="/manual/modules/random.html">Random</a></td></tr>
 <tr><td><code>rmp/ads.h</code></td><td><a href="ref:rmp::ads"><code>rmp::ads</code></a>: interstitial and rewarded ads, real on Android once <code>[android.admob] enabled</code> turns them on, and silently nothing otherwise.</td><td><a href="/manual/modules/ads.html">Ads</a></td></tr>
 <tr><td><code>rmp/math.h</code></td><td>raymath's operators on raylib's own <code>Vector2</code>, <code>Vector3</code>, <code>Vector4</code> and <code>Matrix</code>, and raylib-cpp's methods on those and on <code>Rectangle</code> and <code>Color</code>.</td><td><a href="/manual/raylib/raylib.html">raylib in your game</a></td></tr>
-<tr><td><code>rmp/config.h</code></td><td>The <code>RMP_</code> values from <code>raylib_multiplatform.toml</code>. Every header above includes it, so you never write it.</td><td><a href="#rmp-config-h">Below</a></td></tr>
+<tr><td><code>rmp/config.h</code></td><td>The <code>RMP_</code> values from <code>rmp.toml</code>. Every header above includes it, so you never write it.</td><td><a href="#rmp-config-h">Below</a></td></tr>
 </tbody>
 </table>
 
@@ -119,7 +119,7 @@ it was measured at.</p>
 
 <h2 id="rmp-config-h">rmp/config.h</h2>
 
-<p>The values a game reads from <code>raylib_multiplatform.toml</code> arrive as macros:</p>
+<p>The values a game reads from <code>rmp.toml</code> arrive as macros:</p>
 
 <pre data-lang="cpp" data-harness="function">
 InitWindow(RMP_WINDOW_WIDTH, RMP_WINDOW_HEIGHT, RMP_WINDOW_TITLE);

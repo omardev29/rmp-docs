@@ -108,7 +108,7 @@ def configuration_page(framework: Path, refconf: dict | None = None,
         section, _, name = r["key"].rpartition(".")
         sections.setdefault(section, []).append(dict(r, name=name))
     out = ["<h1>Configuration</h1>",
-           "<p class=\"lede\">Every key of <code>raylib_multiplatform.toml</code>: its default, what it "
+           "<p class=\"lede\">Every key of <code>rmp.toml</code>: its default, what it "
            "takes, and what it is for. Read from <code>tools/configure.py --print-schema</code> at the "
            "commit this site documents; the explanations are the comments of the framework's own "
            ".toml.</p>",
@@ -184,7 +184,7 @@ def defines_table(framework: Path) -> str:
         f"</code></a></td><td><code>{html.escape(d['value'])}</code></td></tr>"
         for d in rows)
     return ('<h2 id="from-the-toml">Set by the .toml</h2>'
-            "<p>Every value of <code>raylib_multiplatform.toml</code> a game can read in C or C++ is a "
+            "<p>Every value of <code>rmp.toml</code> a game can read in C or C++ is a "
             "macro of the generated <code>rmp/config.h</code>, which every public header includes. "
             "The values here are the framework's own; a game's are whatever its .toml says.</p>"
             '<table class="fields"><thead><tr><th>Macro</th><th>From</th><th>The framework\'s value</th>'

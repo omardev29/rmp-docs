@@ -30,7 +30,7 @@ order, and how to take a tag back.</p>
 starts with <code>com.example.</code>: Google Play keeps an application id for good, so a game
 published under a placeholder would keep the placeholder.</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [android]
 application_id = "com.yourname.yourgame"
 
@@ -108,7 +108,7 @@ be.</p>
 
 <h2>Secrets and variables</h2>
 
-<p>Everything CI needs that is not a secret lives in <code>raylib_multiplatform.toml</code>, next
+<p>Everything CI needs that is not a secret lives in <code>rmp.toml</code>, next
 to the rest of the game. Everything that is a secret lives in the repository's settings on GitHub,
 under <em>Settings → Secrets and variables → Actions</em>, and nowhere else. These are all of them
 — every name the workflows a game carries read:</p>
@@ -131,7 +131,7 @@ under <em>Settings → Secrets and variables → Actions</em>, and nowhere else.
 </table>
 
 <aside class="callout danger"><span class="callout-title">Never</span><p>Never put a secret in
-<code>raylib_multiplatform.toml</code>. The file is committed, so anything in it is readable by
+<code>rmp.toml</code>. The file is committed, so anything in it is readable by
 everyone who can read the repository, for as long as the history exists. The keys the .toml does
 have under <code>[deploy]</code> — an itch.io user name, a Google Cloud project id — are names,
 not credentials.</p></aside>

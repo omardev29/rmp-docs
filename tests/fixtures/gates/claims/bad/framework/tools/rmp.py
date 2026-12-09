@@ -7,6 +7,6 @@ if args == ["help", "--json"]:
         {"name": "new", "usage": "new DIR"}, {"name": "help", "usage": "help [command]"}],
         "stages": [{"name": "config"}, {"name": "smoke"}]}))
 elif args == ["new", "--list"]:
-    print("README.md\nsrc/main.cpp\nraylib_multiplatform.toml")
+    print("README.md\nsrc/main.cpp\nrmp.toml")
 else:
     sys.exit(2)

@@ -1,6 +1,6 @@
 <!--
 title: Architecture
-description: The five layers of a game made with raylib_multiplatform — your code, the modules, the core, raylib, and the targets — and what each one is responsible for.
+description: The five layers of a game made with rmp — your code, the modules, the core, raylib, and the targets — and what each one is responsible for.
 order: 10
 -->
 <h1>Architecture</h1>
@@ -406,7 +406,7 @@ scenes, the things in them are objects, the art is in a folder, and every settin
 <pre data-include="src/main.cpp"></pre>
 
 <p><a href="ref:RMP_GAME"><code>RMP_GAME</code></a> opens the window from <code>[window]</code> in
-<code>raylib_multiplatform.toml</code>, enters the scene you name, runs the scene stack every
+<code>rmp.toml</code>, enters the scene you name, runs the scene stack every
 frame and closes everything on the way out. There is no <code>InitWindow()</code> to write and no
 loop: those lines were the same in every game, and on the web and on iOS the loop is not even
 yours to write — the browser and UIKit own it.</p>
@@ -441,7 +441,7 @@ does the packing by hand).</p>
 
 <p>Everything a build system needs to know about the game — its name, its window, its
 identifiers on the stores, the targets it is built for — is in
-<code>raylib_multiplatform.toml</code>. It is the only file of that kind you edit:
+<code>rmp.toml</code>. It is the only file of that kind you edit:
 <code>tools/configure.py</code> turns it into what CMake, Gradle and Xcode read, so the three
 cannot disagree with it. <a href="/framework/config-pipeline.html">The config pipeline</a> follows
 it all the way through, and <a href="/reference/configuration.html">Configuration</a> lists every

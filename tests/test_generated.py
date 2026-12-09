@@ -44,7 +44,7 @@ class BuildDefinesTest(unittest.TestCase):
 
     def test_the_real_ones_hold(self):
         import os
-        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "raylib_multiplatform"))
+        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "rmp"))
         if not (fw / "CMakeLists.txt").is_file():
             self.skipTest("no framework next to rmp-docs")
         import tomllib
@@ -125,7 +125,7 @@ class BuildSwitchesTest(unittest.TestCase):
     def test_the_real_ones_hold(self):
         import os
         import tomllib
-        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "raylib_multiplatform"))
+        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "rmp"))
         if not (fw / "CMakeLists.txt").is_file():
             self.skipTest("no framework next to rmp-docs")
         refconf = tomllib.loads((DOCS / "reference.toml").read_text())
@@ -202,7 +202,7 @@ class ConfigCommentTest(unittest.TestCase):
     def test_the_real_ones_hold(self):
         import os
         import tomllib
-        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "raylib_multiplatform"))
+        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "rmp"))
         if not (fw / "tools" / "configure.py").is_file():
             self.skipTest("no framework next to rmp-docs")
         rows = generated.run_json(fw, "tools/configure.py", "--print-schema")
@@ -274,7 +274,7 @@ class VersionsTableTest(unittest.TestCase):
 
     def test_the_real_block_holds_the_keys_the_pages_name(self):
         import os
-        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "raylib_multiplatform"))
+        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "rmp"))
         if not (fw / "thirdparty" / "FROZEN_VERSIONS.md").is_file():
             self.skipTest("no framework next to rmp-docs")
         keys = {k for k, _v, _c in generated.versions_block(fw)}
@@ -343,7 +343,7 @@ class DependencyMapTest(unittest.TestCase):
 
     def test_every_regex_finds_something_in_the_real_framework(self):
         import os
-        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "raylib_multiplatform"))
+        fw = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "rmp"))
         if not (fw / "CMakeLists.txt").is_file():
             self.skipTest("no framework next to rmp-docs")
         for name, by in self.uses(fw).items():

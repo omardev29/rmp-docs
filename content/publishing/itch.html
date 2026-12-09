@@ -19,7 +19,7 @@ the game's slug.</p></li>
 <li><p><strong>Write them in the .toml.</strong> They are names, not secrets, so they live with
 the rest of the game:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [deploy.itch]
 user = "yourname"
 game = "your-game"
@@ -46,7 +46,7 @@ rmp deploy 1.0.0
 <code>user/game</code> to push to and would skip the upload without anyone asking for that, so the
 configuration refuses it:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml" data-expect="reject">
+<pre data-lang="toml" data-file="rmp.toml" data-expect="reject">
 [deploy.itch]
 user = "yourname"
 </pre>
@@ -133,7 +133,7 @@ built. Nothing fetches it from the network while a release is being published.</
 folder when done. <code>[save] portable = true</code> keeps the saves inside that folder, so
 deleting the game deletes them too:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [save]
 portable = true
 </pre>

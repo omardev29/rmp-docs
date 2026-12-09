@@ -41,7 +41,7 @@ kind.</p>
 
 <h2>The version comes from the tag</h2>
 
-<p>There is deliberately no <code>version</code> key in <code>raylib_multiplatform.toml</code>.
+<p>There is deliberately no <code>version</code> key in <code>rmp.toml</code>.
 The build reads the tag CI is building, and everything that carries a version gets it from
 there:</p>
 
@@ -159,7 +159,7 @@ out under <code>com.example.</code>:</p>
                       [ios] bundle_id is still the example value 'com.example.my-game'
 
                     A Google Play application id is PERMANENT: once published you can never change it.
-                    Set real values in raylib_multiplatform.toml before tagging.
+                    Set real values in rmp.toml before tagging.
 </pre>
 
 <p>An id is checked only when its platform is a target: with <code>ios</code> switched off in
@@ -256,12 +256,12 @@ desktop-only pieces — GLFW, RGFW, glad, the Windows shims — that a <code>.wa
 contain, and only the Android one credits raymob. It is the only third-party notice the game
 ships, so turning it off needs a reason on record — where the credits are instead:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml" data-expect="reject">
+<pre data-lang="toml" data-file="rmp.toml" data-expect="reject">
 [deploy]
 licenses = false
 </pre>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [deploy]
 licenses = false
 credits_note = "the Credits scene, from the main menu"

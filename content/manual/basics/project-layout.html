@@ -59,7 +59,7 @@ half-made game to clean up.</li>
 </ul>
 
 <p>A game has no licence of its own; choosing one is yours. The framework's MIT licence travels with
-it as <code>thirdparty/raylib_multiplatform/LICENSE</code>, next to every other component's, and
+it as <code>thirdparty/rmp/LICENSE</code>, next to every other component's, and
 reaches the <code>LICENSES.txt</code> each build ships. It is not a <code>LICENSE</code> at the root
 of the game, which would make GitHub call every game made with the framework MIT.</p>
 
@@ -92,7 +92,7 @@ opened in one with nothing installed.</p>
 
 <pre data-lang="text">
 my_game/
-├── raylib_multiplatform.toml   yours: the name, the ids, the platforms, everything else
+├── rmp.toml   yours: the name, the ids, the platforms, everything else
 ├── src/
 │   ├── main.cpp                yours: RMP_GAME(MainMenuScene); and nothing else
 │   ├── scenes/                 yours: main_menu.h and main_menu.cpp to start from
@@ -123,7 +123,7 @@ my_game/
 <table>
 <thead><tr><th>Path</th><th>What goes there</th></tr></thead>
 <tbody>
-<tr><td><code>raylib_multiplatform.toml</code></td><td>The game's name and identities, its window, the platforms it is built for, and every setting the framework reads. See <a href="/manual/basics/configuration.html">Configuration</a>.</td></tr>
+<tr><td><code>rmp.toml</code></td><td>The game's name and identities, its window, the platforms it is built for, and every setting the framework reads. See <a href="/manual/basics/configuration.html">Configuration</a>.</td></tr>
 <tr><td><code>src/main.cpp</code></td><td>The entry point: one line, <code>RMP_GAME(MainMenuScene);</code>, naming the first scene. See <a href="/manual/core/app.html">The app</a>.</td></tr>
 <tr><td><code>src/scenes/</code></td><td>Your scenes, one per file. More folders beside it — a folder for your objects, one for your behaviors — are yours to add.</td></tr>
 <tr><td><code>include/</code></td><td>Headers you want on the include path from anywhere in <code>src/</code>. Headers that sit next to their <code>.cpp</code> in <code>src/</code> work too, included by their relative path.</td></tr>
@@ -240,7 +240,7 @@ icon, and CI's Windows jobs install it and fail an <code>.exe</code> that came o
 
 <h2>What the build generates</h2>
 
-<p>Every configure turns <code>raylib_multiplatform.toml</code> into the files each build system
+<p>Every configure turns <code>rmp.toml</code> into the files each build system
 reads. None of them is committed — <code>.gitignore</code> lists them — so none can drift out of step
 with the <code>.toml</code>, and <code>git status</code> stays clean after a build.</p>
 

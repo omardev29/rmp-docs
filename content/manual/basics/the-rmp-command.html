@@ -30,7 +30,7 @@ puts things, and how to remove them. Underneath, it is a clone of the framework 
 <code>rmp</code>'s own commands, and a clone you made yourself goes on your PATH with the second:</p>
 
 <pre data-lang="shell">
-~/raylib_multiplatform/rmp install
+~/rmp/rmp install
 </pre>
 
 <p>Building a game also needs <a href="https://www.python.org/downloads/">Python</a> 3.11 or newer,
@@ -51,7 +51,7 @@ them on your machine.</p>
 <table>
 <thead><tr><th>File</th><th>For</th></tr></thead>
 <tbody>
-<tr><td><code>rmp</code></td><td>POSIX sh, so it runs as <code>/bin/sh</code> on Linux, macOS and the BSDs and under bash, zsh and ksh. It follows a symbolic link to itself, so <code>ln -s ~/raylib_multiplatform/rmp ~/bin/rmp</code> works too.</td></tr>
+<tr><td><code>rmp</code></td><td>POSIX sh, so it runs as <code>/bin/sh</code> on Linux, macOS and the BSDs and under bash, zsh and ksh. It follows a symbolic link to itself, so <code>ln -s ~/rmp/rmp ~/bin/rmp</code> works too.</td></tr>
 <tr><td><code>rmp.ps1</code></td><td>PowerShell, Windows PowerShell 5.1 included.</td></tr>
 <tr><td><code>rmp.cmd</code></td><td>cmd.exe.</td></tr>
 </tbody>
@@ -70,7 +70,7 @@ When none will do, the command says so and stops:</p>
 <h2>Where it works</h2>
 
 <p><code>rmp</code> works on the project it is standing in: the nearest folder, from the current one
-upwards, that holds a <code>raylib_multiplatform.toml</code>. So it works from any subfolder of a
+upwards, that holds a <code>rmp.toml</code>. So it works from any subfolder of a
 game. Outside a project, only <code>rmp new</code>, <code>rmp install</code>, <code>rmp update</code>
 and <code>rmp help</code> mean anything, and the others say so.</p>
 
@@ -241,7 +241,7 @@ key.</p>
 <table>
 <thead><tr><th>Stage</th><th>What it does</th></tr></thead>
 <tbody>
-<tr><td><code>config</code></td><td>Validates <code>raylib_multiplatform.toml</code> the way every build does, checks that the pinned versions agree with each other, and checks every licence of everything vendored.</td></tr>
+<tr><td><code>config</code></td><td>Validates <code>rmp.toml</code> the way every build does, checks that the pinned versions agree with each other, and checks every licence of everything vendored.</td></tr>
 <tr><td><code>unit</code></td><td>Builds your tests in <code>tests/game/</code> with the game and runs them with no window. With no <code>.cpp</code> there, it says so and passes. See <a href="/framework/testing.html#game-tests">Testing</a>.</td></tr>
 <tr><td><code>render</code></td><td>Builds the game a second time against raylib's software renderer, which draws into memory with no GPU and no window, runs it for ten frames, and requires that it exited with status 0 and no sanitizer report, booted with no asset failing to load, drew something, honoured <code>[window] vsync</code> and reached the end of its frames.</td></tr>
 <tr><td><code>smoke</code></td><td>Builds the game in debug, runs it for ten frames for real, and requires that it exited with status 0 and no sanitizer report, booted with no asset failing to load and put pixels on the screen.</td></tr>

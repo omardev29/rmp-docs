@@ -15,7 +15,7 @@ sys.path.insert(0, str(DOCS / "tools"))
 
 from rmpdocs import checks, served, truth  # noqa: E402
 
-FRAMEWORK = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "raylib_multiplatform"))
+FRAMEWORK = Path(os.environ.get("RMP_FRAMEWORK", DOCS.parent / "rmp"))
 
 # The framework's own .gitattributes, as it is.
 ATTRIBUTES = """thirdparty/** linguist-vendored=true

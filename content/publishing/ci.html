@@ -63,7 +63,7 @@ for a public repository it costs nothing. A private repository pays in
 minutes</a>, from a monthly allowance, and a fast lane on every commit can spend it. One line of
 the <code>.toml</code> turns those runs off:</p>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [ci]
 on_push = false
 </pre>
@@ -130,7 +130,7 @@ which is how every game starts</td></tr>
 </tbody>
 </table>
 
-<pre data-lang="toml" data-file="raylib_multiplatform.toml">
+<pre data-lang="toml" data-file="rmp.toml">
 [ci]
 riscv64 = "rise"
 </pre>
@@ -418,7 +418,7 @@ Mesa, to find what the next bump of the pins will break before anyone needs it â
 <code>future</code> jobs build the framework with the newest toolchains there are, on Linux,
 Windows, macOS and the web, in configurations of the <code>.toml</code> that reach the edges
 (<a href="/framework/maintaining/long-term.html">Ten years and more</a>). It runs only in
-<code>omardev29/raylib_multiplatform</code>, and <code>rmp new</code> does not copy it into a game:
+<code>omardev29/rmp</code>, and <code>rmp new</code> does not copy it into a game:
 a game's CI never runs it.</p>
 
 <h2>Secrets and variables</h2>
