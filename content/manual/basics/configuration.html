@@ -246,7 +246,11 @@ another size: letterboxed, expanded to show more of it, or left at 1:1. See
 <a href="/manual/core/app.html#a-window-of-another-size">a window of another size</a>.</p>
 
 <p><code>[window] title</code> is the title bar on a desktop and the name under the icon on Android
-and iOS. <code>orientation</code> — <code>"landscape"</code>, <code>"portrait"</code> or
+and iOS. <span data-fw-grep="CMakeLists.txt::add_compile_options\(&quot;\$&lt;\$&lt;COMPILE_LANG_AND_ID:C,MSVC&gt;:/utf-8&gt;&quot;">It
+may hold any letter: it reaches the game as UTF-8 with every compiler, Visual Studio's
+<code>cl</code> included, which is given <code>/utf-8</code> for it — without it, <code>cl</code>
+writes the title in the code page of the machine that builds it, and a letter that page lacks
+comes out as <code>?</code>.</span> <code>orientation</code> — <code>"landscape"</code>, <code>"portrait"</code> or
 <code>"unspecified"</code> — is applied to Android and iOS at once; on a desktop the window's shape
 is its width and height.</p>
 
