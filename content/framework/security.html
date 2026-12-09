@@ -522,7 +522,7 @@ download succeeding.</p>
 build image, by digest</dt>
 <dd>The Linux, web and Android builds, the lint job and the framework's own jobs — clang-tidy, the
 examples and their scripts, the coverage, the deep tests, the new game, the documentation — run
-inside <code>ghcr.io/omardev29/raylib-build</code>, named by its <code>sha256</code> digest in
+inside <code>ghcr.io/omardev29/rmp-image-build</code>, named by its <code>sha256</code> digest in
 <code>thirdparty/FROZEN_VERSIONS.md</code> and in every workflow that runs in it —
 <code>ci.yml</code>, <code>web-backends.yml</code> and <code>deep.yml</code> — and in the
 development container, <code>.devcontainer/devcontainer.json</code>;
@@ -530,15 +530,15 @@ development container, <code>.devcontainer/devcontainer.json</code>;
 <code>tools/versions_check.sh</code> reads every workflow and the container and fails if any two
 disagree</span>, or if
 <code>:latest</code> appears outside the canary.
-<span data-fw-grep="tools/versions_check.sh::IMAGE_MANIFEST=/etc/raylib-build-image\.json">Inside
+<span data-fw-grep="tools/versions_check.sh::IMAGE_MANIFEST=/etc/rmp-image-build\.json">Inside
 the image it also compares every pinned tool with the image's own manifest.</span> The image is
-built in <a href="https://github.com/omardev29/raylib-build-image">its own repository</a>, each
+built in <a href="https://github.com/omardev29/rmp-image">its own repository</a>, each
 architecture on a runner of that architecture, checked there inside the image it built, and
 published only then.</dd>
 <dt data-fw-grep="thirdparty/FROZEN_VERSIONS.md::^run_alpine_digest +sha256:[0-9a-f]{64}">The
 Alpine image, by digest</dt>
 <dd>The Alpine the musl build is started on is an image of the framework's own,
-<code>ghcr.io/omardev29/raylib-run-alpine</code>, pinned and checked the same way.</dd>
+<code>ghcr.io/omardev29/rmp-image-run-alpine</code>, pinned and checked the same way.</dd>
 <dt data-fw-grep="tests/configure_test.py::class NoDockerHubImageTest\(unittest\.TestCase\):\n    &quot;&quot;&quot;No workflow pulls an image from anywhere but ghcr\.io\.">Nothing
 from Docker Hub</dt>
 <dd>A test reads every image every workflow names and fails on one that does not come from

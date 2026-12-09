@@ -23,7 +23,7 @@
 # in the framework's pinned build image, where the floor was measured:
 #
 #   podman run --rm --init -v "$PWD":/work -w /work -e RMP_FRAMEWORK=<it> \
-#     ghcr.io/omardev29/raylib-build@sha256:<digest> bash tests/mutation/run.sh run
+#     ghcr.io/omardev29/rmp-image-build@sha256:<digest> bash tests/mutation/run.sh run
 #
 # mutmut works on a copy, in .cache/mutation/<module>/: of what git tracks
 # and what it would (untracked, not ignored) -- the tests find the repository

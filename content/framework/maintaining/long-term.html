@@ -124,10 +124,10 @@ without changing a digest:
 <pre data-lang="shell">
 DIGEST=$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
 skopeo copy --all --preserve-digests \
-    "docker://ghcr.io/omardev29/raylib-build@$DIGEST" \
-    "oci-archive:raylib-build-${DIGEST#sha256:}.tar"
+    "docker://ghcr.io/omardev29/rmp-image-build@$DIGEST" \
+    "oci-archive:rmp-image-build-${DIGEST#sha256:}.tar"
 </pre>
-The same for <code>run_alpine_digest</code> and <code>ghcr.io/omardev29/raylib-run-alpine</code>.
+The same for <code>run_alpine_digest</code> and <code>ghcr.io/omardev29/rmp-image-run-alpine</code>.
 Each build image is around ten gigabytes per architecture; they compress well. To serve one again,
 copy it back to any registry with the same command reversed, and point the digest's places at that
 registry.</li>

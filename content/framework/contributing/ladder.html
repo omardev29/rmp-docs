@@ -137,7 +137,7 @@ checks hold, run the ladder again in the pinned build image, on a checkout of it
 <a href="/framework/contributing/setup.html#the-image">Setting up</a> shows:</p>
 
 <pre data-lang="shell">
-IMAGE=ghcr.io/omardev29/raylib-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
+IMAGE=ghcr.io/omardev29/rmp-image-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
 repo_git=$(git rev-parse --path-format=absolute --git-common-dir)
 podman run --rm --init --network=none \
     -v "$PWD":/work -v "$repo_git":"$repo_git":ro -w /work "$IMAGE" \

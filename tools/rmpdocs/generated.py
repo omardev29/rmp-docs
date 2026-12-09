@@ -370,7 +370,7 @@ DEPENDENCIES = (
      r"[Ee]mscripten|EMSCRIPTEN|emsdk|\bemcc\b|\bemcmake\b"),
     ("zig", "the Linux cross-compiler that sets the glibc floor", "zig, zig_sha256_*", r"\bzig\b"),
     ("The build image", "every Linux, web and Android job's toolchain", "build_image_digest",
-     r"raylib-build(?![\w-])|build_image_digest|raylib-build-image|dev_shell\.sh|PINNED_IMAGE"),
+     r"rmp-image-build(?![\w-])|build_image_digest|rmp-image(?![\w-])|dev_shell\.sh|PINNED_IMAGE"),
     ("LLVM test tools", "coverage, the sanitizers' runtimes, libFuzzer and Mull", "llvm, mull",
      r"\bMull\b|mull-runner|compiler-rt|llvm-cov|llvm-profdata|libFuzzer|\bllvm-\d+"),
     ("clang-format and clang-tidy", "the formatter and the linter", "clang_format, clang_tidy",

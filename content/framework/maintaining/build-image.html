@@ -7,7 +7,7 @@ order: 30
 
 <p class="lede">One image carries the whole toolchain of every Linux, web and Android job, so that
 a job downloads nothing and a green run means the same toolchain built it as last time. It lives
-in its own repository, <a href="https://github.com/omardev29/raylib-build-image">raylib-build-image</a>,
+in its own repository, <a href="https://github.com/omardev29/rmp-image">rmp-image</a>,
 and the framework names it by digest. This page is how to keep it: what is in it, how a new one is
 made and published, and the order of every step that pins it.</p>
 
@@ -16,8 +16,8 @@ made and published, and the order of every step that pins it.</p>
 <table>
 <thead><tr><th>Image</th><th>Built from</th><th>Runs</th><th>Pinned in the framework by</th></tr></thead>
 <tbody>
-<tr><td><code>ghcr.io/omardev29/raylib-build</code></td><td><code>Dockerfile</code>, with <code>python/</code>, <code>smoke/</code> and <code>verify/</code>; workflow <code>docker-image.yaml</code></td><td>every Linux, web and Android job, the framework's own jobs, this site's CI; amd64 and arm64</td><td><code>build_image_digest</code></td></tr>
-<tr><td><code>ghcr.io/omardev29/raylib-run-alpine</code></td><td><code>alpine/</code>; workflow <code>alpine-image.yaml</code></td><td>the musl build, started on Alpine; amd64 only</td><td><code>run_alpine_digest</code></td></tr>
+<tr><td><code>ghcr.io/omardev29/rmp-image-build</code></td><td><code>Dockerfile</code>, with <code>python/</code>, <code>smoke/</code> and <code>verify/</code>; workflow <code>docker-image.yaml</code></td><td>every Linux, web and Android job, the framework's own jobs, this site's CI; amd64 and arm64</td><td><code>build_image_digest</code></td></tr>
+<tr><td><code>ghcr.io/omardev29/rmp-image-run-alpine</code></td><td><code>alpine/</code>; workflow <code>alpine-image.yaml</code></td><td>the musl build, started on Alpine; amd64 only</td><td><code>run_alpine_digest</code></td></tr>
 </tbody>
 </table>
 
@@ -45,8 +45,8 @@ the one that was published and verified.</p>
 
 <h2 id="manifest">The manifest</h2>
 
-<p data-fw-grep="tools/versions_check.sh::IMAGE_MANIFEST=/etc/raylib-build-image\.json">The image
-writes <code>/etc/raylib-build-image.json</code>: every pinned version, and the architecture. The
+<p data-fw-grep="tools/versions_check.sh::IMAGE_MANIFEST=/etc/rmp-image-build\.json">The image
+writes <code>/etc/rmp-image-build.json</code>: every pinned version, and the architecture. The
 versions of what came from apt or pip — LLVM, cppcheck, Mull, the Python test tools — are read from
 the installed tool, not copied from an argument, so the manifest says what is in the image. Every
 container job prints it first, so a red log says which toolchain produced it, and
@@ -102,8 +102,8 @@ snapshot, change <code>APT_SNAPSHOT</code>, and check the two Python pins apt ow
 <li><strong>Build it on the branch</strong> with a manual run: both architectures built and
 verified, nothing published. Or build it locally:
 <pre data-lang="shell">
-docker build -t raylib-build .
-docker run --rm -e EXPECT_ARCH=amd64 -v "$PWD/verify:/verify:ro" raylib-build bash -l /verify/image.sh
+docker build -t rmp-image-build .
+docker run --rm -e EXPECT_ARCH=amd64 -v "$PWD/verify:/verify:ro" rmp-image-build bash -l /verify/image.sh
 </pre></li>
 <li><strong>Try the framework in it before publishing</strong>: in a checkout of the framework,
 the whole ladder in the local image (<a href="/framework/contributing/setup.html#a-checkout-for-the-image">a
@@ -208,7 +208,7 @@ no network as the framework runs it, before anything is published.</p>
 <p>Its packages are not pinned to versions, because Alpine keeps one version per package per
 release branch and deletes the one it replaces; there is no snapshot service to point at. What CI
 runs is frozen by the digest. A rebuild installs whatever its branch has that day, and the image's
-<code>/etc/raylib-run-alpine.json</code> lists every installed package with its version, so two
+<code>/etc/rmp-image-run-alpine.json</code> lists every installed package with its version, so two
 builds can be compared line by line.</p>
 
 <p data-fw-grep="thirdparty/FROZEN_VERSIONS.md::^run_alpine_digest +sha256:[0-9a-f]{64}">It is
@@ -219,9 +219,9 @@ job and <code>run_alpine_digest</code> in <code>thirdparty/FROZEN_VERSIONS.md</c
 its digest and only then tags it. Locally:</p>
 
 <pre data-lang="shell">
-docker build -t raylib-run-alpine alpine/
+docker build -t rmp-image-run-alpine alpine/
 docker run --rm --init --network none -e EXPECT_ARCH=amd64 \
-    -v "$PWD/alpine/verify:/verify:ro" raylib-run-alpine sh /verify/image.sh
+    -v "$PWD/alpine/verify:/verify:ro" rmp-image-run-alpine sh /verify/image.sh
 </pre>
 
 <p>When the Alpine release it is built on stops getting fixes, move the base to a newer release by
