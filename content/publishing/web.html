@@ -40,7 +40,7 @@ emsdk_env.ps1 on Windows), so that EMSDK is set</samp>.</p>
 </tbody>
 </table>
 
-<p data-fw-grep=".github/workflows/_web.yml::cp cmake/generated/web/LICENSES\.txt build/web/"><code>web-build.zip</code> holds these four and a <code>LICENSES.txt</code> of its own: the
+<p data-fw-grep="tools/ci/web.sh::cp cmake/generated/web/LICENSES\.txt build/web/"><code>web-build.zip</code> holds these four and a <code>LICENSES.txt</code> of its own: the
 notices of what the web build contains, which leaves out what only the desktop builds link — GLFW,
 RGFW, glad, the Windows shims. The names come from <code>[project] name</code>; keep the files
 together in one folder, since the page finds the others by name next to itself.</p>

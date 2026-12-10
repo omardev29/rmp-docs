@@ -95,7 +95,7 @@ GitHub shows them under:</p>
 <code>rmp_new</code>, <code>linux / x64</code>, <code>windows / x64</code>,
 <code>web / build</code>, <code>android / build</code> and <code>api</code>.</p>
 
-<p data-fw-grep=".github/workflows/ci.yml::continue-on-error: \$\{\{ github\.ref_type != 'tag' \}\}\n        run: python3 rmp-docs/tools/build\.py check --framework &quot;\$GITHUB_WORKSPACE&quot; --tier compile"><code>docs</code>
+<p data-fw-grep="tools/ci/docs.sh::python3 &quot;\$docs/tools/build\.py&quot; check --framework &quot;\$PWD&quot; --tier compile \|\| status=\$\?[\s\S]*?if ci_is_tag; then"><code>docs</code>
 is green even when this site no longer passes against the change: it warns there, so that the
 framework is not held up by its documentation, and a release tag is what it blocks. The warning is
 still a job to do, on <a href="/framework/contributing/docs.html">the docs</a>, before the next

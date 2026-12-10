@@ -72,7 +72,7 @@ not, and when the framework has uncommitted changes.</p>
 
 <h2 id="when-the-framework-changes">When a framework change makes a page untrue</h2>
 
-<p data-fw-grep=".github/workflows/ci.yml::- name: Say so when they do not pass\n        if: steps\.docs\.outcome == 'failure'">The
+<p data-fw-grep="tools/ci/docs.sh::  if ci_is_tag; then\n    ci_fail &quot;rmp-docs does not pass against this tag[\s\S]*?ci_warning docs">The
 framework's <code>docs</code> job checks this site's <code>main</code> against every push and every
 pull request, with every block compiled. When the change breaks a page, the job says which page and
 why, as a warning: the framework is not held up by its documentation. A release tag is: on a tag,
