@@ -32,7 +32,7 @@ goes with <code>src/scenes/</code>: the test a new game starts with is a test of
 written in C++ against the framework, and its program is built with the framework library — which
 a plain C game no longer has.</p>
 
-<p data-fw-grep=".github/workflows/ci.yml::RECIPE=\$\(sed -n 's\|\^//     \\\(rm src/main\\\.cpp(?:[^\n]*\n)*?\s*sh tools/shipped_check\.sh Ninja">The
+<p data-fw-grep="tools/ci/rmp_new.sh::RECIPE=\$\(sed -n &#x27;s\|\^//     \\\(rm src/main\\\.cpp(?:[^\n]*\n)*?\s*sh tools/shipped_check\.sh Ninja">The
 framework's CI follows it on every commit, in a copy of a game freshly made with
 <code>rmp new</code>: it reads the first line out of the example and runs it, copies the file in as
 the second line says, and then, in place of <code>rmp run</code>, runs that game's render check —

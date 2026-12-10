@@ -26,7 +26,7 @@ makes when you do not.</p>
 game made with <code>rmp new</code> gets the framework's <code>.clang-format</code>, so
 <code>rmp fmt</code> lays its code out the same way and <code>rmp fmt check</code> refuses a file
 that is not; <span data-fw-grep="tools/rmp.py::Stage\(&quot;fmt&quot;, &quot;every file is clang-format clean&quot;, \[\(&quot;fmt-check&quot;,\)\]\),">neither the
-game's <code>rmp test</code></span> <span data-fw-grep=".github/workflows/ci.yml::- name: Everything we own is formatted\n\s+if: needs\.config\.outputs\.framework == 'true'">nor its
+game's <code>rmp test</code></span> <span data-fw-grep="tools/ci/lint.sh::&quot;framework format&quot;[\s\S]*?^lint_format\(\) \{\n  ci_stage &quot;Everything we own is formatted&quot;">nor its
 CI runs them</span>.
 It leaves the framework's own sources alone because a different clang-format would rewrite them
 for no reason of the game's.</p>
