@@ -237,11 +237,13 @@ runs on macOS's bash 3.2 and on the BSDs, and never writes <code>A &amp;&amp; B 
 <li data-fw-grep="tools/rmp.py::    Stage\(&quot;seam&quot;, &quot;nothing in src/rmp reads the clock, input or rand\(\) itself&quot;,\n          \[\(&quot;run&quot;, \[&quot;bash&quot;, &quot;tools/seam_check\.sh&quot;\]\)\]\),"><strong>A
 stage</strong> of <code>rmp test</code>, in <code>STAGES</code> in <code>tools/rmp.py</code>: a name, the
 summary <code>rmp help test</code> prints, and the command.</li>
-<li data-fw-grep=".github/workflows/ci.yml::      - name: The seam holds\n        if: needs\.config\.outputs\.framework == 'true'\n        run: bash tools/seam_check\.sh"><strong>A
-step in CI</strong>, in the <code>lint</code> job of <code>.github/workflows/ci.yml</code>, or in the
+<li data-fw-grep="tools/ci/lint.sh::&quot;framework seam&quot;[\s\S]*?^lint_seam\(\) \{\n  ci_stage &quot;The seam holds&quot;\n  bash tools/seam_check\.sh"><strong>A
+step in CI</strong>: a stage of <code>tools/ci/lint.sh</code>, the script the <code>lint</code> job
+of <code>.github/workflows/ci.yml</code> and GitLab's run as <code>rmp ci lint</code>, or in the
 job of its own the test of the command names for it: every stage runs in CI, and a test of
-<code>rmp</code> holds each to its job. A gate a game does not have is a step gated on the framework,
-as the seam's is.</li>
+<code>rmp</code> holds each to its job. A gate a game does not have is a stage the script's
+<code>STAGES</code> list gives to the framework alone, as the seam's is; <code>rmp ci lint
+seam</code> runs that one stage.</li>
 <li><strong>Seen red</strong>: its line in <code>GATES</code> and its class in
 <code>tests/gates_red_test.py</code>, as <a href="#gates-red">above</a>.</li>
 <li data-fw-grep="tools/rmp.py::    &quot;tools/&quot;: &quot;the framework's gates and generators&quot;,"><strong>Whether
