@@ -51,7 +51,7 @@ not, so both shapes run the same game. <code>rmp pack</code> makes the same pack
 three it comes out as a program the machine making the archive cannot run.
 <code>linux-riscv64-glibc</code> and <code>windows-arm64</code> are built for another processor
 than the one that builds them, so the packer is a program for that processor.
-<span data-fw-grep=".github/workflows/_linux.yml::no /lib/ld-musl-x86_64\.so\.1 here"><code>linux-x64-musl</code>
+<span data-fw-grep="tools/ci/linux.sh::linux-x64-musl\) why=&quot;musl-linked, and cannot run on the glibc image that builds it&quot;"><code>linux-x64-musl</code>
 is built for the same processor, but its packer is linked against musl, and the glibc build image
 that makes the archive has no musl to run it with.</span></p>
 
@@ -225,7 +225,7 @@ built that way and checked. The rest are built differently:</p>
 <li><strong>DRM</strong> links the system's <code>libdrm</code>, <code>libgbm</code> and
 <code>libEGL</code> directly, and those were built against the build machine's glibc, so its floor
 is the build machine's. Its job prints the floor the binary really has, on every run.</li>
-<li data-fw-grep=".github/workflows/_linux.yml::# Held to its OWN floor, not \[linux\] glibc's\. This target is\n      # cross-compiled with the image's riscv64 GNU toolchain[\s\S]*?run: bash tools/glibc_check\.sh build/release/\$\{\{ inputs\.project_name \}\} 2\.38\n\n      # The hardening[\s\S]*?- name: Test \(static\) — binary exists, is RISC-V ELF"><strong><code>linux-riscv64-glibc</code></strong> is built with the cross compiler in CI's
+<li data-fw-grep="tools/ci/linux.sh::linux-riscv64-glibc\)\n\s+ci_stage &quot;The glibc it needs, against the floor the \.toml gives it&quot;\n\s+bash tools/glibc_check\.sh &quot;\$bin&quot; 2\.38"><strong><code>linux-riscv64-glibc</code></strong> is built with the cross compiler in CI's
 image against that image's own riscv64 glibc, Ubuntu 24.04's, so <code>[linux] glibc</code> does
 not reach it. <span data-fw-grep="rmp.toml::linux-riscv64-glibc is cross-compiled with the distribution's GNU\n#        toolchain against Ubuntu 24\.04's glibc, and needs glibc 2\.38 or newer\n#        \(Ubuntu 24\.04, Debian 13 and Fedora 39 have it; Debian 12 and Ubuntu\n#        22\.04 do not\)">It needs glibc 2.38 or newer: Ubuntu 24.04, Debian 13 and Fedora 39 have
 it, Debian 12 and Ubuntu 22.04 do not.</span> Its job holds it to that floor of its own and fails

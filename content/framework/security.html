@@ -469,7 +469,7 @@ player's machine. So CI reads what matters out of the binary it ships, with
 standard library or a shell. A game's CI runs the same steps.</p>
 
 <dl>
-<dt data-fw-grep=".github/workflows/_linux.yml::if grep -q '\^RMP_RELEASE_PIE:BOOL=ON' &quot;\$CACHE&quot;; then PIE=--pie; fi">How
+<dt data-fw-grep="tools/ci/linux.sh::if grep -q &#x27;\^RMP_RELEASE_PIE:BOOL=ON&#x27; &quot;\$cache&quot;; then pie=--pie; fi">How
 a Linux release was linked</dt>
 <dd><code>binary_check.py elf</code>, in every Linux release job, before UPX packs the binary:
 RELRO, BIND_NOW and a stack that is not executable, read from its program headers and dynamic

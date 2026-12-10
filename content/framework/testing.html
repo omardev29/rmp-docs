@@ -155,7 +155,7 @@ it. The Linux desktop builds boot under a virtual X display. The musl builds boo
 an image of the framework's own pinned by its digest and with the network off: a software-rendered
 build of the game, and the binary the archive ships, under a virtual X display. What a musl binary
 needs from the system is read out of it rather than proven by a boot — <a href="#binaries">below</a>.
-The DRM build boots on a virtual kernel display<span data-fw-grep=".github/workflows/_linux.yml::- name: rmp run on a console -- chose DRM/KMS, built, booted">,
+The DRM build boots on a virtual kernel display<span data-fw-grep="tools/ci/linux.sh::ci_stage &quot;rmp run on a console -- chose DRM/KMS, built, booted&quot;">,
 and on the same display <code>rmp run</code>, started as on a Linux console with no desktop, has
 to choose DRM/KMS by itself, build the game and boot it</span>. The RISC-V build is started as its archive
 ships it on a RISC-V board — RISE's, or Cloud-V's for a private repository — in the riscv64 build
@@ -191,7 +191,7 @@ containers start the game from <code>/</code>. On NetBSD and OpenBSD, which cann
 executable is, the check starts the shipped release from its own folder and wants the line that
 says so.</p>
 
-<p data-fw-grep="tests/configure_test.py::class GameContainersHaveAnInitTest\(unittest\.TestCase\):[\s\S]*?STARTS_A_GAME = re\.compile\(r&quot;RAY_TEST_MAX_FRAMES=\|\\bxvfb-run\\b\|\\\./rmp run\\b&quot;\)">Every
+<p data-fw-grep="tests/configure_test.py::class GameContainersHaveAnInitTest\(unittest\.TestCase\):[\s\S]*?STARTS_A_GAME = re\.compile\(r&quot;RAY_TEST_MAX_FRAMES=\|\\bxvfb-run\\b\|\\\./rmp run\\b">Every
 container a workflow starts a game in — the musl boots on Alpine, the DRM boot and
 <code>rmp run</code> on the virtual display — has an init as its first process, which Docker's
 <code>--init</code> puts there. A program that is a container's first process ignores a SIGTERM it
@@ -641,7 +641,7 @@ system and no graphics driver — all but one. The smoke stage runs once more in
 the examples, under a virtual X display with Mesa's software OpenGL: a sanitized debug build that
 opens a real window, where LeakSanitizer meets the system's own libraries when the game exits.</p>
 
-<p data-fw-grep=".github/workflows/_bsd.yml::if \[ ! -f build/memory/\.rmp-render-complete \]; then">The
+<p data-fw-grep="tools/ci/bsd.sh::if \[ ! -f build/memory/\.rmp-render-complete \]; then">The
 BSD builds run inside virtual machines, and a script that stops early can still exit 0 in one. So
 the check that ends the script writes a file once it has reached its verdict, and the step after it
 fails if the file is not there: nothing inside a script can catch its own early exit.</p>
