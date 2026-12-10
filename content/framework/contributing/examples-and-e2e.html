@@ -61,7 +61,7 @@ bash tools/examples_build.sh boot
 played — and it compiles all of them, which is why the plain <code>rmp test</code> leaves it out.
 <code>bash tools/examples_build.sh boot</code> is its first half, everything but the scripts.</p>
 
-<p data-fw-grep="tools/examples_build.sh::  echo &quot;\$out&quot; \| grep -q &quot;RAY_TEST_BOOT_OK assets_failed=0 &quot; \|\| ok=0\n  echo &quot;\$out&quot; \| grep -q &quot;RAY_TEST_RENDER_OK&quot; \|\| ok=0\n  echo &quot;\$out&quot; \| grep -q &quot;RAY_TEST_DONE_FRAMES&quot; \|\| ok=0\n  \[ -s &quot;\$shot&quot; \] \|\| ok=0">The
+<p data-fw-grep="tools/examples_build.sh::  grep -q &quot;RAY_TEST_BOOT_OK assets_failed=0 &quot; &lt;&lt;&lt; &quot;\$out&quot; \|\| ok=0\n  grep -q &quot;RAY_TEST_RENDER_OK&quot; &lt;&lt;&lt; &quot;\$out&quot; \|\| ok=0\n  grep -q &quot;RAY_TEST_DONE_FRAMES&quot; &lt;&lt;&lt; &quot;\$out&quot; \|\| ok=0\n  \[ -s &quot;\$shot&quot; \] \|\| ok=0">The
 boot builds each example against raylib's software renderer — no GPU, no window, no display, the
 same pixels on every machine — and runs it for thirty frames. It passes when the example printed
 <code>RAY_TEST_BOOT_OK assets_failed=0</code>, <code>RAY_TEST_RENDER_OK</code> and
