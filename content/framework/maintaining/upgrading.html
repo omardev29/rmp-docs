@@ -176,7 +176,7 @@ too.</p>
 
 <h2 id="apple">Xcode and the macOS runner</h2>
 
-<p data-fw-grep=".github/workflows/_apple.yml::echo &quot;FAIL: Xcode \$\{XCODE_VERSION\} is not installed on this runner\. Available:&quot;">The
+<p data-fw-grep="tools/ci/apple.sh::Xcode \$version is not installed on this machine\. Update the 'xcode' pin">The
 keys are <code>macos_runner</code> and <code>xcode</code>. The Apple jobs select Xcode by version,
 and a step fails, listing what the runner has, when the pinned one is gone — GitHub keeps a few
 Xcode versions per runner image and removes old ones. That failure is the signal to bump: pick a

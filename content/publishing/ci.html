@@ -167,8 +167,8 @@ gitlab_paid_runners = false
 
 <h2 id="rmp-ci">A job you can run here: rmp ci</h2>
 
-<p data-fw-grep="tools/rmp.py::def cmd_ci\(ctx, args\):[\s\S]*?f&quot;tools/ci/\{job\}\.sh&quot;">The Linux, BSD, web, Android and
-Windows jobs are scripts in <code>tools/ci/</code>, and so are the checks of <code>ci.yml</code>
+<p data-fw-grep="tools/rmp.py::def cmd_ci\(ctx, args\):[\s\S]*?f&quot;tools/ci/\{job\}\.sh&quot;">The Linux, BSD, web, Android,
+Windows, macOS and iOS jobs are scripts in <code>tools/ci/</code>, and so are the checks of <code>ci.yml</code>
 — <code>lint</code>, and in the framework <code>tidy</code>, <code>examples</code>,
 <code>e2e</code>, <code>coverage</code>, <code>deep</code> and <code>docs</code> — and what a
 release publishes: its assets and their <code>SHA256SUMS</code>, and its itch.io channels. The
@@ -205,6 +205,15 @@ held to its size budget and to <code>rmp.toml</code>. <code>arm64</code> cross-c
 <code>rmp</code> tries the launchers. On your machine they need Visual Studio and PowerShell 7 —
 <code>pwsh</code>; Windows PowerShell 5.1 is not a stand-in, and <code>rmp ci</code> says so when
 <code>pwsh</code> is not on PATH.</p>
+
+<p data-fw-grep="tools/ci/apple.sh::DEVELOPER_DIR=&quot;\$app/Contents/Developer&quot;">The
+macOS and iOS jobs run on a Mac with Xcode: <code>rmp ci apple macos</code> is
+<code>apple / macos</code> — the universal release, the macOS it declares, a start with no GPU from
+another folder, and the archive held to its size budget and to <code>rmp.toml</code> — and
+<code>rmp ci apple ios</code> builds raylib's xcframework and the app for the simulator. Ninja and
+XcodeGen are downloaded at their pins into <code>build/ci/tools/</code>. In CI the job takes the
+Xcode the pins name; on your Mac it takes the one you have selected, and says which the pins name.
+Either way it is chosen for the job alone, never for the machine.</p>
 
 <h2 id="gitlab">GitLab</h2>
 
