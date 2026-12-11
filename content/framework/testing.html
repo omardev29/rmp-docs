@@ -167,7 +167,7 @@ player does not cannot be found. macOS and the BSDs run the render stage under t
 is loaded in a headless browser that checks the canvas really has pixels on it. iOS is built for
 the simulator, where booting it and reading the markers is a step a repository switches on.</p>
 
-<p data-fw-grep=".github/workflows/_firebase.yml::--type robo">Android is the exception: no CI job
+<p data-fw-grep="tools/ci/firebase.sh::--type robo">Android is the exception: no CI job
 reads its markers. When a project is configured for it, the debug APK is started in Firebase Test Lab, by
 default on MediumPhone.arm, an Arm virtual device, under a Robo test, which explores the app with no test code of its own and has
 no log to read the markers from. It proves the game starts on that device without crashing, and

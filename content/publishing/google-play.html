@@ -227,7 +227,7 @@ game adds it.</p>
 
 <h2 id="firebase-test-lab">Firebase Test Lab</h2>
 
-<p data-fw-grep=".github/workflows/_firebase.yml::--timeout 5m">CI never starts the Android build itself: an emulator inside a runner with no acceleration is
+<p data-fw-grep="tools/ci/firebase.sh::--timeout 5m">CI never starts the Android build itself: an emulator inside a runner with no acceleration is
 slow, and fails for reasons that have nothing to do with the game. Firebase Test Lab installs the
 APK on one of Google's devices — by default MediumPhone.arm, one of Test Lab's Arm virtual devices (an emulator Google runs, with the GPU accelerated), or the physical model <code>[deploy.firebase] device</code> names — lets its robot explore the game for up to five minutes, and
 reports whether it started and kept running.</p>
