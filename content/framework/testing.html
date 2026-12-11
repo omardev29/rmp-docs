@@ -480,8 +480,8 @@ it instead of testing nothing in silence.</p>
 run is clang's, the framework's development compiler. <code>rmp test sanitize</code> builds the unit
 tests and the headless layout test again with gcc, in a build directory of their own and with
 warnings as errors: the second compiler instruments differently and warns about other things.
-<span data-fw-grep=".github/workflows/ci.yml::  deep:\n    needs: config[\s\S]*?- name: Unit and layout tests under ASan and UBSan \(gcc\)[\s\S]*?bash tools/sanitize_check\.sh">In
-CI it is a step of the <code>deep</code> job, <a href="#ci">below</a>.</span> The clang builds leave alone what
+<span data-fw-grep="tools/ci/deep.sh::&quot;framework sanitize&quot;[\s\S]*?^deep_sanitize\(\) \{\n  ci_stage &quot;Unit and layout tests under ASan and UBSan \(gcc\)&quot;[\s\S]*?bash tools/sanitize_check\.sh">In
+CI it is a stage of the <code>deep</code> job, <a href="#ci">below</a>.</span> The clang builds leave alone what
 <code>cmake/sanitize_ignore.txt</code> lists, each line with its reason, and the list may only name
 vendored code, never the framework's. <code>tests/sanitize_test.cpp</code> holds the whole
 arrangement to what it promises: it runs a small program that leaks, overflows a buffer and
@@ -592,7 +592,7 @@ Python, each module against a floor that only rises,</span>
 <code>.github/workflows/deep.yml</code> runs every Sunday, a job a module.</span>
 <span data-fw-grep="tests/rmp_test.py::    JOBS = \{\n        &quot;examples&quot;: &quot;examples&quot;,[^\n]*\n        &quot;coverage&quot;: &quot;coverage&quot;,[^\n]*\n(?:        #[^\n]*\n)*        &quot;sanitize&quot;: &quot;deep&quot;,\n        &quot;property&quot;: &quot;deep&quot;,\n        &quot;fuzz&quot;: &quot;deep&quot;,\n(?:        #[^\n]*\n)*        &quot;mutation&quot;: &quot;deep\.yml/mutation&quot;,\n    \}\n[\s\S]*?STEP_JOBS = \{[\s\S]*?&quot;tools/examples_build\.sh e2e&quot;: &quot;e2e&quot;,[\s\S]*?NOT_A_CHECK = \{&quot;render-update&quot;[^}]*&quot;e2e-update&quot;">A
 test of the command checks each stage, and each half of one, against the job that runs it.</span>
-<span data-fw-grep=".github/workflows/ci.yml::  tidy:\n    needs: config\n    if: needs\.config\.outputs\.framework == 'true'[\s\S]*?- name: clang-tidy\n        run: bash tools/lint\.sh">clang-tidy,
+<span data-fw-grep=".github/workflows/ci.yml::  tidy:\n    needs: config\n    if: needs\.config\.outputs\.framework == 'true'[\s\S]*?- name: rmp ci tidy\n        run: \./rmp ci tidy">clang-tidy,
 which is <code>rmp lint</code> and not a stage, has a job of its own too, <code>tidy</code>.</span></p>
 
 <p data-fw-grep=".github/workflows/deep.yml::#   every night  every fuzz target fuzzed for ten minutes, from the committed\n#                corpus; the properties at a random seed \(printed\) and 5000\n#                cases; Hypothesis at its `nightly` profile\.[\s\S]*?# What a job finds is an issue labelled nightly-finding, ONE per signature">What
@@ -635,7 +635,7 @@ full matrix of every target, about twenty minutes, runs once, when a whole piece
 and on every release tag. A failure on a BSD after a green fast lane is a bug of that platform,
 fixed on its own.</p>
 
-<p data-fw-grep=".github/workflows/ci.yml::- name: Smoke on X11 and Mesa \(xvfb\)\n        run: xvfb-run -a \./rmp test smoke">The
+<p data-fw-grep="tools/ci/examples.sh::  ci_stage &quot;Smoke on X11 and Mesa \(xvfb\)&quot;\n  xvfb-run -a \./rmp test smoke">The
 sanitized debug builds CI boots are drawn by raylib's software renderer, which links no window
 system and no graphics driver — all but one. The smoke stage runs once more in the job that boots
 the examples, under a virtual X display with Mesa's software OpenGL: a sanitized debug build that

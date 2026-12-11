@@ -395,7 +395,7 @@ flags. <span data-fw-grep="tools/lint_debt.py::level = os\.environ\.get\(&quot;C
 file is read by a clang-tidy of its own, as many at once as the machine has processors — or as
 <code>CMAKE_BUILD_PARALLEL_LEVEL</code> says, when it is set — the costliest first, so the run does
 not end on one processor while the others wait.</span>
-<span data-fw-grep=".github/workflows/ci.yml::  tidy:\n    needs: config[\s\S]*?- name: clang-tidy\n        run: bash tools/lint\.sh">On
+<span data-fw-grep="tools/ci/tidy.sh::&quot;framework clang_tidy&quot;[\s\S]*?^tidy_clang_tidy\(\) \{\n  ci_stage &quot;clang-tidy&quot;\n  bash tools/lint\.sh">On
 every push it runs in the framework's <code>tidy</code> job, beside the others.</span></dd>
 <dt data-fw-grep="tools/lint_debt.txt::\A(?:#.*\n|\n)*(?:custom-rmp-raw-pointer[ \t]+\S+[ \t]+\d+\n)+\Z">The
 debt, which only shrinks</dt>
@@ -608,12 +608,12 @@ determined player.</li>
 
 <h3 id="android-signing">The Android release, signed</h3>
 
-<p data-fw-grep=".github/workflows/_android.yml::# Throwaway key, generated fresh every run and never reused\.">The
+<p data-fw-grep="tools/ci/android.sh::# Throwaway key, made fresh every run and never reused\.">The
 Android job builds the release App Bundle on every run. With no upload key in the repository's
 secrets it signs it with a throwaway key, made fresh on every run and never reused, says so in a
 warning, and checks the bundle's signer is that key; the bundle is renamed
 <code>-NOT-FOR-PLAY.aab</code> and uploaded under a name a release never attaches.
-<span data-fw-grep=".github/workflows/_android.yml::if echo &quot;\$SIGNER&quot; \| grep -q &quot;CI THROWAWAY&quot;; then\n                echo &quot;FAIL: mode=release but the bundle is signed with the throwaway CI key&quot;">With
+<span data-fw-grep="tools/ci/android.sh::if grep -q &quot;CI THROWAWAY&quot; &lt;&lt;&lt; &quot;\$signer&quot;; then\n        ci_fail &quot;the upload key was given, and the bundle is signed with the throwaway CI key&quot;">With
 the upload key, it checks the signature verifies with no signer errors, that the signer is not
 the throwaway key, and — when the repository variable <code>ANDROID_SIGNER_CN</code> names it —
 that it is that key.</span> <a href="/publishing/google-play.html#signing">Signing</a> says how to

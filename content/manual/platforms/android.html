@@ -276,7 +276,7 @@ test ads. See <a href="/publishing/index.html">Publishing</a>.</p>
 
 <h3 id="gradle-in-ci">Gradle in CI</h3>
 
-<p data-fw-grep=".github/workflows/_android.yml::OFFLINE=\$\(sed -n 's/\^gradle\\\.offline=//p' raymob/generated\.properties\)">CI's
+<p data-fw-grep="tools/ci/android.sh::offline=\$\(sed -n 's/\^gradle\\\.offline=//p' raymob/generated\.properties\)">CI's
 Android job downloads nothing. Gradle, the Android build plugin and every library the app builds
 with — the AdMob SDK too, for a game that turns ads on — come from a Gradle home warmed for them in
 the build image, and

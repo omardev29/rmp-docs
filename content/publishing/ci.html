@@ -151,14 +151,14 @@ tag is pushed all the same: the release ships, through the fallback if no board 
 
 <h3 id="gitlab-paid-runners">GitLab's macOS runners: [ci] gitlab_paid_runners</h3>
 
-<p data-fw-grep="tools/configure.py::warn\(&quot;\[ci\] gitlab_paid_runners = true does nothing yet">CI runs on
-GitHub today. When the pipeline for GitLab is generated from the <code>.toml</code> as
-<code>ci.yml</code> is, <code>gitlab_paid_runners</code> says whether it also builds
-<code>macos</code> and <code>ios</code>: GitLab's macOS runners are hosted and paid, on its Premium
+<p data-fw-grep="tools/configure.py::warn\(&quot;\[ci\] gitlab_paid_runners = true does nothing yet">The
+pipeline for <a href="#gitlab">GitLab</a> is generated from the <code>.toml</code> as
+<code>ci.yml</code> is, and <code>gitlab_paid_runners</code> says whether it also builds
+<code>macos</code> and <code>ios</code>, once it has Apple jobs: GitLab's macOS runners are hosted and paid, on its Premium
 and Ultimate plans, and a job that asks for a runner the plan does not have waits in the queue for
 ever. <code>false</code>, the default, leaves those two out of it; GitHub's macOS runners, free for a
-public repository, build them in <code>ci.yml</code> whatever the line says. Until that pipeline
-exists, <code>true</code> is accepted and <code>configure.py</code> says it does nothing yet.</p>
+public repository, build them in <code>ci.yml</code> whatever the line says. Until it has them,
+<code>true</code> is accepted and <code>configure.py</code> says it does nothing yet.</p>
 
 <pre data-lang="toml">
 [ci]
@@ -167,10 +167,13 @@ gitlab_paid_runners = false
 
 <h2 id="rmp-ci">A job you can run here: rmp ci</h2>
 
-<p data-fw-grep="tools/rmp.py::def cmd_ci\(ctx, args\):[\s\S]*?f&quot;tools/ci/\{job\}\.sh&quot;">The Linux and BSD jobs are
-scripts in <code>tools/ci/</code>, and the workflow only says where each one runs: the runner, the
-image, the secrets and the artifacts. <code>rmp ci JOB ...</code> runs one of them, the same script
-GitHub runs, and <code>rmp ci</code> alone lists them. A Linux job needs what the build image
+<p data-fw-grep="tools/rmp.py::def cmd_ci\(ctx, args\):[\s\S]*?f&quot;tools/ci/\{job\}\.sh&quot;">The Linux, BSD, web and
+Android jobs are scripts in <code>tools/ci/</code>, and so are the checks of <code>ci.yml</code>
+— <code>lint</code>, and in the framework <code>tidy</code>, <code>examples</code>,
+<code>e2e</code>, <code>coverage</code>, <code>deep</code> and <code>docs</code>. The workflow only
+says where each one runs: the runner, the image, the secrets and the artifacts. <code>rmp ci JOB
+...</code> runs one of them, the same script GitHub and GitLab run, and <code>rmp ci</code> alone
+lists them. A Linux job needs what the build image
 carries, so on your machine you start it inside the image:</p>
 
 <pre data-lang="shell">
@@ -191,6 +194,35 @@ of any of them — GitHub's smaller runners for a private repository are — fai
 <em>This machine can hold a … VM</em>, saying what it has and what it lacks, where the VM would
 have taken the runner down with it or run for hours past the timeout.
 <code>rmp ci bsd prepare freebsd x86-64</code> asks the same of your machine.</p>
+
+<h2 id="gitlab">GitLab</h2>
+
+<p data-fw-grep="tools/configure.py::def gitlab_pipeline\(cfg: dict, targets: list\[str\], framework: bool\) -&gt; dict:">A
+game's repository on GitLab runs the same jobs. <code>.gitlab-ci.yml</code>, which every game gets,
+has one job of its own: in the build image, it asks <code>configure.py --print-gitlab</code> for
+the pipeline <code>rmp.toml</code> makes and starts it, so the jobs follow the <code>.toml</code>
+there as <code>ci.yml</code>'s follow it here. Each is an <code>rmp ci</code> line on GitLab's
+hosted runners, in the image pinned by the same digest: <code>rmp ci lint</code>, a Linux job per
+enabled Linux target on a runner of its architecture, musl started on Alpine,
+<code>rmp ci web build</code>, <code>rmp ci android build</code>, and <code>windows-x64</code> built
+with MinGW-w64 and started under Wine, <code>rmp ci windows mingw</code>. Each keeps what the
+GitHub job uploads.</p>
+
+<p data-fw-grep="tools/configure.py::&quot;android&quot;\] = \{&quot;stage&quot;: &quot;build&quot;, &quot;needs&quot;: \[\], &quot;timeout&quot;: &quot;60m&quot;,">The
+Android job signs with the upload key it finds in the project's CI/CD variables, under the names of
+GitHub's secrets: <code>ANDROID_KEYSTORE_BASE64</code>, <code>ANDROID_KEYSTORE_PASSWORD</code>,
+<code>ANDROID_KEY_ALIAS</code> and <code>ANDROID_KEY_PASSWORD</code>, each masked, and
+<code>ANDROID_SIGNER_CN</code>. Without them it signs with a throwaway key, as on GitHub, and names
+the bundle <code>-NOT-FOR-PLAY.aab</code>.</p>
+
+<p data-fw-grep="tools/configure.py::jobs\[&quot;not-on-gitlab-yet&quot;\]">What GitLab does not run, or
+not all of, is said in a job called <code>not-on-gitlab-yet</code>, which passes: the DRM build is
+built and not started, since a container cannot load the kernel's virtual display; riscv64 is the
+cross build; the web build is checked and not booted, since Playwright needs a Node no pinned image
+carries; a Windows release is built on Windows, so GitLab's <code>.exe</code> is MinGW's; the BSDs
+need KVM, which GitLab's runners do not have; and macOS and iOS follow. Firebase Test Lab is
+GitHub's alone. A release is published from GitHub: <code>"gitlab"</code> in <code>[deploy]
+destinations</code> is refused until GitLab can publish one.</p>
 
 <h2>What each target gets</h2>
 
@@ -325,7 +357,7 @@ through Gradle and Xcode, which record nothing, and their <code>.txt</code> says
 
 <h3 id="toml-check">What rmp.toml says is what ships</h3>
 
-<p data-fw-grep=".github/workflows/_web.yml::run: python3 tools/toml_check\.py web">Between
+<p data-fw-grep="tools/ci/web.sh::  ci_stage &quot;The binary is what rmp.toml says&quot;\n  python3 tools/toml_check\.py web">Between
 <code>rmp.toml</code> and the binary stand <code>configure.py</code>, CMake, raylib's own CMake,
 Gradle and Xcode, and a setting one of them drops still builds, boots and passes every other
 check — it is only wrong. So every job that ships a target reads the settings back out of what it
@@ -430,7 +462,7 @@ test tools — so none of them is fetched while a job runs. It is built for x86-
 a runner of its own architecture, and each is checked before the image is published. Its own
 packages come from a dated Ubuntu snapshot, and the build jobs print the image's manifest as their
 first step, so a log says which toolchain produced it.</li>
-<li id="gradle-offline" data-fw-grep=".github/workflows/_android.yml::echo &quot;offline=--offline&quot; &gt;&gt; &quot;\$GITHUB_OUTPUT&quot;"><strong>Gradle,
+<li id="gradle-offline" data-fw-grep="tools/ci/android.sh::\nPY\n  echo --offline\n"><strong>Gradle,
 from the image.</strong> The image also carries a Gradle home warmed for the framework's Gradle
 wrapper, its Android build plugin and the AdMob SDK, and the Android job runs Gradle with
 <code>--offline</code> from it: the job downloads nothing, and a library the image lacks fails the
@@ -484,7 +516,7 @@ other exceptions are narrow. The job that boots DRM installs the kernel's extra 
 runner when the virtual display driver is missing from it, after the binary it tests has already
 been built: it is the one place a Linux job downloads.</p>
 
-<p data-fw-grep=".github/workflows/_web.yml::npx playwright install chromium --with-deps">And the web test installs the system libraries Chromium needs with
+<p data-fw-grep="tools/ci/web.sh::npx playwright install chromium --with-deps">And the web test installs the system libraries Chromium needs with
 <code>playwright install --with-deps</code>, which takes them from the runner's Ubuntu package
 mirror at whatever version it serves that day; nothing pins or checksums them. The game it tests is
 built before, in the image.</p>
