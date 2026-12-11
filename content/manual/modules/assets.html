@@ -435,7 +435,7 @@ and reads its log — the desktops, the BSDs, the web, the release started from 
 the boot of every example. A game that asks for a file it does not ship, or ships one that does not
 decode, fails the build instead of reaching a player as a blank sprite.</p>
 
-<p data-fw-grep=".github/workflows/_apple.yml::if: vars.IOS_SIMULATOR_TEST == 'true'">iOS
+<p data-fw-grep="tools/ci/apple.sh::if \[ &quot;\$\{IOS_SIMULATOR_TEST:-\}&quot; != true \]">iOS
 and Android are not counted. iOS is not booted: the hosted simulator does not come up, so that step
 runs only when the repository variable <code>IOS_SIMULATOR_TEST</code> is <code>true</code>.
 Android's test runs in Firebase Test Lab and has no log to read, so it shows that the game starts, not

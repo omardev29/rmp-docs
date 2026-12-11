@@ -657,7 +657,7 @@ are given.</li>
 like Linux's, Fortify aside, and the Windows ones by their linker's defaults, and nothing reads it
 back out of the binary: <code>binary_check.py windows</code> reads what an <code>.exe</code>
 imports, not how it was linked. Control Flow Guard is not used.</li>
-<li data-fw-grep=".github/workflows/_apple.yml::wait &quot;\$LAUNCH_PID&quot; 2&gt;/dev/null \|\| true"><strong>No
+<li data-fw-grep="tools/ci/apple.sh::wait &quot;\$launch&quot; 2&gt;/dev/null \|\| true"><strong>No
 exit status from the iOS simulator.</strong> The boot there, which a repository switches on, reads the
 game's markers and not how it exited.</li>
 <li><strong>No measurement of the hardening's cost on macOS or the BSDs.</strong> The figures above are Linux's.</li>
