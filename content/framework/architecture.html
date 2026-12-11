@@ -590,11 +590,13 @@ framework's patches on top. Most of those are build-system and platform-selectio
 windowing backend can be chosen from the <code>.toml</code>; one makes Android's EGL ask for the
 OpenGL ES version raylib was compiled for, and the DRM backend's card probe, Escape on its terminal
 and its flow control are fixed.
-<span data-fw-grep="thirdparty/raylib/PATCHES.md::Under `src/external/`\s+--\s+the libraries raylib bundles\s+--\s+three files\s+are changed: `rlsw\.h`, `tinyobj_loader_c\.h` and `RGFW/deps/minigamepad\.h`\.">Among
-the libraries raylib bundles, three files are changed: the software renderer's nearest-texel
+<span data-fw-grep="thirdparty/raylib/PATCHES.md::Under `src/external/`\s+--\s+the libraries raylib bundles\s+--\s+four files\s+are changed: `rlsw\.h`, `tinyobj_loader_c\.h`, `RGFW/RGFW\.h` and\s+`RGFW/deps/minigamepad\.h`\.">Among
+the libraries raylib bundles, four files are changed: the software renderer's nearest-texel
 lookup is clamped to the texture, a fix of the framework's own that upstream does not have, so the
 far edge of a texture reads its last texel and not the one past it; the OBJ loader takes raylib's
-face fix from after 6.2; and RGFW's gamepad code builds on older kernel headers.</span>
+face fix from after 6.2; RGFW says it has no X display instead of reading through the NULL it
+got; and RGFW's gamepad code builds on older kernel headers and keeps its mapping table inside
+its arrays.</span>
 <a href="/framework/licences.html">Licences</a> has the rest.</p>
 
 <p data-fw-grep="tools/configure.py::- framework: \.\./thirdparty/raylib-ios/raylib\.xcframework">The
