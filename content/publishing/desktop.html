@@ -248,7 +248,7 @@ static C runtime — and the zip carries no DLL. Each Windows job reads the impo
 part of Windows 10, naming it and saying how to link it in instead. A <code>libstdc++-6.dll</code>
 or a <code>VCRUNTIME140.dll</code> in that list is a game that starts on the machine that built it
 and nowhere else.</li>
-<li data-fw-grep=".github/workflows/_windows.yml::if \(Test-Path cmake/generated/app_icon\.rc\) \{ \$check \+= &quot;--require-icon&quot; \}"><strong>The icon.</strong> Windows keeps a program's icon inside the
+<li data-fw-grep="tools/ci/windows_native.ps1::if \(Test-Path cmake/generated/app_icon\.rc\) \{ \$check \+= &quot;--require-icon&quot; \}"><strong>The icon.</strong> Windows keeps a program's icon inside the
 <code>.exe</code>. <code>tools/configure.py</code> turns <code>[icon] source</code> into a
 multi-resolution <code>.ico</code> that the build embeds, and making it needs Pillow: on your own
 machine, a build without Pillow goes on without an icon and nothing fails over it. The Windows jobs

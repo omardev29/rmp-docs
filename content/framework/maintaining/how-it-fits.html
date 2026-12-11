@@ -143,7 +143,7 @@ The generator uses Python's standard library only; Pillow, when it is there, mak
 </table>
 
 <aside class="callout warning"><span class="callout-title">Not pinned</span>
-<p data-fw-grep=".github/workflows/_windows.yml::# The compiler that builds the shipped \.exe is whichever one CMake finds\n      # first on the runner's PATH -- today the runner's MinGW GCC, which moves\n      # with the runner image and is pinned by nobody\.">The
+<p data-fw-grep="tools/ci/windows_native.ps1::# The compiler that builds the shipped \.exe is whichever one CMake finds\n    # first on the runner's PATH -- today the runner's MinGW GCC, which moves\n    # with the runner image and is pinned by nobody\.">The
 compiler that builds the shipped Windows <code>.exe</code> is whichever one CMake finds first on
 the runner's PATH — the runner's MinGW GCC — and it moves with the runner image. The job reads it
 back from the CMake cache and prints it, so a failure can be matched to a compiler afterwards, but

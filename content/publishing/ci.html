@@ -167,11 +167,12 @@ gitlab_paid_runners = false
 
 <h2 id="rmp-ci">A job you can run here: rmp ci</h2>
 
-<p data-fw-grep="tools/rmp.py::def cmd_ci\(ctx, args\):[\s\S]*?f&quot;tools/ci/\{job\}\.sh&quot;">The Linux, BSD, web and
-Android jobs are scripts in <code>tools/ci/</code>, and so are the checks of <code>ci.yml</code>
+<p data-fw-grep="tools/rmp.py::def cmd_ci\(ctx, args\):[\s\S]*?f&quot;tools/ci/\{job\}\.sh&quot;">The Linux, BSD, web, Android and
+Windows jobs are scripts in <code>tools/ci/</code>, and so are the checks of <code>ci.yml</code>
 — <code>lint</code>, and in the framework <code>tidy</code>, <code>examples</code>,
-<code>e2e</code>, <code>coverage</code>, <code>deep</code> and <code>docs</code>. The workflow only
-says where each one runs: the runner, the image, the secrets and the artifacts. <code>rmp ci JOB
+<code>e2e</code>, <code>coverage</code>, <code>deep</code> and <code>docs</code> — and what a
+release publishes: its assets and their <code>SHA256SUMS</code>, and its itch.io channels. The
+workflow only says where each one runs: the runner, the image, the secrets and the artifacts. <code>rmp ci JOB
 ...</code> runs one of them, the same script GitHub and GitLab run, and <code>rmp ci</code> alone
 lists them. A Linux job needs what the build image
 carries, so on your machine you start it inside the image:</p>
@@ -194,6 +195,16 @@ of any of them — GitHub's smaller runners for a private repository are — fai
 <em>This machine can hold a … VM</em>, saying what it has and what it lacks, where the VM would
 have taken the runner down with it or run for hours past the timeout.
 <code>rmp ci bsd prepare freebsd x86-64</code> asks the same of your machine.</p>
+
+<p data-fw-grep="tools/rmp.py::this job is written for PowerShell 7, and pwsh is not on PATH">The
+Windows jobs are PowerShell, and run on Windows: <code>rmp ci windows_native x64</code> is
+<code>windows / x64</code> — the release built with the compiler CMake finds, what the
+<code>.exe</code> imports, a start on Mesa's software OpenGL from another folder, and the archive
+held to its size budget and to <code>rmp.toml</code>. <code>arm64</code> cross-compiles
+<code>windows-arm64</code> with MSVC, <code>clang</code> builds with Visual Studio's clang and
+<code>rmp</code> tries the launchers. On your machine they need Visual Studio and PowerShell 7 —
+<code>pwsh</code>; Windows PowerShell 5.1 is not a stand-in, and <code>rmp ci</code> says so when
+<code>pwsh</code> is not on PATH.</p>
 
 <h2 id="gitlab">GitLab</h2>
 
