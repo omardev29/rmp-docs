@@ -316,7 +316,7 @@ hit:</p>
 </tbody>
 </table>
 
-<p data-fw-grep="src/rmp/scene/collision.cpp::if \(hit &lt; 0\) hit = \(-b \+ root\) / \(2 \* a\); // the origin is inside\s+if \(hit &lt; 0 \|\| hit &gt; 1\) return false;">A ray that starts inside a rectangle hits it at distance 0, with the normal pointing back along
+<p data-fw-grep="src/rmp/scene/collision.cpp::if \(hit &lt; 0\) hit = along \+ half; // the origin is inside\s+if \(!\(hit &gt;= 0 &amp;&amp; hit &lt;= 1\)\) return false;">A ray that starts inside a rectangle hits it at distance 0, with the normal pointing back along
 the ray, wherever the ray ends. One that starts inside a circle hits it where it leaves, with the
 normal pointing outwards there — and misses it altogether when it ends inside the circle too. Two hits at the same distance come
 back in the order the objects were spawned, so the answer does not change from one run to the
