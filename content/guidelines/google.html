@@ -144,7 +144,7 @@ keeps it to those two files: a use anywhere else is a question for review.</p>
 no nonstandard extensions. The framework asks CMake for C++20 and leaves CMake's default for
 extensions alone, so GCC and Clang compile with <code>-std=gnu++20</code>. Two builds use the
 standard without GNU's extensions: the iOS project, which <code>tools/configure.py</code> writes,
-asks for <code>c++20</code>, and<span data-fw-grep=".github/workflows/_windows.yml::windows-arm64 is cross-compiled with MSVC">
+asks for <code>c++20</code>, and<span data-fw-grep="tools/ci/windows_native.ps1::windows-arm64 is cross-compiled with MSVC">
 MSVC, which builds <code>windows-arm64</code>, has no GNU mode at all</span>. The code compiles
 under both.</p>
 
