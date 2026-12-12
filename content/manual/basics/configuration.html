@@ -405,7 +405,7 @@ set, and the program's exit status 99 when it finds one. Far slower than
 FreeBSD; elsewhere, or on a machine without valgrind, the program starts without it and that is
 said. <code>rmp doctor</code> says how to install it.</li>
 <li data-fw-grep="tools/configure.py::^THREAD_SYSTEMS = \(&quot;Linux&quot;, &quot;Darwin&quot;, &quot;FreeBSD&quot;\)$"><code>"thread"</code>, ThreadSanitizer: two threads touching one value with nothing between
-them — the game's thread and the audio thread its sound callbacks run on. Five to fifteen times as
+them — the game's thread and the audio thread its sound callbacks run on. Several times as
 slow, and never beside <code>"address"</code> or <code>"valgrind"</code>, which keep the heap their
 own way; beside <code>"undefined"</code> it is fine. Linux, macOS and FreeBSD; Windows has no
 runtime for it, and <code>configure.py</code> refuses it there. On a kernel that randomises memory
