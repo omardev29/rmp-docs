@@ -16,7 +16,7 @@ so a check that is said to run runs.</p>
 
 <dl>
 <dt>clang-tidy, which <code>rmp lint</code> runs</dt>
-<dd data-fw-grep="tools/lint_debt.py::&quot;--experimental-custom-checks&quot;, file\]">The
+<dd data-fw-grep="tools/lint_debt.py::&quot;--experimental-custom-checks&quot;, \*extra, file\]">The
 checks of the framework's <code>.clang-tidy</code> over the sources of <code>src/</code>,
 <code>tests/</code> and <code>examples/</code>, and the headers they reach, with the flags each file
 is built with. Whole families run — <code>bugprone</code>, <code>clang-analyzer</code>,
@@ -109,7 +109,8 @@ commands of the framework's own repository, and a game chooses its own checks.</
 <tr><td><a href="/guidelines/google.html#todo">No <code>TODO</code>, <code>FIXME</code> or <code>XXX</code></a></td><td><code>tools/style_check.sh</code> <code>S3</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/modern-cpp.html#designated">Designated initialisers in declaration order</a></td><td><code>-Werror=reorder-init-list</code> under Clang; GCC and MSVC refuse them anyway</td><td>yes</td><td>yes</td><td>yes</td></tr>
 <tr><td><a href="/guidelines/macros.html">A macro only for what a function cannot do</a></td><td><code>cppcoreguidelines-macro-usage</code>, told the framework's own by name</td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td>No finding of a second analyser, and a reason beside every suppression</td><td><code>tools/cppcheck_check.sh</code></td><td>yes: <code>src/rmp/</code></td><td>no</td><td>no</td></tr>
+<tr><td>No finding of a second analyser, and a reason beside every suppression</td><td><code>tools/cppcheck_check.sh</code></td><td>yes: <code>src/rmp/</code> and the demo game's own code</td><td>no</td><td>yes: its own <code>src/</code> and <code>tests/game/</code>, never the framework's copy</td></tr>
+<tr><td>No pointer, reference or view that outlives what it points at</td><td><code>clang-diagnostic-dangling*</code>, <code>clang-diagnostic-return-stack-address</code>, <code>clang-diagnostic-experimental-lifetime-safety*</code> (Clang 22's lifetime safety analysis, in clang-tidy); <code>-Wdangling</code> and its family, <code>-Wdangling-pointer=2</code>, <code>-Wdangling-reference</code>, each where the compiler has it</td><td>yes, as errors in the framework's checks</td><td>yes</td><td>yes, as the compiler's warnings</td></tr>
 <tr><td>Warnings on the code we write</td><td><code>-Wall</code> <code>-Wextra</code></td><td>yes, as errors in the framework's checks</td><td>yes</td><td>yes, as warnings</td></tr>
 </tbody>
 </table>

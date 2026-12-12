@@ -414,7 +414,12 @@ good. Every line in it is one check, <code>custom-rmp-raw-pointer</code>: a raw 
 the guide wants a reference, a span or a handle.</dd>
 <dt data-fw-grep="tools/cppcheck_check.sh::# The rule is zero findings in src/rmp and in the headers its files include\.">cppcheck</dt>
 <dd>A second analyser, with its own value-flow analysis rather than clang's, over
-<code>src/rmp/</code> and the headers it includes: <code>rmp test cppcheck</code>. The rule is
+<code>src/rmp/</code> and the headers it includes: <code>rmp test cppcheck</code>.
+<span data-fw-grep="tools/cppcheck_check.sh::# A game's copy reads none of src/rmp, and what the framework's headers say">A
+game gets the stage too, over its own code alone — <code>src/</code> but <code>src/rmp/</code>,
+<code>tests/game/</code>, and the headers of <code>include/</code> they reach — and never the
+framework's copy or <code>thirdparty/</code>, which are not the game's to fix; its CI requires
+it.</span> The rule is
 zero findings. One that is not a bug is suppressed on the line before it, with the reason after a
 <code>;</code>; a suppression with no reason fails, and so does one that no longer matches
 anything, so an excuse cannot outlive what it excused. A few are suppressed in the script itself,
@@ -428,6 +433,20 @@ system headers so that their warnings do not bury ours. MSVC keeps its own defau
 one an error: the framework's unit tests, its lint job and the gcc run pass it. A game is never
 made to, because a newer compiler on its author's machine must not stop a build that worked the
 day before.</dd>
+<dt data-fw-grep="CMakeLists.txt::set\(RMP_LIFETIME_FLAGS &quot;&quot;\)[\s\S]*?VERSION_GREATER_EQUAL 22[\s\S]*?\{ int local = 3; p = &amp;local; \} return \*p;">Lifetimes</dt>
+<dd>Every target of ours asks the compiler for each warning it has about a pointer, a reference
+or a view that outlives what it points at — Clang's <code>-Wdangling</code> family and
+<code>-Wreturn-stack-address</code>, gcc's <code>-Wdangling-pointer=2</code> and
+<code>-Wdangling-reference</code> — each one only after the compiler is seen to accept it, so no
+other compiler is left out. From Clang 22 it also asks for Clang's experimental lifetime safety
+analysis, which follows a pointer through assignments and scopes where <code>-Wdangling</code>
+looks at one expression; an older Clang is not asked, and a newer one only once a probe shows the
+analysis catching a pointer to a local that went out of scope. Under <code>RMP_WERROR</code> they
+are errors like every other warning.
+<span data-fw-grep="tools/lint_debt.py::^LIFETIME_SAFETY_FROM = 22$">The
+image compiles with Clang 18, which does not have the analysis, but its clang-tidy is 22, so
+<code>rmp lint</code> runs it over the whole framework on every push, and what it finds is
+fixed.</span></dd>
 <dt data-fw-grep="tools/pointer_check.py::No raw pointer and no C string in a declaration a game can name\.">No
 raw pointer in the API</dt>
 <dd><code>rmp test pointers</code> has clang read every public header and fails on a raw pointer
