@@ -383,7 +383,7 @@ version, at the top of its log: <samp>=== C compiler:</samp>, <samp>=== C++ comp
 
 <h3 id="sanitizers">[dev] sanitize: a debug build that checks memory</h3>
 
-<p data-fw-grep="tools/configure.py::SANITIZERS = \{&quot;address&quot;, &quot;undefined&quot;, &quot;valgrind&quot;\}">A test sees what
+<p data-fw-grep="tools/configure.py::SANITIZERS = \{&quot;address&quot;, &quot;undefined&quot;, &quot;valgrind&quot;, &quot;thread&quot;\}">A test sees what
 it asserts, and a read one past the end of an array that happens to find a zero passes every test
 there is. <code>[dev] sanitize</code> lists what a debug build is instrumented with to catch that
 kind of mistake where it happens instead of where it crashes, and each report stops the game at
@@ -404,6 +404,13 @@ set, and the program's exit status 99 when it finds one. Far slower than
 <code>configure.py</code> refuses the pair. Beside <code>"undefined"</code> it is fine. Linux and
 FreeBSD; elsewhere, or on a machine without valgrind, the program starts without it and that is
 said. <code>rmp doctor</code> says how to install it.</li>
+<li data-fw-grep="tools/configure.py::^THREAD_SYSTEMS = \(&quot;Linux&quot;, &quot;Darwin&quot;, &quot;FreeBSD&quot;\)$"><code>"thread"</code>, ThreadSanitizer: two threads touching one value with nothing between
+them — the game's thread and the audio thread its sound callbacks run on. Several times as
+slow, and never beside <code>"address"</code> or <code>"valgrind"</code>, which keep the heap their
+own way; beside <code>"undefined"</code> it is fine. Linux, macOS and FreeBSD; Windows has no
+runtime for it, and <code>configure.py</code> refuses it there. On a kernel that randomises memory
+more than the image's Clang 18 expects, as GitHub's runners do, run the program under
+<code>setarch $(uname -m) -R</code>.</li>
 </ul>
 
 <pre data-lang="toml" data-file="rmp.toml">
@@ -435,13 +442,13 @@ one check: there a debug build keeps every other check of <code>"undefined"</cod
 
 <p data-fw-grep="tools/configure.py::SANITIZE_REFUSED = \{">What can never work is
 refused in <code>configure.py</code>, with its reason. Every other sanitizer a compiler knows —
-<code>thread</code>, <code>memory</code>, <code>leak</code>, <code>hwaddress</code>,
+<code>memory</code>, <code>leak</code>, <code>hwaddress</code>,
 <code>integer</code>, <code>implicit-conversion</code> and <code>fuzzer</code> — is refused by
 name, saying why it does not fit a game:</p>
 
 <pre data-lang="toml" data-expect="reject">
 [dev]
-sanitize = ["thread"]
+sanitize = ["memory"]
 </pre>
 
 <p>So is a pair that cannot work together: <code>"undefined"</code> with
