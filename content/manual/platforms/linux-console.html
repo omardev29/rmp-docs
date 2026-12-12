@@ -168,14 +168,14 @@ rmp run sudo                          # this once: the game as root, the build a
 sudo usermod -aG video,input "$USER"  # for good, then log out and in again
 </pre>
 
-<p data-fw-grep="tools/rmp.py::def start_game\(ctx: Ctx, exe: Path, env=None, capture: bool = False, sudo: bool = False\):[\s\S]*?if sudo:\s+# Root opens every node, which is what sudo is for; it does not make a\s+# card that is not there, or take one something else holds -- refused\s+# before sudo asks for a password, as for anyone\.\s+found\.blocked = \[\]"><code>rmp
+<p data-fw-grep="tools/rmp.py::def start_game\(ctx: Ctx, exe: Path, env=None, capture: bool = False, sudo: bool = False,\s+record: bool = False, debug: bool = True\):[\s\S]*?if sudo:\s+# Root opens every node, which is what sudo is for; it does not make a\s+# card that is not there, or take one something else holds -- refused\s+# before sudo asks for a password, as for anyone\.\s+found\.blocked = \[\]"><code>rmp
 run sudo</code> builds as you, says the exact command, and starts only the game with
 <code>sudo --</code>: nothing <code>rmp</code> writes is ever root's. It asks the same questions
 first, but the last: a card that is not there, or one that something else holds, is refused
 before sudo asks for a password, because sudo fixes neither — what only root may open is what sudo
 is for.</p>
 
-<p data-fw-grep="tools/rmp.py::def cmd_run\(ctx, args\):[\s\S]*?sudo = one_of\(args, \(&quot;sudo&quot;,\), &quot;&quot;\) == &quot;sudo&quot;\s+if sudo:\s+# Before the build, not after it: nothing is built for a refusal\.\s+refuse_sudo_for_a_window\(ctx\)">On
+<p data-fw-grep="tools/rmp.py::def cmd_run\(ctx, args\):[\s\S]*?sudo, record, release = &quot;sudo&quot; in args, &quot;rr&quot; in args, &quot;release&quot; in args[\s\S]*?if sudo:\s+# Before the build, not after it: nothing is built for a refusal\.\s+refuse_sudo_for_a_window\(ctx\)">On
 a desktop it is refused before anything is built: a window needs no root. When <code>rmp</code> is
 root already it starts the game as it is, and on a machine with no <code>sudo</code> it refuses
 and prints the game's path, to start as root some other way. <code>rmp</code> never runs sudo

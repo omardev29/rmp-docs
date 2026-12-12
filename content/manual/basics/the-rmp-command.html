@@ -152,6 +152,17 @@ and only the game's own target is built, not anything else the build folder has 
 game exits, <code>rmp</code> exits with the game's code, so a crash is not reported as a
 success.</p>
 
+<p data-fw-grep="tools/rmp.py::^RUN_WORDS = \(&quot;rr&quot;, &quot;release&quot;, &quot;sudo&quot;\)$"><code>rmp run release</code> plays the release build instead, the one a
+player gets. <span data-fw-grep="tools/rmp.py::^RR_DIR = &quot;build/rr&quot;$"><code>rmp run rr</code>
+records the run with rr into <code>build/rr/</code>, and
+<code>rr replay build/rr/latest-trace</code> plays it back in gdb, as often as you like and
+backwards too: a crash that happened once can be walked back to where the value went wrong.
+<code>rmp run rr release</code> records the release. rr is yours to install —
+<code>rmp doctor</code> says how — and records on Linux only, on a processor whose performance
+counters it can read: not under WSL2 and not in most virtual machines; when it cannot,
+<code>rmp</code> says so. Under rr the leak check at exit is off, because it needs what rr is
+using.</span></p>
+
 <p data-fw-grep="CMakeLists.txt::if\(RMP_IPO_SUPPORTED AND NOT CMAKE_SYSTEM_NAME STREQUAL &quot;NetBSD&quot;\)\s+# NetBSD's linker does not process the GCC LTO bytecode stored in static"><code>rmp build</code> compiles without running and prints where the executable is:
 <code>build/debug/</code>, the folder <code>rmp run</code> builds in too.
 <code>rmp build release</code> is the build players get: optimised, with link-time optimisation
