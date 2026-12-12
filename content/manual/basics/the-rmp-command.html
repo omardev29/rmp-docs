@@ -54,14 +54,29 @@ compiler and, on a Linux desktop, the display headers — and what only some com
 build need: podman or Docker for <a href="/getting-started/install.html#in-the-build-image">the
 build image</a>, ccache, mold, lld and tcc, emsdk for <code>rmp web</code>, the Android SDK, NDK
 and JDK for <code>rmp android</code>, MinGW-w64, clang-cl and Wine for
-<a href="#windows-from-linux">Windows from Linux</a>, UPX, the GitHub CLI, clangd and
-clang-format, rsync and ssh for <code>rmp deploy --ssh</code>. What is here is green, with its
+<a href="#windows-from-linux">Windows from Linux</a>, UPX, the GitHub CLI, valgrind for
+<a href="/manual/basics/configuration.html#sanitizers"><code>[dev] sanitize = ["valgrind"]</code></a>,
+rr to record a run and replay it in gdb, clangd and clang-format, rsync and ssh for
+<code>rmp deploy --ssh</code>. What is here is green, with its
 version and where it is; what is missing says what it is for and the command that installs it
 with this machine's package manager — apt, dnf, pacman, zypper, apk, Homebrew, pkg, pkgin,
 winget, Chocolatey or Scoop — or the page to get it from. It installs nothing. It ends with status
 1 only when something a build needs is missing; <code>NO_COLOR=1</code> takes the colours away.
 Like every command but <code>rmp help</code> and <code>rmp clean</code>, it refuses to run under
 <code>sudo</code>.</p>
+
+<p data-fw-grep="tools/rmp.py::REPORT_DIR = &quot;build/report&quot;">When a run goes wrong on a machine nobody else can reach — a
+classroom's computer, a player's laptop — one command writes down what explains it:</p>
+
+<pre data-lang="shell">
+rmp doctor report
+</pre>
+
+<p data-fw-grep="tools/rmp.py::REPORT_FRAMES = 600">It builds the game's debug build, runs it for 600 frames with every allocation's
+whole stack, and writes <code>build/report/report.txt</code>: the machine, its display and GL
+variables, <code>glxinfo</code>, the GL packages, the frames a second the game reached, the log and
+any sanitizer's report in full. Of the environment it writes only a fixed list of names, so a
+token that lives there stays there. Paste the file, or attach it, where you were asked for it.</p>
 
 <h2>The launchers</h2>
 

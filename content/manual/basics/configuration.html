@@ -256,7 +256,8 @@ is its width and height.</p>
 
 <p><code>vsync</code>, on by default, waits for the screen's refresh before showing each frame: no
 tearing, and no frames drawn that nobody sees. <code>fps</code> caps the frame rate, and 0, the
-default, is no cap. The web and iOS ignore <code>fps</code>, because the browser and the display
+default, is no cap — unless vsync is on and the desktop never waits for it, and then the game caps
+itself at the monitor's rate. The web and iOS ignore <code>fps</code>, because the browser and the display
 pace the frame there.</p>
 
 <h3>[targets]</h3>
@@ -382,7 +383,7 @@ version, at the top of its log: <samp>=== C compiler:</samp>, <samp>=== C++ comp
 
 <h3 id="sanitizers">[dev] sanitize: a debug build that checks memory</h3>
 
-<p data-fw-grep="tools/configure.py::SANITIZERS = \{&quot;address&quot;, &quot;undefined&quot;\}">A test sees what
+<p data-fw-grep="tools/configure.py::SANITIZERS = \{&quot;address&quot;, &quot;undefined&quot;, &quot;valgrind&quot;\}">A test sees what
 it asserts, and a read one past the end of an array that happens to find a zero passes every test
 there is. <code>[dev] sanitize</code> lists what a debug build is instrumented with to catch that
 kind of mistake where it happens instead of where it crashes, and each report stops the game at
@@ -395,6 +396,14 @@ exits. About three times as slow — the framework's unit tests take 5.5 seconds
 it — and two to three times the memory.</li>
 <li><code>"undefined"</code>, UndefinedBehaviorSanitizer: a signed overflow, a shift past the
 width, a float cast to an int it does not fit, a misaligned or null access. Cheap.</li>
+<li data-fw-grep="tools/rmp.py::VALGRIND = \(&quot;valgrind&quot;, &quot;--leak-check=full&quot;, &quot;--show-leak-kinds=definite,indirect&quot;,"><code>"valgrind"</code>, valgrind's memcheck around every debug program <code>rmp</code>
+starts — <code>rmp run</code>, the programs of <code>rmp test</code>, every example's boot — with
+nothing instrumented: every leak, every read or write past a block and every use of memory nobody
+set, and the program's exit status 99 when it finds one. Far slower than
+<code>"address"</code>, and never beside it, since both replace <code>malloc</code>:
+<code>configure.py</code> refuses the pair. Beside <code>"undefined"</code> it is fine. Linux and
+FreeBSD; elsewhere, or on a machine without valgrind, the program starts without it and that is
+said. <code>rmp doctor</code> says how to install it.</li>
 </ul>
 
 <pre data-lang="toml" data-file="rmp.toml">

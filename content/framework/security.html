@@ -206,7 +206,15 @@ defined, for code that has to allow for it — a timing test, say:</p>
 -DRMP_SANITIZE=1            any of them
 -DRMP_SANITIZE_ADDRESS=1    AddressSanitizer
 -DRMP_SANITIZE_UNDEFINED=1  UndefinedBehaviorSanitizer
+-DRMP_SANITIZE_VALGRIND=1   [dev] sanitize = ["valgrind"]
 </pre>
+
+<p data-fw-grep="cmake/sanitize.cmake::said to the code as RMP_SANITIZE_VALGRIND alone: RMP_SANITIZE\n# means a sanitizer's runtime is linked"><code>-DRMP_SANITIZE_VALGRIND=1</code> is the one that
+instruments nothing: valgrind's memcheck runs the program as it was built, and finds what
+AddressSanitizer finds — a leak, a read or a write past a block — and what it does not, memory used
+before anything set it, at a cost far above AddressSanitizer's. It comes without
+<code>RMP_SANITIZE</code>, which says a sanitizer's runtime is linked into the program, and with
+valgrind there is none.</p>
 
 <p data-fw-grep="cmake/sanitize.cmake::# MSVC's /fsanitize takes address and nothing else \(configure\.py refuses\n    # undefined with msvc\)\. /INCREMENTAL is incompatible with it\.">With
 MSVC, which has AddressSanitizer and nothing else: <code>/fsanitize=address</code> to compile and
@@ -564,7 +572,7 @@ There are exceptions, and <a href="/publishing/ci.html#what-is-pinned">What is p
 them: the BSD jobs install from their system's package mirror, which has nothing to pin to, the
 job that boots DRM installs a kernel module from Ubuntu's archive, and the web test the libraries
 its browser needs.</dd>
-<dt data-fw-grep="thirdparty/FROZEN_VERSIONS.md::cppcheck from the same apt snapshot, and the\n# Python test tools from a hash-locked requirements file\.">The
+<dt data-fw-grep="thirdparty/FROZEN_VERSIONS.md::from the same apt snapshot, and\n# the Python test tools from a hash-locked requirements file\.">The
 test tools, by hash</dt>
 <dd>The Python test tools the image carries are installed from a requirements file that pins every
 package and the hash of every file, and their versions are pinned in

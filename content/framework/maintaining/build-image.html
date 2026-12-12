@@ -47,7 +47,7 @@ the one that was published and verified.</p>
 
 <p data-fw-grep="tools/versions_check.sh::IMAGE_MANIFEST=/etc/rmp-image-build\.json">The image
 writes <code>/etc/rmp-image-build.json</code>: every pinned version, and the architecture. The
-versions of what came from apt or pip — LLVM, cppcheck, Mull, the Python test tools — are read from
+versions of what came from apt or pip — LLVM, cppcheck, valgrind, Mull, the Python test tools — are read from
 the installed tool, not copied from an argument, so the manifest says what is in the image. Every
 container job prints it first, so a red log says which toolchain produced it, and
 <code>tools/versions_check.sh</code>, run inside the image, compares it with the framework's
@@ -62,7 +62,8 @@ not twenty minutes into Gradle.</p>
 <li><strong>The smoke check</strong>, a step of the <code>Dockerfile</code> itself, invokes every
 tool a CI job invokes. From <code>smoke/</code> it builds, runs, merges and reports a profiled
 binary; makes cppcheck refuse an out-of-bounds write and accept clean C++20; has ASan, UBSan and
-LSan each stop the mistake it exists for; runs libFuzzer for a hundred runs; makes Mull report the
+LSan each stop the mistake it exists for; has valgrind's memcheck pass a clean program and stop an
+invalid read and a lost block; runs libFuzzer for a hundred runs; makes Mull report the
 one mutant <code>smoke/mull.c</code> leaves alive; and makes mutmut kill the one mutant only a
 Hypothesis property can kill. A broken image fails to build.</li>
 <li><strong>The verify script</strong>, <code>verify/image.sh</code>, runs in the image that was

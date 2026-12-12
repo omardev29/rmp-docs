@@ -160,7 +160,9 @@ clock can produce across a suspend, arrives as 0.</p>
 
 <p>With <code>[window] vsync</code> on, the default, each frame waits for the screen's refresh, which
 paces the game at the display's rate. <code>[window] fps</code> caps it, for a desktop without
-vsync. The browser and iOS pace the frame themselves and ignore <code>fps</code>; never call
+vsync. A desktop that is asked for vsync and never waits — WSLg, a remote desktop — is noticed
+within the first second, and with no <code>fps</code> set the game caps itself at the monitor's rate
+and says so in the log (<a href="/framework/performance.html#vsync">Performance</a>). The browser and iOS pace the frame themselves and ignore <code>fps</code>; never call
 <code>SetTargetFPS()</code> in a game that builds for the web, where a wait inside the browser's frame
 would only stall it.</p>
 

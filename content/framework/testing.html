@@ -595,10 +595,11 @@ test of the command checks each stage, and each half of one, against the job tha
 <span data-fw-grep=".github/workflows/ci.yml::  tidy:\n    needs: config\n    if: needs\.config\.outputs\.framework == 'true'[\s\S]*?- name: rmp ci tidy\n        run: \./rmp ci tidy">clang-tidy,
 which is <code>rmp lint</code> and not a stage, has a job of its own too, <code>tidy</code>.</span></p>
 
-<p data-fw-grep=".github/workflows/deep.yml::#   every night  every fuzz target fuzzed for ten minutes, from the committed\n#                corpus; the properties at a random seed \(printed\) and 5000\n#                cases; Hypothesis at its `nightly` profile\.[\s\S]*?# What a job finds is an issue labelled nightly-finding, ONE per signature">What
+<p data-fw-grep=".github/workflows/deep.yml::#   every night  every fuzz target fuzzed for ten minutes, from the committed\n#                corpus; the properties at a random seed \(printed\) and 5000\n#                cases; Hypothesis at its `nightly` profile; the unit tests\n#                and every example's boot under valgrind's memcheck\.[\s\S]*?# What a job finds is an issue labelled nightly-finding, ONE per signature">What
 a push runs of the deep tests is the same on every run — the same seeds, the same inputs — so that
 a red is the commit's and never the dice's. The search is <code>deep.yml</code>'s: every night it
-fuzzes each target for ten minutes and runs the properties at a random seed, and what it finds
+fuzzes each target for ten minutes, runs the properties at a random seed, and runs the unit tests
+and every example's boot under valgrind's memcheck, and what it finds
 becomes an issue labelled <code>nightly-finding</code>, one per signature, with the command that
 plays it again.
 <span data-fw-grep=".github/workflows/deep.yml::  plan:\n(?:    [^\n]*\n)*?    if: github\.repository == 'omardev29/rmp'">Like

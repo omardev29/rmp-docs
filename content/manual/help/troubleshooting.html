@@ -120,7 +120,7 @@ same configure fails instead.</p>
 
 <h3 id="sanitizer-report">A sanitizer stopped the game</h3>
 
-<p data-fw-grep="tools/rmp.py::SANITIZER_MARKS = \(&quot;ERROR: AddressSanitizer&quot;, &quot;ERROR: LeakSanitizer&quot;, &quot;runtime error:&quot;\)">In
+<p data-fw-grep="tools/rmp.py::SANITIZER_MARKS = \(&quot;ERROR: AddressSanitizer&quot;, &quot;ERROR: LeakSanitizer&quot;, &quot;runtime error:&quot;,">In
 a debug build with sanitizers, a read past a buffer, a use after free, a signed overflow and the
 rest stop the game where they happen, and the report is the sanitizer's own, starting with
 <code>ERROR: AddressSanitizer:</code>, <code>ERROR: LeakSanitizer:</code> or <code>runtime
