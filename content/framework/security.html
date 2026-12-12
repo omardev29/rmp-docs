@@ -213,8 +213,10 @@ defined, for code that has to allow for it — a timing test, say:</p>
 <p data-fw-grep="tools/ci/nightly.sh::^tsan_run\(\) \{">ThreadSanitizer is the nightly's:
 every night <code>rmp ci nightly tsan</code> runs the unit tests and every example's boot under
 <code>[dev] sanitize = ["thread", "undefined"]</code>, for the races between the game's thread and
-the audio thread. The sanitizer canary's <code>race</code> mode — two threads adding to one
-<code>int</code> — is the proof that it reports a race in the framework's own code.</p>
+the audio thread. A program of its own, <code>tests/race_canary.cpp</code> — two threads adding to
+one <code>int</code> — is the proof that it reports a race in the framework's own code; it is not a
+mode of the sanitizer canary, because a thread in that program made its LeakSanitizer probe miss
+its leak.</p>
 
 <p data-fw-grep="cmake/sanitize.cmake::said to the code as RMP_SANITIZE_VALGRIND alone: RMP_SANITIZE\n# means a sanitizer's runtime is linked"><code>-DRMP_SANITIZE_VALGRIND=1</code> is the one that
 instruments nothing: valgrind's memcheck runs the program as it was built, and finds what
