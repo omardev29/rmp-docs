@@ -329,9 +329,9 @@ the tool directly, and selects the functions they reach.</p>
 
 <h2 id="nightly">The nightly and weekly runs</h2>
 
-<p data-fw-grep=".github/workflows/deep.yml::    - cron: '0 3 \* \* \*'     # nightly: fuzz, properties and valgrind\n    - cron: '30 4 \* \* 0'    # weekly, Sundays: mutation"><code>.github/workflows/deep.yml</code>
+<p data-fw-grep=".github/workflows/deep.yml::    - cron: '0 3 \* \* \*'     # nightly: fuzz, properties, valgrind and tsan\n    - cron: '30 4 \* \* 0'    # weekly, Sundays: mutation"><code>.github/workflows/deep.yml</code>
 is the search: every night at 03:00 UTC, ten minutes of fuzzing per target, the properties at a
-random seed, and the unit tests and every example's boot under valgrind's memcheck; every Sunday, every mutation module, one job each. It runs only in the framework's own
+random seed, and the unit tests and every example's boot under valgrind's memcheck and under ThreadSanitizer; every Sunday, every mutation module, one job each. It runs only in the framework's own
 repository: a repository made from it is a copy, not a fork, and would open issues on itself. It can
 also be started by hand, for one target or module:</p>
 

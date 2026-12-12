@@ -207,7 +207,16 @@ defined, for code that has to allow for it — a timing test, say:</p>
 -DRMP_SANITIZE_ADDRESS=1    AddressSanitizer
 -DRMP_SANITIZE_UNDEFINED=1  UndefinedBehaviorSanitizer
 -DRMP_SANITIZE_VALGRIND=1   [dev] sanitize = ["valgrind"]
+-DRMP_SANITIZE_THREAD=1     ThreadSanitizer
 </pre>
+
+<p data-fw-grep="tools/ci/nightly.sh::^tsan_run\(\) \{">ThreadSanitizer is the nightly's:
+every night <code>rmp ci nightly tsan</code> runs the unit tests and every example's boot under
+<code>[dev] sanitize = ["thread", "undefined"]</code>, for the races between the game's thread and
+the audio thread. A program of its own, <code>tests/race_canary.cpp</code> — two threads adding to
+one <code>int</code> — is the proof that it reports a race in the framework's own code; it is not a
+mode of the sanitizer canary, because a thread in that program made its LeakSanitizer probe miss
+its leak.</p>
 
 <p data-fw-grep="cmake/sanitize.cmake::said to the code as RMP_SANITIZE_VALGRIND alone: RMP_SANITIZE\n# means a sanitizer's runtime is linked"><code>-DRMP_SANITIZE_VALGRIND=1</code> is the one that
 instruments nothing: valgrind's memcheck runs the program as it was built, and finds what
@@ -366,12 +375,14 @@ want your own game's mistakes found where they happen instead of where they cras
 sanitize = ["address", "undefined"]
 </pre>
 
-<p data-fw-grep="rmp.toml::# thread, memory, leak, hwaddress, integer, implicit-conversion and fuzzer are\n# refused, each with its reason\.">Those
-two are the ones that work on a game as it is, with the system's own libraries left
-uninstrumented. <a href="/reference/configuration.html#dev-sanitize"><code>[dev] sanitize</code></a>
-refuses the others by name, each with its reason — <code>thread</code>, <code>memory</code>,
+<p data-fw-grep="rmp.toml::# memory, leak, hwaddress, integer, implicit-conversion and fuzzer are refused,\n# each with its reason\.">Those
+two are the ones every build has, with the system's own libraries left uninstrumented;
+<code>"valgrind"</code> and <code>"thread"</code> are the slower runs, each in a process of its own.
+<a href="/reference/configuration.html#dev-sanitize"><code>[dev] sanitize</code></a>
+refuses the others by name, each with its reason — <code>memory</code>,
 <code>leak</code>, <code>hwaddress</code>, <code>integer</code>,
-<code>implicit-conversion</code> and <code>fuzzer</code>:</p>
+<code>implicit-conversion</code> and <code>fuzzer</code> — and <code>"thread"</code> beside
+<code>"address"</code>, since each keeps the heap its own way:</p>
 
 <pre data-lang="toml" data-expect="reject">
 [dev]
