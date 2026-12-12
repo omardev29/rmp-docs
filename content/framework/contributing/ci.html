@@ -441,7 +441,8 @@ with rate limits.</p>
 
 <dl>
 <dt data-fw-grep=".github/workflows/deep.yml::# What a job finds is an issue labelled nightly-finding, ONE per signature"><code>deep.yml</code></dt>
-<dd>Every night it fuzzes every target for ten minutes and runs the properties at a random seed;
+<dd>Every night it fuzzes every target for ten minutes, runs the properties at a random seed,
+and runs the unit tests and every example's boot under valgrind's memcheck;
 every Sunday it runs mutation testing, a job per module. What it finds becomes an issue labelled
 <code>nightly-finding</code>, one per signature, with the command that replays it. Those issues are
 taken before anything else: <a href="/framework/contributing/pull-requests.html#nightly-findings">Pull

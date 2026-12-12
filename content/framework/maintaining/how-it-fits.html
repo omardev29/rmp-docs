@@ -164,8 +164,8 @@ after it; a full run with Android enabled adds Firebase Test Lab.
 <p>Three more run on their own, on the framework's repository only:</p>
 
 <ul>
-<li data-fw-grep=".github/workflows/deep.yml::    - cron: '0 3 \* \* \*'     # nightly: fuzz and properties">
-<code>deep.yml</code>, every night (fuzzing, random seeds) and every Sunday (mutation), opening
+<li data-fw-grep=".github/workflows/deep.yml::    - cron: '0 3 \* \* \*'     # nightly: fuzz, properties and valgrind">
+<code>deep.yml</code>, every night (fuzzing, random seeds, valgrind) and every Sunday (mutation), opening
 an issue labelled <code>nightly-finding</code> per new failure;</li>
 <li><code>canary.yml</code>, every Monday: the same reusable workflows against the floating
 versions — the image's <code>:latest</code>, the newest runners, Xcode and Mesa — and a report of
