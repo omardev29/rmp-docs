@@ -256,7 +256,8 @@ is its width and height.</p>
 
 <p><code>vsync</code>, on by default, waits for the screen's refresh before showing each frame: no
 tearing, and no frames drawn that nobody sees. <code>fps</code> caps the frame rate, and 0, the
-default, is no cap. The web and iOS ignore <code>fps</code>, because the browser and the display
+default, is no cap — unless vsync is on and the desktop never waits for it, and then the game caps
+itself at the monitor's rate. The web and iOS ignore <code>fps</code>, because the browser and the display
 pace the frame there.</p>
 
 <h3>[targets]</h3>

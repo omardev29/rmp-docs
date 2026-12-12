@@ -129,6 +129,24 @@ a second and pauses the sound. A browser and a phone do this for a hidden page o
 own, so the framework leaves them to it. <a href="/framework/the-frame.html#out-of-sight">The
 frame</a> has the order of it.</p>
 
+<h3 id="vsync">A vsync nothing waits for gets a cap</h3>
+
+<p data-fw-grep="src/rmp/internal.h::inline constexpr int VSYNC_WARMUP = 30;\ninline constexpr int VSYNC_SAMPLES = 31;">With
+<a href="/reference/configuration.html#window-vsync"><code>[window] vsync</code></a> on and
+<a href="/reference/configuration.html#window-fps"><code>[window] fps</code></a> at 0 — the
+defaults — the game trusts the driver to wait for the screen's refresh. Some desktops never wait:
+WSLg, a remote desktop, a driver set never to. There a game would draw as fast as the GPU lets it,
+hundreds of frames for each one the screen shows, burning a core and tearing whatever moves into
+bands. So the framework watches: after 30 frames it takes the median time of the next 31, and when
+that is under half a refresh, nothing is waiting, and it caps the game at the monitor's rate —
+60 frames a second on a 60 Hz screen, 144 on a 144 Hz one — and says so once in the log.
+<span data-fw-grep="src/rmp/app/clock.cpp::return median &gt;= 0 &amp;&amp; median &lt; 0\.5F / static_cast&lt;float&gt;\(refresh\) \? refresh : 0;">A
+screen that paces the game is left alone, and so is a screen whose rate nobody reports.</span>
+<span data-fw-grep="src/rmp/app/app.cpp::constexpr bool VSYNC_WATCHED = RMP_WINDOW_VSYNC != 0 &amp;&amp; RMP_WINDOW_FPS == 0;">The
+watch runs on the desktop only, and only with those two values: a game that sets
+<code>fps</code> has its own cap, one that turns vsync off asked to run free, and the web, the
+phones and DRM pace the frame themselves.</span></p>
+
 <h3 id="text">A translated text is one lookup</h3>
 
 <p>An <a href="ref:rmp::Text"><code>rmp::Text</code></a> keeps the words the code wrote and is
