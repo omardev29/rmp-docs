@@ -1,0 +1,240 @@
+<!--
+title: Performance tips
+description: What your game can do when a frame is too slow or a binary too big: measure a release, fewer objects for crowds, collision layers, the map instead of objects for scenery, one texture for many sprites, assets loaded once, behaviors paused, the frame rate and the window, and a smaller download.
+order: 20
+-->
+<h1>Performance tips</h1>
+
+<p class="lede">These are the things your game can do when it is slow or heavy. What the
+framework itself does to keep a frame and a binary small is
+<a href="/framework/performance.html">Framework: Performance</a>; this page is the other half:
+the choices that are yours, when to make them, and what each one costs you.</p>
+
+<p>Most games never need any of it. Read it when a frame takes too long, a phone gets warm or the
+download is bigger than you want. Then measure first, change one thing, and measure again.</p>
+
+<h2 id="measure">Measure a release, not a debug build</h2>
+
+<p>A Debug build compiles your game with <code>-O0</code>: no optimisation at all, so that a
+debugger can stop on every line. It is the build for finding a mistake, and a slow one to time.
+A game is never as slow as its Debug build says, and a change that makes Debug faster can make no
+difference to what players run.</p>
+
+<pre data-lang="shell">
+rmp run release
+</pre>
+
+<p><code>rmp run release</code> builds and starts the release: optimised, linked with link-time
+optimisation, the build a player gets. Time that one. If you turned on sanitizers in
+<code>[dev] sanitize</code>, remember that they slow the Debug build down several times more; they
+are never in a release.</p>
+
+<aside class="callout"><span class="callout-title">Note</span><p>Measure with the frame rate
+uncapped when you compare two versions: with <code>[window] vsync</code> on, every version that is
+fast enough shows the monitor's rate, and the difference you are looking for is hidden.
+<a href="#frame-rate">The frame rate and the window</a> says how.</p></aside>
+
+<h2 id="objects">Fewer objects for crowds</h2>
+
+<p>An <code>rmp::Object</code> is the right thing for something with a life of its own: the
+player, an enemy, a door, a coin. Each one is updated, its behaviors run, it is placed for
+collisions and drawn, every frame. That is a small cost for a hundred objects and a real one for
+ten thousand.</p>
+
+<p>For a crowd of things that are all alike and need none of that one by one -- sparks, rain, a
+starfield, the bullets of a bullet hell -- keep them in a plain array inside one object or one scene,
+move them in a loop and draw them in its <code>_draw()</code>. One object with ten thousand points
+costs one object's work plus your loop.</p>
+
+<pre data-lang="cpp" data-harness="members">
+struct Spark {
+    Vector2 position;
+    Vector2 velocity;
+};
+std::vector&lt;Spark&gt; sparks = std::vector&lt;Spark&gt;(5000);
+
+void _update(float delta) override {
+    for (Spark &s : sparks) {
+        s.position.x += s.velocity.x * delta;
+        s.position.y += s.velocity.y * delta;
+    }
+}
+
+void _draw() override {
+    for (const Spark &s : sparks) DrawPixelV(s.position, YELLOW);
+}
+</pre>
+
+<p>Keep objects for the things that collide, that the editor places, or that need a behavior;
+keep arrays for the things that are only numbers moving.</p>
+
+<h2 id="collisions">Collide only what has to</h2>
+
+<p>Every object with a shape takes part in its scene's collision pass. Two objects are tested
+against each other when either one's <code>collision_mask</code> touches the other's
+<code>collision_layer</code>, and both default to 1: by default everything collides with
+everything, which is what a small game wants and what a big one pays for.</p>
+
+<p>Objects that never collide with anything -- decoration, a trail, a number that floats up -- say
+so. They are still placed in the pass's grid, but every pair with them is ruled out before
+any shape is tested:</p>
+
+<pre data-lang="cpp" data-harness="scene">
+rmp::Object &amp;leaf = spawn({ .position = { 200, 80 }, .size = { 6, 6 } });
+leaf.collision_layer = 0;
+leaf.collision_mask = 0;
+</pre>
+
+<p>And objects that collide only with some others say which, with a bit per kind. Enemies that
+pass through each other but not through the player leave every enemy-to-enemy pair out of the
+shape tests:</p>
+
+<pre data-lang="cpp" data-harness="scene">
+constexpr unsigned PLAYER = 1U &lt;&lt; 0;
+constexpr unsigned ENEMY = 1U &lt;&lt; 1;
+rmp::Object &amp;enemy = spawn({ .position = { 300, 200 }, .size = { 16, 16 } });
+enemy.collision_layer = ENEMY;
+enemy.collision_mask = PLAYER; // not the other enemies
+</pre>
+
+<p><a href="/manual/core/collision.html">Collision</a> explains layers and masks in full. The same
+bits are what make a game correct -- the player's bullet does not hit the player -- so they are
+worth writing early.</p>
+
+<p><code>solid</code> costs more than a plain overlap: a solid object is pushed out of what it
+touches and stopped by the map's solid cells as it moves. Leave it off for what only needs to know
+it touched something.</p>
+
+<h2 id="scenery">The map for scenery, not objects</h2>
+
+<p>A wall, a floor, a background: if it does not move and has no behavior, it belongs in the map,
+not in a thousand objects. A <code>rmp::Tilemap</code> draws only the part of the map the camera
+shows, so a level many screens wide costs a frame what the screen holds. Its solid cells are one
+table, read once when the map loads, and the collision pass asks it about a cell instead of testing
+an object.</p>
+
+<p><a href="/manual/modules/tilemaps.html">Tilemaps</a> says how to make one in LDtk or Tiled.</p>
+
+<h2 id="leaving">Let things go when they leave</h2>
+
+<p>An object that has flown off the screen is still updated, collided and drawn until something
+destroys it. A bullet, a particle or an enemy that walked away should go:</p>
+
+<pre data-lang="cpp" data-harness="scene">
+spawn({ .position = { 400, 225 }, .size = { 4, 4 }, .velocity = { 600, 0 },
+        .edges = rmp::Edge::DESTROY });
+</pre>
+
+<p><code>rmp::Edge::DESTROY</code> discards an object once it has left its bounds (the map's, or the
+view's when there is no map) -- once it has been inside them. For anything else, call
+<code>destroy()</code> when it is done.</p>
+
+<p>Something that only has to stop being seen for a while -- a menu behind a scene, an enemy far
+away -- can take <code>visible = false</code>: it is not drawn, and it is still updated and
+collided.</p>
+
+<h2 id="behaviors">Pause the behaviors you do not need</h2>
+
+<p>Every behavior on an object runs its hooks every frame. One that has nothing to do for a while
+-- the patrol of an enemy that is asleep, the shooter of a turret that is off -- can be paused
+without being removed, and keeps its settings for when it comes back:</p>
+
+<pre data-lang="cpp" data-harness="object">
+enable&lt;rmp::behavior::Patrol&gt;(false); // asleep
+</pre>
+
+<p>A paused behavior's hooks do not run, but for <code>_end</code>. <code>enable&lt;B&gt;(true)</code>
+starts them again.</p>
+
+<p>A <code>rmp::behavior::Spawner</code> with a <code>max_alive</code> never has more live objects
+than that, however fast it spawns: the cap a wave of enemies needs to stay a wave.</p>
+
+<h2 id="textures">One texture for many sprites</h2>
+
+<p>raylib draws through a batch, and a batch is one draw call for as long as the texture does not
+change. Each time the next thing drawn uses another texture, the batch starts a new draw. A hundred
+sprites cut from one sheet are one draw; a hundred sprites from a hundred files are a hundred.</p>
+
+<p>So put the sprites of a scene in one sheet -- an Aseprite file with all of a character's
+animations, a tileset with the whole level -- and draw things that share a texture one after the
+other. <a href="/manual/modules/sprites.html">Sprites</a> covers sheets and animations.</p>
+
+<h2 id="assets">Load once, keep the handle</h2>
+
+<p>The loaders of <code>rmp::assets</code> keep what they load by name: asking twice for
+<code>"player.png"</code> gives the same texture, and the second call reads no file. Even so, a load
+is a lookup, so ask for an asset where the object starts -- a member, or <code>_ready()</code> --
+and keep it, rather than asking in <code>_update()</code> or <code>_draw()</code> every frame.</p>
+
+<pre data-lang="cpp" data-harness="members">
+rmp::Texture player = rmp::assets::load_texture("sprites/player.png");
+</pre>
+
+<p>An object you need again later is kept as an <code>rmp::Handle</code> -- its
+<code>handle()</code>, taken when you spawn it -- rather than looked for again. <a href="/manual/modules/assets.html">Assets</a> says
+what each loader keeps and for how long.</p>
+
+<h2 id="frame-rate">The frame rate and the window</h2>
+
+<p>Two keys of <code>[window]</code> decide how often a frame is made at all:</p>
+
+<pre data-lang="toml">
+[window]
+vsync = true # wait for the monitor
+fps = 0      # no cap of our own
+</pre>
+
+<ul>
+<li><code>vsync = true</code> waits for the monitor, so the game never draws frames nobody sees.
+When the system does not really wait -- some virtual machines and remote desktops ignore it -- the
+framework notices and caps the game at the monitor's rate itself
+(<a href="/framework/performance.html">Framework: Performance</a>).</li>
+<li><code>fps</code> caps the frame rate. A slow game, a card game or a puzzle does not need 144
+frames a second: <code>fps = 30</code> on a 60 Hz monitor halves the frames made, and the battery of a laptop
+or a phone notices.</li>
+<li>To time your game, turn both off for the run: <code>vsync = false</code> and
+<code>fps = 0</code>.</li>
+</ul>
+
+<p>A minimized window draws nothing and sleeps between frames. With
+<code>pause_unfocused = true</code>, a window without focus stops the scenes, the clock and the
+sound as well: no work at all while the player is in another window.</p>
+
+<h2 id="debug-only">What only a Debug build does</h2>
+
+<p>Some of the framework's help costs a little time, and only a Debug build pays it, so a release
+needs nothing from you:</p>
+
+<ul>
+<li>hot reload: <code>changed()</code> on a texture or a value looks at its file at most four times
+a second on the desktop, and is false in a release;</li>
+<li>the warnings the framework draws on screen for a mistake in the game.</li>
+</ul>
+
+<p>That is one more reason to time a release, and not to remove a <code>changed()</code> for speed.</p>
+
+<h2 id="size">A smaller download</h2>
+
+<ul>
+<li><strong>A release</strong> drops the code nothing calls when it links, and is stripped. A
+Debug binary keeps everything, for the debugger, and is not what you ship.</li>
+<li><strong>UPX</strong> packs the desktop binary to well under half its size, on the targets where
+<code>[upx] enabled</code> has it; <a href="/manual/basics/configuration.html">Configuration</a>
+explains the key.</li>
+<li><strong>Your resources</strong> are usually most of the download. A sound effect does not need
+to be a long WAV; music is a compressed file that is streamed, not loaded whole.</li>
+</ul>
+
+<h2 id="checklist">A short list</h2>
+
+<ol>
+<li>Time <code>rmp run release</code>, with <code>vsync = false</code> while you measure.</li>
+<li>Crowds of plain things in an array, not in objects.</li>
+<li><code>collision_layer</code> and <code>collision_mask</code> on everything that does not need to
+collide with everything.</li>
+<li>Scenery in the map.</li>
+<li><code>rmp::Edge::DESTROY</code> or <code>destroy()</code> for what leaves.</li>
+<li>Sprites in sheets.</li>
+<li>Assets loaded once, in a member or <code>_ready()</code>.</li>
+<li><code>fps</code> as low as the game feels right at.</li>
+</ol>
