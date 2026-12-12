@@ -101,7 +101,11 @@ LLVM's newest clang, MSYS2's newest gcc), on the newest macOS runner (its newest
 LLVM) and with the newest Emscripten, the newest CMake, and Python with every deprecation an error.
 Each runs in configurations of the <code>.toml</code> that reach the edges: every compiler and
 backend a platform offers, Wayland alone, mold, lld, tcc. A red there is the cheapest one you will
-ever fix: it comes years before a player's machine has that toolchain.</p></aside>
+ever fix: it comes years before a player's machine has that toolchain.
+<span data-fw-grep=".github/workflows/canary.yml::^  future-python:\n(?:    [^\n]*\n|\n)*?        python: \[&quot;3\.11&quot;,[^\n]*&quot;next&quot;\]">And
+the framework's Python suites run every week on every CPython from <code>rmp</code>'s floor, 3.11,
+to the next one in pre-release: the image has 3.12, and a Python that breaks a test is seen there
+before a developer's machine has it.</span></p></aside>
 
 <p>And the builds CI makes say what they left out. Every degradation above is written down as well
 as said, and every run has a <code>warnings</code> artifact: a <code>.txt</code> per target, with

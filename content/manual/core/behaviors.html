@@ -399,6 +399,13 @@ and not a quota: when one dies, another can be made. One spawner keeps track of 
 <a href="ref:rmp::behavior::MAX_SPAWNED"><code>rmp::behavior::MAX_SPAWNED</code></a> objects, and a
 larger <code>max_alive</code> is reported once and held to that.</p>
 
+<p data-fw-grep="include/rmp/scene.h::// Inside an rmp::behavior::Spawner's on_spawn, a spawn past its max_alive">The
+cap holds inside one call too. A wave that spawns three with one slot left makes one: the
+<code>spawn()</code> calls past the cap hand back an <em>inert</em> object, which the callback can
+still write to without harm, but which is never added to the scene, never drawn or updated, never
+has its <code>_ready()</code> run, and answers <code>alive()</code> with false. Like any object
+<code>spawn()</code> returns, it is good for the frame it was handed out in.</p>
+
 <h3>Timer</h3>
 
 <pre data-lang="cpp" data-harness="scene">
@@ -484,7 +491,9 @@ Each moment is told with the area and the other object:</p>
 </tbody>
 </table>
 
-<p><code>overlapping()</code> is who touched it in the last collision pass, as
+<p data-fw-grep="src/rmp/behavior/behaviors_world.cpp::void publish_pass\(Object &amp;object\)"><code>overlapping()</code> is who touched it in the last collision pass — published the
+moment the pass ends, so a scene's own <code>_update()</code>, which runs before every object of the
+next frame, sees it too — as
 <a href="ref:rmp::Handle">handles</a>, and <code>contains(other)</code> asks about one object. An
 object destroyed while it touches the area leaves <code>overlapping()</code> and is told nothing:
 it is gone, and there is no object to hand over.</p>
