@@ -165,6 +165,131 @@ bytes are compiled into the binary, so the release reads no script and parses no
 a running conversation only steps a small stack machine from one line, choice or command to the
 next. <a href="/manual/modules/dialogue.html#build">Dialogue</a> says how to choose.</p>
 
+<h2 id="measured">Measured against raylib</h2>
+
+<p>What a frame costs over plain raylib is measured, case by case, and held to a budget the way
+the size of a binary is. <code>tools/perf_check.py</code> plays every case twice: as
+<code>tests/perf/perf_rmp.cpp</code> writes it -- a scene, objects, behaviors, the way a game
+writes it -- and as <code>tests/perf/perf_raylib.c</code> writes it in plain raylib, with arrays and
+a loop. Both are built as a release (the optimisation and the link-time optimisation a player
+gets) and play the same numbers on the same fixed 1/60 s step.</p>
+
+<ul>
+<li><strong>Instructions.</strong> callgrind counts the instructions of the measured frames. The
+count does not move from one run to the next, so its line in <code>tools/perf_budget.txt</code> is
+held as tight as a binary's size: within 1.5&#160;% it passes in silence, up to 10&#160;% with a
+warning, and past that it fails, either way.</li>
+<li><strong>Wall time.</strong> The framework's frame time over raylib's, the two played in turn
+on the same machine, the median of five: a warning from 10&#160;% over its line, a failure from
+25&#160;%.</li>
+</ul>
+
+<p>CI plays the cases in eight groups, one runner each, side by side on every push and pull
+request (<code>rmp ci perf 3</code> is a group's job), and a release waits for them;
+<code>rmp test perf</code> plays every group on one machine.</p>
+
+<h3 id="measured-table">Frames and frames a second</h3>
+
+<p>The median time of a frame, and in brackets what it makes as frames a second. Columns: plain
+raylib; the framework; the framework's time as a multiple of raylib's; and the framework without
+the five optimisations below (at commit <code>11aca73</code>), measured the same way.</p>
+
+<table>
+<thead><tr><th>Case</th><th>What it plays</th><th>raylib</th><th>rmp</th><th>rmp / raylib</th>
+<th>rmp without them</th><th>/ raylib</th></tr></thead>
+<tbody>
+<tr><td><code>static_1</code></td><td>squares that do not move</td><td>0.019 ms (52 083)</td><td>0.020 ms (50 000)</td><td>1.04x</td><td>0.020 ms (49 261)</td><td>1.09x</td></tr>
+<tr><td><code>static_100</code></td><td>squares that do not move</td><td>0.049 ms (20 325)</td><td>0.059 ms (17 094)</td><td>1.19x</td><td>0.060 ms (16 694)</td><td>1.22x</td></tr>
+<tr><td><code>static_1000</code></td><td>squares that do not move</td><td>0.326 ms (3 067)</td><td>0.407 ms (2 455)</td><td>1.25x</td><td>0.442 ms (2 260)</td><td>1.37x</td></tr>
+<tr><td><code>static_10000</code></td><td>squares that do not move</td><td>3.121 ms (320)</td><td>4.338 ms (231)</td><td>1.39x</td><td>9.565 ms (105)</td><td>3.08x</td></tr>
+<tr><td><code>moving_100</code></td><td>squares that move and bounce</td><td>0.050 ms (20 202)</td><td>0.064 ms (15 601)</td><td>1.29x</td><td>0.064 ms (15 625)</td><td>1.32x</td></tr>
+<tr><td><code>moving_1000</code></td><td>squares that move and bounce</td><td>0.328 ms (3 053)</td><td>0.432 ms (2 315)</td><td>1.32x</td><td>0.493 ms (2 030)</td><td>1.52x</td></tr>
+<tr><td><code>moving_10000</code></td><td>squares that move and bounce</td><td>3.135 ms (319)</td><td>4.133 ms (242)</td><td>1.32x</td><td>10.270 ms (97)</td><td>3.27x</td></tr>
+<tr><td><code>orbit_100</code></td><td>squares that circle a point and turn (an Orbit each)</td><td>0.060 ms (16 556)</td><td>0.077 ms (12 970)</td><td>1.28x</td><td>0.082 ms (12 195)</td><td>1.38x</td></tr>
+<tr><td><code>orbit_1000</code></td><td>squares that circle a point and turn (an Orbit each)</td><td>0.437 ms (2 287)</td><td>0.569 ms (1 758)</td><td>1.30x</td><td>0.687 ms (1 455)</td><td>1.55x</td></tr>
+<tr><td><code>orbit_10000</code></td><td>squares that circle a point and turn (an Orbit each)</td><td>4.233 ms (236)</td><td>5.606 ms (178)</td><td>1.32x</td><td>12.864 ms (78)</td><td>3.04x</td></tr>
+<tr><td><code>orbit_collide_100</code></td><td>the same, colliding with each other</td><td>0.061 ms (16 393)</td><td>0.078 ms (12 821)</td><td>1.28x</td><td>0.083 ms (12 121)</td><td>1.36x</td></tr>
+<tr><td><code>orbit_collide_1000</code></td><td>the same, colliding with each other</td><td>0.442 ms (2 260)</td><td>0.623 ms (1 605)</td><td>1.41x</td><td>0.724 ms (1 381)</td><td>1.64x</td></tr>
+<tr><td><code>orbit_collide_5000</code></td><td>the same, colliding with each other</td><td>2.123 ms (471)</td><td>4.229 ms (236)</td><td>1.99x</td><td>6.028 ms (166)</td><td>2.83x</td></tr>
+<tr><td><code>behaviors3_1000</code></td><td>an Orbit on each, a counter and a turn kept under a full circle</td><td>0.437 ms (2 288)</td><td>0.608 ms (1 644)</td><td>1.39x</td><td>0.745 ms (1 342)</td><td>1.69x</td></tr>
+<tr><td><code>behaviors3_10000</code></td><td>an Orbit on each, a counter and a turn kept under a full circle</td><td>4.231 ms (236)</td><td>6.046 ms (165)</td><td>1.43x</td><td>13.428 ms (74)</td><td>3.16x</td></tr>
+<tr><td><code>bunnymark_100</code></td><td>sprites that fall and bounce</td><td>0.083 ms (12 048)</td><td>0.098 ms (10 194)</td><td>1.18x</td><td>0.105 ms (9 533)</td><td>1.27x</td></tr>
+<tr><td><code>bunnymark_1000</code></td><td>sprites that fall and bounce</td><td>0.673 ms (1 486)</td><td>0.782 ms (1 278)</td><td>1.16x</td><td>1.134 ms (882)</td><td>1.69x</td></tr>
+<tr><td><code>bunnymark_10000</code></td><td>sprites that fall and bounce</td><td>6.523 ms (153)</td><td>7.851 ms (127)</td><td>1.20x</td><td>35.001 ms (29)</td><td>5.38x</td></tr>
+<tr><td><code>scenes_2</code></td><td>a thousand squares over that many scenes, all running</td><td>0.327 ms (3 062)</td><td>0.441 ms (2 268)</td><td>1.35x</td><td>0.469 ms (2 131)</td><td>1.43x</td></tr>
+<tr><td><code>scenes_8</code></td><td>a thousand squares over that many scenes, all running</td><td>0.327 ms (3 060)</td><td>0.476 ms (2 100)</td><td>1.46x</td><td>0.485 ms (2 062)</td><td>1.49x</td></tr>
+<tr><td><code>churn_1000</code></td><td>a sixtieth made and destroyed every frame</td><td>0.327 ms (3 063)</td><td>0.441 ms (2 269)</td><td>1.35x</td><td>0.544 ms (1 837)</td><td>1.67x</td></tr>
+<tr><td><code>churn_10000</code></td><td>a sixtieth made and destroyed every frame</td><td>3.134 ms (319)</td><td>4.426 ms (226)</td><td>1.41x</td><td>10.543 ms (95)</td><td>3.36x</td></tr>
+</tbody>
+</table>
+
+<aside class="callout warning"><span class="callout-title">Where this was measured</span><p>In a
+cloud container: four shared virtual processors, the build image the CI uses, and raylib's
+software renderer (<code>PLATFORM=Memory</code>) drawing into a 320 by 180 buffer -- no GPU, no
+window, no display. That is what makes a run the same run on any machine, and what lets the
+instructions be a budget. It is not a player's machine, and the absolute numbers are not a
+player's frame rate.</p></aside>
+
+<h3 id="measured-hardware">On real hardware</h3>
+
+<p>Not measured; this is what the numbers above let one expect.</p>
+
+<ul>
+<li><strong>Every number gets faster.</strong> A desktop processor runs a single thread several
+times faster than a shared cloud one, and a GPU rasterises in parallel what the software renderer
+draws pixel by pixel here.</li>
+<li><strong>The ratio to raylib gets somewhat worse, where the processor is the limit.</strong>
+Here raylib's own frame includes the software rasterising; on a GPU most of that leaves the
+processor, and what stays is raylib building its batch -- while the framework's work per object
+(its walks, its collision pass, its draw order) stays processor work, the same instructions. So a
+case of thousands of objects that is 1.3 times raylib here may be somewhat more there, in a frame
+that is far shorter.</li>
+<li><strong>It gets better where the GPU is the limit</strong>: large sprites, many pixels, a high
+resolution. The framework draws through raylib and adds no draw call, so a frame the GPU decides
+costs the same with or without it.</li>
+<li>A game of a few hundred objects is far from either limit, and the framework's share of its
+frame is the small one the first rows of the table show.</li>
+</ul>
+
+<h3 id="optimisations">The five optimisations, and why they did this much</h3>
+
+<p>Each one changes how much work is done, never what a game sees: the same hooks are called in
+the same order, the collision callbacks run on the same pairs in the same order, and every e2e
+screenshot is the same picture to the pixel. Each has a test that compares it with the plain way.
+<code>src/rmp/CLAUDE.md</code> in the framework names what each one assumes.</p>
+
+<ul>
+<li><strong>The collision pass filters pairs before it orders them.</strong> Objects that share a
+cell of the grid are candidate pairs, and the candidates were collected and sorted before the
+layers were looked at -- so ten thousand objects whose masks meet nothing still made and sorted
+every pair that shared a cell, to throw each one away. A pair is collected only when it could
+collide (its layers meet and its boxes overlap), and an object nobody's mask touches is skipped
+before its neighbours are read. This is most of the difference in the bunnymark: sprites that fall
+and pile up at the bottom share few cells, so each cell holds hundreds of them, and the pairs grow
+with the square of that. Without it, ten thousand bunnies took 5.4 times raylib's time; with it,
+1.2 times.</li>
+<li><strong>The pairs are put in order by counting.</strong> The order is behaviour -- the
+<code>_collision</code> callbacks run in it -- so it must be exactly the order a sort by the two
+objects gives. A counting sort by the first object, and a short sort of each object's few
+neighbours, give it in time proportional to the pairs instead of the pairs times their
+logarithm. It is what keeps the cases with collisions on from paying the same price for the pairs
+that do collide.</li>
+<li><strong>A behavior walk with no hook to call does not happen.</strong> Each object keeps which
+hooks its behaviors have. An Orbit has no <code>_collision</code> and no <code>_draw</code>, so the
+walks that would have visited it for those -- one per touching pair, one per frame -- return at
+once.</li>
+<li><strong>A walk keeps the record it started with</strong> instead of looking it up again
+before every behavior, as long as the object still names the same record.</li>
+<li><strong>The draw order is not sorted again when it is already in order.</strong> The objects
+are listed in creation order and stable-sorted by layer; when no layer is out of order, the list
+already is the result, and checking that is one pass instead of a sort.</li>
+</ul>
+
+<p>Together they took the cases of ten thousand objects from about three times raylib's frame to
+about 1.3 to 1.5 times, with 32 to 64&#160;% fewer instructions, and the cases of a thousand from
+1.4 to 1.7 times to 1.2 to 1.4. What is left of the difference is the work the framework does for
+the game: each object's update and its behaviors, its collision layers, its draw order, its edges.</p>
+
 <h2 id="binary">The binary</h2>
 
 <ul>
