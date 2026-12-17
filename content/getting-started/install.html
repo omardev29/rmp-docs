@@ -287,6 +287,122 @@ Podman's isolation stays. Changes nothing where SELinux is off.</td></tr>
 </tbody>
 </table>
 
+<h2 id="bsd-image">On FreeBSD and OpenBSD, the image too</h2>
+
+<p>On FreeBSD and OpenBSD the framework builds and runs with the system's own packages
+(<a href="/getting-started/index.html#bsd-packages">listed in the first steps</a>): CI builds and
+starts the game on both, in virtual machines. That is the way to work on the game and see its window.
+The image adds what the system cannot build by itself -- the web, Windows, Android and Linux
+packages -- and it is a Linux image, so each system runs it its own way: FreeBSD through its Linux
+emulation, OpenBSD in a Linux virtual machine.</p>
+
+<aside class="callout warning"><span class="callout-title">Not run by CI</span><p>Both ways below
+are written from FreeBSD's and OpenBSD's own documentation and are not run by the framework's CI,
+which runs the image on Linux only. When a step fails on your machine, the native packages are the
+way that CI proves.</p></aside>
+
+<h3 id="bsd-image-freebsd">FreeBSD: Podman and the Linux emulation</h3>
+
+<p>FreeBSD's Podman runs Linux images through the Linux emulation, as root (its containers are
+jails, which need it). Once, as root: Podman, the file descriptor file system it needs, and the
+Linux emulation, now and at every boot (the
+<a href="https://docs.freebsd.org/en/books/handbook/containers/">Handbook's chapter on containers</a>
+says each step):</p>
+
+<pre data-lang="shell">
+pkg install podman-suite
+mount -t fdescfs fdesc /dev/fd
+echo 'fdescfs /dev/fd fdescfs rw 0 0' &gt;&gt; /etc/fstab
+sysrc linux_enable=YES
+service linux start
+</pre>
+
+<p>Podman keeps its images on ZFS by default. On a system without ZFS, set
+<code>driver = "vfs"</code> in <code>/usr/local/etc/containers/storage.conf</code> first.</p>
+
+<p>Then, from your game's folder, the image by its digest, for Linux, and a container of your own --
+as root, since FreeBSD's Podman runs as root:</p>
+
+<pre data-lang="shell">
+IMAGE=ghcr.io/omardev29/rmp-image-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
+podman pull --os=linux "$IMAGE"
+podman create --os=linux --name my-game-dev -it --network none \
+    -v "$PWD":/work -w /work \
+    -e DISPLAY -e LIBGL_ALWAYS_SOFTWARE=1 -v /tmp/.X11-unix:/tmp/.X11-unix \
+    "$IMAGE" bash
+podman start -ai my-game-dev
+</pre>
+
+<table>
+<thead><tr><th>Piece</th><th>What it does</th></tr></thead>
+<tbody>
+<tr><td><code>--os=linux</code></td><td>The Linux image: Podman runs it through the Linux
+emulation.</td></tr>
+<tr><td><code>--network none</code></td><td>No network in the container: the image needs none to
+build, and FreeBSD's Podman would otherwise need a packet filter set up for its network.</td></tr>
+<tr><td><code>-e DISPLAY</code>, <code>-v /tmp/.X11-unix:/tmp/.X11-unix</code></td><td>Your X
+server's name and its socket, so <code>./rmp run</code> opens its window on your desktop. The
+container is root and your X server is yours: allow local clients first, as your user, with
+<code>xhost +local:</code>.</td></tr>
+<tr><td><code>-e LIBGL_ALWAYS_SOFTWARE=1</code></td><td>The image's Mesa draws with the processor
+(llvmpipe) and hands your X server the picture: the container does not see your graphics card.</td></tr>
+</tbody>
+</table>
+
+<p>There is no <code>--init</code>: the container's first process is the shell, and the game you
+start from it is a child of it.</p>
+
+<h3 id="bsd-image-openbsd">OpenBSD: Alpine in vmd, Podman there</h3>
+
+<p>OpenBSD has no Linux emulation; its hypervisor, vmd, runs Linux in a virtual machine, and Podman
+runs there. vmd needs a processor with nested paging (<code>VMX/EPT</code> on Intel,
+<code>SVM/RVI</code> on AMD), and its guests have a serial console and no screen (the
+<a href="https://www.openbsd.org/faq/faq16.html">FAQ on virtualization</a> says it all). As root
+on the host:</p>
+
+<pre data-lang="shell">
+dmesg | egrep '(VMX/EPT|SVM/RVI)'
+fw_update
+rcctl enable vmd
+rcctl start vmd
+vmctl create -s 60G alpine.qcow2
+vmctl start -m 6G -L -i 1 -r alpine-virt-x86_64.iso -d alpine.qcow2 alpine
+vmctl console alpine
+</pre>
+
+<p>The ISO is Alpine's <em>virt</em> image for x86_64. At its <code>boot:</code> prompt type
+<code>virt console=ttyS0,115200</code>, so Alpine talks on the serial console vmd gives it, log in as
+<code>root</code> and run <code>setup-alpine</code>: DHCP on <code>eth0</code>, OpenSSH, a user of
+your own, and the system on the disk. <code>-L</code> is a network to the host only; for the image
+to download, the VM needs the internet through the host -- the FAQ's NAT rule in
+<code>/etc/pf.conf</code> and <code>sysctl net.inet.ip.forwarding=1</code>. In the VM, as root:</p>
+
+<pre data-lang="shell">
+apk add podman xauth
+rc-update add cgroups
+rc-service cgroups start
+</pre>
+
+<p>Allow X11 forwarding in the VM's <code>/etc/ssh/sshd_config</code>
+(<code>X11Forwarding yes</code>), then connect from OpenBSD's own desktop with it, and run the
+container with the forwarded display (the <a href="https://wiki.alpinelinux.org/wiki/Podman">Alpine
+wiki's page on Podman</a> has the rest):</p>
+
+<pre data-lang="shell">
+ssh -X you@vm-address
+IMAGE=ghcr.io/omardev29/rmp-image-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
+doas podman create --name my-game-dev -it --init --network host \
+    -v "$PWD":/work -w /work \
+    -e DISPLAY -e LIBGL_ALWAYS_SOFTWARE=1 -v "$HOME/.Xauthority:/root/.Xauthority:ro" \
+    "$IMAGE" bash
+doas podman start -ai my-game-dev
+</pre>
+
+<p>The game's window opens on OpenBSD's desktop. It is drawn in the container with the processor and
+every frame travels through SSH as a picture: enough to see a menu or a level, too slow to play. Your
+game's folder has to be in the VM: clone it there, and bring back what <code>rmp build windows</code>
+or <code>rmp web</code> made with <code>scp</code> or <code>git</code>.</p>
+
 <h2 id="in-a-container">In a container, nothing installed</h2>
 
 <p data-fw-grep=".devcontainer/devcontainer.json::&quot;image&quot;: &quot;ghcr.io/omardev29/rmp-image-build@sha256:">The

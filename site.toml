@@ -82,6 +82,9 @@ allow = [
   "https://riscv-runners.riseproject.dev/",
   "https://cloud-v.co/github-riscv-runner",
   "https://podman.io/",
+  "https://docs.freebsd.org/",
+  "https://www.openbsd.org/faq/",
+  "https://wiki.alpinelinux.org/",
 ]
 
 [counted]
