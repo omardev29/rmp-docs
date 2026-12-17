@@ -590,8 +590,12 @@ one that takes hours is <code>rmp test mutation</code>, Mull over the C++ and mu
 Python, each module against a floor that only rises,</span>
 <span data-fw-grep=".github/workflows/deep.yml::#   every Sunday every mutation module, one job each: Mull over the C\+\+,\n#                mutmut over the Python, against tests/mutation/floors/\.">which
 <code>.github/workflows/deep.yml</code> runs every Sunday, a job a module.</span>
-<span data-fw-grep="tests/rmp_test.py::    JOBS = \{\n        &quot;examples&quot;: &quot;examples&quot;,[^\n]*\n        &quot;coverage&quot;: &quot;coverage&quot;,[^\n]*\n(?:        #[^\n]*\n)*        &quot;sanitize&quot;: &quot;deep&quot;,\n        &quot;property&quot;: &quot;deep&quot;,\n        &quot;fuzz&quot;: &quot;deep&quot;,\n(?:        #[^\n]*\n)*        &quot;mutation&quot;: &quot;deep\.yml/mutation&quot;,\n    \}\n[\s\S]*?STEP_JOBS = \{[\s\S]*?&quot;tools/examples_build\.sh e2e&quot;: &quot;e2e&quot;,[\s\S]*?NOT_A_CHECK = \{&quot;render-update&quot;[^}]*&quot;e2e-update&quot;">A
+<span data-fw-grep="tests/rmp_test.py::    JOBS = \{\n        &quot;examples&quot;: &quot;examples&quot;,[^\n]*\n        &quot;coverage&quot;: &quot;coverage&quot;,[^\n]*\n(?:        #[^\n]*\n)*        &quot;sanitize&quot;: &quot;deep&quot;,\n        &quot;property&quot;: &quot;deep&quot;,\n        &quot;fuzz&quot;: &quot;deep&quot;,\n(?:        #[^\n]*\n)*        &quot;mutation&quot;: &quot;deep\.yml/mutation&quot;,\n(?:        #[^\n]*\n)*        &quot;perf&quot;: &quot;perf&quot;,\n    \}\n[\s\S]*?STEP_JOBS = \{[\s\S]*?&quot;tools/examples_build\.sh e2e&quot;: &quot;e2e&quot;,[\s\S]*?NOT_A_CHECK = \{&quot;render-update&quot;[^}]*&quot;e2e-update&quot;">A
 test of the command checks each stage, and each half of one, against the job that runs it.</span>
+<span data-fw-grep=".github/workflows/ci.yml::  perf:\n    needs: config\n    if: needs\.config\.outputs\.framework == 'true'[\s\S]*?group: \[0, 1, 2, 3, 4, 5, 6, 7\][\s\S]*?run: \./rmp ci perf \$\{\{ matrix\.group \}\}">The
+performance suite, <code>rmp test perf</code>, is the <code>perf</code> job's: eight runners, a
+group each (<a href="/framework/performance.html#measured">Performance</a> says what it
+measures).</span>
 <span data-fw-grep=".github/workflows/ci.yml::  tidy:\n    needs: config\n    if: needs\.config\.outputs\.framework == 'true'[\s\S]*?- name: rmp ci tidy\n        run: \./rmp ci tidy">clang-tidy,
 which is <code>rmp lint</code> and not a stage, has a job of its own too, <code>tidy</code>.</span></p>
 
