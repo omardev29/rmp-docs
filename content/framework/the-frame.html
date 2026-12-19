@@ -369,7 +369,7 @@ screen space. This is where a scene's <code>rmp::ui::begin()</code> and
 and standing still while the camera moves.</li>
 </ol>
 
-<p data-fw-grep="src/rmp/scene/object.cpp::draw_one\(\*object\);\s+draw_behaviors\(\*object\);\s+object-&gt;_draw\(\);">Objects
+<p data-fw-grep="src/rmp/scene/object.cpp::draw_one\(\*object\);(?:\s+//[^\n]*)*\s+if \(Storage::behavior_slot\(\*object\) &gt;= 0\) draw_behaviors\(\*object\);\s+object-&gt;_draw\(\);">Objects
 first and the scene's own drawing after is what puts a HUD over the game rather than under it,
 without either one saying so. The same layer-then-spawn order, walked backwards, is the order the
 pointer finds objects in: the last thing drawn is the first thing clicked.</p>

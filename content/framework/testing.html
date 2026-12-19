@@ -511,10 +511,11 @@ does not stall. A file of <code>src/rmp/</code> with no line fails, and so does 
 report does not hold, unless it has no code of its own. The floors run from 39 —
 <code>src/rmp/ui/render.cpp</code>, which draws through raylib, where the headless tests do not
 look — to 100.</dd>
-<dt data-fw-grep="tools/untested_api.txt::\A(?:#[^\n]*\n)+(?:[^#\n][^\n]*\n){1}\Z">The
+<dt data-fw-grep="tools/untested_api.txt::\A(?:#[^\n]*\n)+\Z">The
 public functions no test calls, a list that only shrinks</dt>
 <dd><code>tools/untested_api.txt</code> names every function of <code>include/rmp/</code> a game
-can call and no test does — one, <code>rmp::Object::_draw()</code>. clang reads the headers to find them, and a template counts
+can call and no test does — none, now that a test of the draw pass calls
+<code>rmp::Object::_draw()</code>, the last one. clang reads the headers to find them, and a template counts
 as called when any instance of it runs. A new public function no test calls fails: write the test.
 A listed one a test calls, or one that is gone, fails until its line is removed.</dd>
 </dl>
