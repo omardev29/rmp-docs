@@ -180,8 +180,11 @@ count does not move from one run to the next, so its line in <code>tools/perf_bu
 held as tight as a binary's size: within 1.5&#160;% it passes in silence, up to 10&#160;% with a
 warning, and past that it fails, either way.</li>
 <li><strong>Wall time.</strong> The framework's frame time over raylib's, the two played in turn
-on the same machine, the median of five: a warning from 10&#160;% over its line, a failure from
-25&#160;%.</li>
+on the same machine, the median of five: <span data-fw-grep="tools/perf_check.py::WALL_WARN = 10\.0\n">a
+warning from 10&#160;% over its line or under it, and never a failure</span>. On a shared cloud
+runner a process starts fast or about 1.6 times slower, whichever clock reads it, so the same
+instructions measured 1.18 times raylib's frame on one runner and 1.60 on another: the noise is
+larger than any margin a regression could be told apart by. The instructions decide.</li>
 </ul>
 
 <p>CI plays the cases in eight groups, one runner each, side by side on every push and pull
