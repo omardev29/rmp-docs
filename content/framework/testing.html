@@ -561,6 +561,7 @@ a mistake that could be described precisely enough for a machine to reject it:</
 <tr><td><code>ownership</code></td><td>the framework allocates or frees memory by hand, or calls a raylib <code>Load*</code> or <code>Unload*</code> outside the file that owns what it makes</td></tr>
 <tr><td><code>pointers</code></td><td>a declaration a game can name has a raw pointer or a C string in it — <a href="/guidelines/pointers-and-raii.html#instead">Pointers and RAII</a> says what goes there instead</td></tr>
 <tr><td><code>cppcheck</code></td><td>cppcheck, a second static analyser with its own reading of the code, finds anything in <code>src/rmp</code>, or a suppression of one has no reason or no longer matches anything</td></tr>
+<tr><td><code>casts</code></td><td>a function in raylib is cast to another function type and called through it: raylib's RGFW backend did that with its key callback, and a sanitized RGFW game stopped at its first key</td></tr>
 <tr><td><code>headers</code></td><td>a public header does not compile on its own, or lacks the <code>.toml</code> values</td></tr>
 <tr><td><code>cost</code></td><td>a public header's preprocessed size moved away from its budget</td></tr>
 <tr><td><code>gates</code></td><td>a check above stops failing on the mistake it exists for — each runs on a copy of the tree with one planted in it</td></tr>
