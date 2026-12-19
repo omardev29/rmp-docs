@@ -74,6 +74,7 @@ one; the first failure is usually all you need to run again.</p>
 <tr><td><code>rmp test ownership</code></td><td>nothing allocated or freed by hand, raylib's loads only in their owners</td></tr>
 <tr><td><code>rmp test pointers</code></td><td>no raw pointer and no C string a game can name</td></tr>
 <tr><td><code>rmp test cppcheck</code></td><td>cppcheck finds nothing in <code>src/rmp</code>, and each suppression says why</td></tr>
+<tr><td><code>rmp test casts</code></td><td>raylib calls no function through a pointer of another type</td></tr>
 <tr><td><code>rmp test headers</code></td><td>every public header compiles on its own</td></tr>
 <tr><td><code>rmp test cost</code></td><td>what each public header costs to include</td></tr>
 <tr><td><code>rmp test gates</code></td><td>each gate above, seen red on a mistake planted in a copy of the tree</td></tr>
