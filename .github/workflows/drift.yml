@@ -75,6 +75,17 @@ jobs:
           python3 tools/configure.py > /dev/null
           cmake --preset lint > /dev/null
 
+      # The gates read some of the framework's files through git at
+      # FRAMEWORK_REF (the e2e goldens a page shows, the installers). Here the
+      # question is main, the one commit checked out above: the ref the site is
+      # deployed from is not in that clone, and every such file read as missing
+      # (17 problems on 2026-12-18 and 19, with the docs passing at main). The
+      # job's copy only; nothing is committed.
+      - name: FRAMEWORK_REF is the framework's main, for this job
+        env:
+          REF: ${{ needs.resolve.outputs.ref }}
+        run: printf '%s\n' "$REF" > FRAMEWORK_REF
+
       # Every gate, every block compiled, every tutorial step built and booted.
       - name: The docs against the framework's main
         run: python3 tools/build.py check --framework framework --tier project 2>&1 | tee drift.txt; exit "${PIPESTATUS[0]}"
