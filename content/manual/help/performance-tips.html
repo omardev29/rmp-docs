@@ -61,6 +61,50 @@ uncapped when you compare two versions: with <code>[window] vsync</code> on, eve
 fast enough shows the monitor's rate, and the difference you are looking for is hidden.
 <a href="#frame-rate">The frame rate and the window</a> says how.</p></aside>
 
+<h3 id="verbose">What the frames drew: --verbose</h3>
+
+<p data-fw-grep="tools/rmp.py::^RUN_WORDS = \(&quot;perf&quot;, &quot;rr&quot;, &quot;release&quot;, &quot;sudo&quot;, &quot;--verbose&quot;\)$">When a
+number surprises you, <code>rmp run perf --verbose</code> plays the same release and, after the
+times, says what the game asked of the machine:</p>
+
+<pre data-lang="text">
+  OpenGL   4.6 (Core Profile) Mesa 24.0.5, GLSL 4.60, by AMD
+  window   DESKTOP (GLFW - X11); 1280x720; DPI scale 1.00; the display 2560x1440 at 144 Hz
+  draws    a frame: 14 draw calls (most 40), 9,312 vertices (most 21,480), 1 batch drawn (most 3)
+  batch    8,192 quads, 1 buffer, 256 draw calls before it is drawn ([raylib.batch])
+  textures 12 at most, 18.3 MiB on the GPU; the heaviest 2048x2048, 16.0 MiB: sprites/world.png
+  fonts    2 fonts at most, their atlases 0.5 MiB
+  audio    9 sounds at most, 4.1 MiB; 1 music stream
+  objects  1,204 objects (most 1,530) a frame, in 1 scene (most 2)
+  memory   142.3 MiB at most (what the process held in RAM)
+  CPU      9.8 s in 40.5 s of play: 24 % of one core (every thread)
+</pre>
+
+<ul>
+<li><strong>OpenGL and window</strong> are what raylib said when it started: the driver, the size
+the game asked for and the size it is drawn at, the screen's scale and rate.</li>
+<li data-fw-grep="thirdparty/raylib/src/rlgl.h::^RLAPI rlRenderStats rlGetRenderStats\(void\);"><strong>draws</strong>
+is counted where raylib calls OpenGL, a frame at a time: the median and the most, the start left
+out as above. A draw call is one trip to the GPU; a new texture or a new kind of shape starts one
+(<a href="#textures">One texture for many sprites</a>), and so does a batch that fills up
+(<a href="#batch">below</a>). The software renderer draws without raylib's batch and is not
+counted.</li>
+<li data-fw-grep="src/rmp/assets/resource.cpp::^ResourceCensus resource_census\(\) \{"><strong>textures</strong>,
+render <strong>targets</strong>, <strong>fonts</strong>, <strong>shaders</strong>,
+<strong>audio</strong> and <strong>images</strong> are what the game held through
+<a href="ref:rmp::assets"><code>rmp::assets</code></a> at most, and what that weighs: a texture
+its pixels and every mipmap, a font its atlas, a sound its samples. An estimate -- the driver keeps
+its own copies -- but the heaviest texture is named, and it is usually the one to look at.</li>
+<li data-fw-grep="src/rmp/scene/object.cpp::^int held_count\(\) \{"><strong>objects</strong>
+are the ones the scenes hold, a frame at a time, and <strong>scenes</strong> how deep the stack
+was.</li>
+<li data-fw-grep="tools/rmp.py::wait4 = getattr\(os, &quot;wait4&quot;, None\)"><strong>memory</strong>
+and <strong>CPU</strong> are what the system counted for the game's process when it ended: the
+most RAM it held, and the processor's time of every thread against the time it was played. Not on
+Windows, which does not say, and not under <code>sudo</code>, where the program rmp starts is
+sudo.</li>
+</ul>
+
 <h2 id="objects">Fewer objects for crowds</h2>
 
 <p>An <code>rmp::Object</code> is the right thing for something with a life of its own: the
@@ -186,6 +230,41 @@ sprites cut from one sheet are one draw; a hundred sprites from a hundred files 
 animations, a tileset with the whole level -- and draw things that share a texture one after the
 other. <a href="/manual/modules/sprites.html">Sprites</a> covers sheets and animations.</p>
 
+<h3 id="batch">The batch's size</h3>
+
+<p>The batch has a size, too: <span data-fw-grep="thirdparty/raylib/src/rlgl.h::#define RL_DEFAULT_BATCH_BUFFER_ELEMENTS\s+8192">8192
+quads under desktop OpenGL</span> and <span data-fw-grep="thirdparty/raylib/src/rlgl.h::#define RL_DEFAULT_BATCH_BUFFER_ELEMENTS\s+2048">2048
+under OpenGL ES</span> -- the web, Android, DRM -- where a sprite, a rectangle or a letter of text
+is one quad. A frame that draws more than that is drawn in several calls even with one texture,
+and <code>--verbose</code> says so: <code>batches drawn</code> over 1 in the <code>draws</code>
+line, and a sentence under the <code>batch</code> line. <code>[raylib.batch]</code> in
+<code>rmp.toml</code> makes it bigger:</p>
+
+<pre data-lang="toml">
+[raylib.batch]
+quads      = 16384   # 0 is raylib's own size
+buffers    = 1
+draw_calls = 256
+</pre>
+
+<ul>
+<li data-fw-grep="tools/configure.py::^BATCH_QUADS_MOST_ES = 16384$"><code>quads</code> is the
+size. A web, Android or DRM target holds 16384 at most, because OpenGL ES numbers its vertices in
+16 bits; <code>rmp</code> refuses more, at the line, while one of those targets is enabled.</li>
+<li data-fw-grep="tools/configure.py::^BATCH_BYTES_PER_QUAD = 168$">Each quad costs 168 bytes,
+in memory and again on the GPU: 16384 quads are 2.6 MiB of each, which matters on the web, whose
+memory is <code>[web] memory</code>.</li>
+<li><code>buffers</code> are vertex buffers the batch uses in turn, 1 to 8; one is right unless a
+measurement says otherwise.</li>
+<li data-fw-grep="tools/configure.py::&quot;draw_calls&quot;: \(2, 65536,"><code>draw_calls</code>
+is how many changes of texture or shape one batch holds before it is drawn, 2 to 65536. It does
+not make draw calls fewer -- each change is one -- only how often the batch is sent.</li>
+</ul>
+
+<p>A bigger batch helps only a frame that fills it; a frame whose draw calls come from changing
+textures needs the sheet above instead. And it does not reach iOS, which links a prebuilt
+raylib.</p>
+
 <h2 id="assets">Load once, keep the handle</h2>
 
 <p>The loaders of <code>rmp::assets</code> keep what they load by name: asking twice for
@@ -255,7 +334,8 @@ to be a long WAV; music is a compressed file that is streamed, not loaded whole.
 <h2 id="checklist">A short list</h2>
 
 <ol>
-<li>Time <code>rmp run perf</code>, with <code>vsync = false</code> while you measure.</li>
+<li>Time <code>rmp run perf</code>, with <code>vsync = false</code> while you measure, and
+<code>--verbose</code> when a number surprises you.</li>
 <li>Crowds of plain things in an array, not in objects.</li>
 <li><code>collision_layer</code> and <code>collision_mask</code> on everything that does not need to
 collide with everything.</li>

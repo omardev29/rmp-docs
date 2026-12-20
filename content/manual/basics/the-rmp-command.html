@@ -152,13 +152,16 @@ and only the game's own target is built, not anything else the build folder has 
 game exits, <code>rmp</code> exits with the game's code, so a crash is not reported as a
 success.</p>
 
-<p data-fw-grep="tools/rmp.py::^RUN_WORDS = \(&quot;perf&quot;, &quot;rr&quot;, &quot;release&quot;, &quot;sudo&quot;\)$"><code>rmp run release</code> plays the release build instead, the one a
+<p data-fw-grep="tools/rmp.py::^RUN_WORDS = \(&quot;perf&quot;, &quot;rr&quot;, &quot;release&quot;, &quot;sudo&quot;, &quot;--verbose&quot;\)$"><code>rmp run release</code> plays the release build instead, the one a
 player gets. <span data-fw-grep="tools/rmp.py::^PERF_RUN_DIR = &quot;build/perf-run&quot;$"><code>rmp run perf</code>
 plays the release too, as your <code>.toml</code> says, and when you close the game it prints how
 long its frames took: the median, p95, p99 and the worst frame, the frames a second and those of
 the slowest 1&#160;%, the renderer, and whether vsync or <code>[window] fps</code> held the game
 back</span> -- <a href="/manual/help/performance-tips.html#measure">Performance tips</a> shows what
-it prints. <span data-fw-grep="tools/rmp.py::^RR_DIR = &quot;build/rr&quot;$"><code>rmp run rr</code>
+it prints. <code>rmp run perf --verbose</code> adds what the frames drew and held: the OpenGL and
+the window, the draw calls, vertices and batches a frame took, raylib's batch, the textures, fonts
+and sounds at their most, the objects and scenes, and the memory and processor time the game used
+(<a href="/manual/help/performance-tips.html#verbose">what each line means</a>). <span data-fw-grep="tools/rmp.py::^RR_DIR = &quot;build/rr&quot;$"><code>rmp run rr</code>
 records the run with rr into <code>build/rr/</code>, and
 <code>rr replay build/rr/latest-trace</code> plays it back in gdb, as often as you like and
 backwards too: a crash that happened once can be walked back to where the value went wrong.
