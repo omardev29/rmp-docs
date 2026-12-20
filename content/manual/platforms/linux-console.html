@@ -168,7 +168,7 @@ rmp run sudo                          # this once: the game as root, the build a
 sudo usermod -aG video,input "$USER"  # for good, then log out and in again
 </pre>
 
-<p data-fw-grep="tools/rmp.py::def start_game\(ctx: Ctx, exe: Path, env=None, capture: bool = False, sudo: bool = False,\s+record: bool = False, debug: bool = True\):[\s\S]*?if sudo:\s+# Root opens every node, which is what sudo is for; it does not make a\s+# card that is not there, or take one something else holds -- refused\s+# before sudo asks for a password, as for anyone\.\s+found\.blocked = \[\]"><code>rmp
+<p data-fw-grep="tools/rmp.py::def start_game\(ctx: Ctx, exe: Path, env=None, capture: bool = False, sudo: bool = False,\s+record: bool = False, debug: bool = True,\s+tee: Path \| None = None\):[\s\S]*?if sudo:\s+# Root opens every node, which is what sudo is for; it does not make a\s+# card that is not there, or take one something else holds -- refused\s+# before sudo asks for a password, as for anyone\.\s+found\.blocked = \[\]"><code>rmp
 run sudo</code> builds as you, says the exact command, and starts only the game with
 <code>sudo --</code>: nothing <code>rmp</code> writes is ever root's. It asks the same questions
 first, but the last: a card that is not there, or one that something else holds, is refused
