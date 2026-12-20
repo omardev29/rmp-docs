@@ -21,13 +21,40 @@ A game is never as slow as its Debug build says, and a change that makes Debug f
 difference to what players run.</p>
 
 <pre data-lang="shell">
-rmp run release
+rmp run perf
 </pre>
 
-<p><code>rmp run release</code> builds and starts the release: optimised, linked with link-time
-optimisation, the build a player gets. Time that one. If you turned on sanitizers in
-<code>[dev] sanitize</code>, remember that they slow the Debug build down several times more; they
-are never in a release.</p>
+<p><code>rmp run perf</code> builds and starts the release -- optimised, linked with link-time
+optimisation, the build a player gets -- exactly as your <code>.toml</code> says. Play it; when you
+close it, it prints something like this:</p>
+
+<pre data-lang="text">
+  perf     my_game, the release: 2431 frames in 40.5 s (the first 30 left out: the start)
+  renderer NVIDIA GeForce RTX 3060/PCIe/SSE2
+  frame    median 4.12 ms   mean 4.30   p95 5.01   p99 6.80   worst 21.40
+  FPS      mean 232.6   median 242.7   1 % low 98.2 (the slowest 1 % of frames)
+</pre>
+
+<p><span data-fw-grep="tools/rmp.py::^PERF_WARMUP = 30$">The first 30 frames are left out: they are
+the start, loading and the first textures, not the game.</span> The median is the frame a player
+sees most; p99 and the slowest 1&#160;% are the hitches they feel. <span
+data-fw-grep="tools/rmp.py::the frames come at the screen's">When vsync or <code>[window] fps</code>
+held the game at a rate, a <code>limit</code> line says so</span>, and what the game could do was not
+measured. When the renderer is a software one (llvmpipe and the like) the line says that too: the
+numbers are your processor drawing, not a GPU. If you turned on sanitizers in <code>[dev]
+sanitize</code>, remember that they slow the Debug build down several times more; they are never
+in a release, and never in <code>rmp run perf</code>.</p>
+
+<p>To see what the framework itself costs on your machine, <code>rmp test perf</code> plays the
+framework's benchmark -- squares, behaviors, sprites, scenes, collisions, from one object to ten
+thousand -- written with the framework and in plain raylib, and prints each one's frame time and
+frames a second side by side. <span data-fw-grep="tools/perf_check.py::^GPU_BUILD = &quot;build/perf-gpu&quot;$">It
+plays your GPU when a window opens on one, with vsync off, and raylib's software renderer when there
+is none or the only OpenGL draws in software, and says which</span>. <span
+data-fw-grep="tools/perf_check.py::^UPSTREAM_VERSION = &quot;6\.2&quot;$"><code>rmp test perf bench</code>
+adds raylib 6.2 as released, downloaded once and checked by its sha256</span>, so one command shows
+raylib as released, raylib as the framework ships it and the framework, with and without
+collisions.</p>
 
 <aside class="callout"><span class="callout-title">Note</span><p>Measure with the frame rate
 uncapped when you compare two versions: with <code>[window] vsync</code> on, every version that is
@@ -228,7 +255,7 @@ to be a long WAV; music is a compressed file that is streamed, not loaded whole.
 <h2 id="checklist">A short list</h2>
 
 <ol>
-<li>Time <code>rmp run release</code>, with <code>vsync = false</code> while you measure.</li>
+<li>Time <code>rmp run perf</code>, with <code>vsync = false</code> while you measure.</li>
 <li>Crowds of plain things in an array, not in objects.</li>
 <li><code>collision_layer</code> and <code>collision_mask</code> on everything that does not need to
 collide with everything.</li>
