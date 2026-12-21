@@ -215,10 +215,11 @@ of Flecs's own: step it only with a delta.</li>
 <li>A <code>multi_threaded()</code> system runs on the world's workers
 (<code>set_threads()</code>): it may query the grid, and write only the components of the entity
 it was given. A vector a thread is <code>thread_local</code>.</li>
-<li>On the web, Flecs has one thread. Emscripten's threads need a page served cross-origin
-isolated, which itch.io and most hosts are not, and a <code>set_threads()</code> that asks for
-more than one stops the game there, when it cannot start them: the example asks for one thread
-when <code>__EMSCRIPTEN__</code> is defined.</li>
+<li data-fw-grep="examples/ecs/02_flecs/src/main.cpp::#if defined\(__EMSCRIPTEN__\) &amp;&amp; !defined\(__EMSCRIPTEN_PTHREADS__\)">On the web, Flecs has threads when the game asks for them: <code>[web] threads = true</code>
+compiles the game with Emscripten's <code>-pthread</code>, and the page is served cross-origin
+isolated (<a href="/publishing/web.html#threads">The web build</a> says how). Without it a
+<code>set_threads()</code> that asks for more than one stops the game, since no thread can start:
+the example asks for one thread on a web build compiled without <code>-pthread</code>.</li>
 <li>Only the core of Flecs is compiled -- systems, the pipeline, timers, modules and the C++ API.
 A desktop's debug build adds the REST server and the statistics that
 <a href="https://www.flecs.dev/explorer">Flecs's explorer</a> reads; a release never has them.</li>
@@ -229,8 +230,8 @@ for it is stopped when CMake configures it, with the lines to add.</li>
 <h2 id="entt">With EnTT</h2>
 
 <p><a href="https://github.com/skypjack/entt">EnTT</a> is not in the framework; a game adds it in
-its own CMake, <code>cmake/user.cmake</code>, which <a
-href="/manual/basics/configuration.html#user-cmake">Configuration</a> describes:</p>
+its own CMake, <code>game.cmake</code> beside <code>rmp.toml</code>, which <a
+href="/manual/basics/configuration.html#game-cmake">Configuration</a> describes:</p>
 
 <pre data-lang="cmake">
 include(FetchContent)

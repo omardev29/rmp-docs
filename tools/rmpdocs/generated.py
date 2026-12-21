@@ -220,7 +220,7 @@ def build_defines_table(framework: Path, refconf: dict) -> tuple[str, list[str]]
 SWITCH_KINDS = {
     "cmake option": ("a CMake option", lambda n: rf"\boption\(\s*{re.escape(n)}\b"),
     # A variable the build sets for a file of the game's own to read
-    # (cmake/user.cmake's RMP_GAME_TARGET): set() in the file that reads it in.
+    # (game.cmake's RMP_GAME_TARGET): set() in the file that reads it in.
     "cmake variable": ("a CMake variable it sets", lambda n: rf"\bset\(\s*{re.escape(n)}\b"),
     "environment": ("an environment variable",
                     lambda n: rf"\$ENV\{{{re.escape(n)}\}}|getenv\(\s*\"{re.escape(n)}\"|"
