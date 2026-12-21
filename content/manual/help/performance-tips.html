@@ -139,6 +139,20 @@ void _draw() override {
 <p>Keep objects for the things that collide, that the editor places, or that need a behavior;
 keep arrays for the things that are only numbers moving.</p>
 
+<h3 id="ecs">Leaving the object model for a crowd</h3>
+
+<p>When the crowd is the game -- tens of thousands of bullets, units or particles that collide and
+fill the screen -- the arrays above meet the two things a loop cannot do fast alone: drawing every
+one of them, a raylib call each, and finding which ones touch.
+<a href="ref:rmp::ecs"><code>rmp::ecs</code></a> does both for a crowd the game keeps itself: a
+<a href="ref:rmp::ecs::SpriteBatch"><code>SpriteBatch</code></a> draws it in one instanced draw
+call on a GPU, and a <a href="ref:rmp::ecs::Grid"><code>Grid</code></a> gives the pairs that touch
+and what is in an area, from any number of threads. Keep the crowd as a structure of arrays -- one
+<code>std::vector</code> a field -- or in an entity-component system: Flecs comes with the framework
+(<code>[ecs] flecs = true</code>), and EnTT goes in through <code>cmake/user.cmake</code>.
+<a href="/manual/core/ecs.html">ECS and data-oriented design</a> says how, and what the object
+model gives that this does not.</p>
+
 <h2 id="collisions">Collide only what has to</h2>
 
 <p>Every object with a shape takes part in its scene's collision pass. Two objects are tested

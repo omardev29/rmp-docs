@@ -419,10 +419,10 @@ pinned build image, where CI runs it, and only reported anywhere else. The pictu
 there too, and nowhere else: <code>rmp test e2e-update</code> refuses to run outside the image and
 says how to run it inside, and every picture it changed is looked at before it is committed.</p>
 
-<p data-fw-grep="tests/configure_test.py::class E2eScriptsTest\(unittest\.TestCase\):[\s\S]*?PENDING_CEILING = 0\n[\s\S]*?PLAYED = \(&quot;games&quot;, &quot;ui&quot;, &quot;scenes&quot;, &quot;input&quot;\)">A
+<p data-fw-grep="tests/configure_test.py::class E2eScriptsTest\(unittest\.TestCase\):[\s\S]*?PENDING_CEILING = 0\n[\s\S]*?PLAYED = \(&quot;games&quot;, &quot;ui&quot;, &quot;scenes&quot;, &quot;input&quot;, &quot;ecs&quot;\)">A
 test holds the arrangement together. Every example in <code>examples/games/</code>,
-<code>examples/ui/</code>, <code>examples/scenes/</code> and <code>examples/input/</code> has a
-script, or a line in <code>tests/e2e/pending.txt</code> — a list that may only get shorter, and has
+<code>examples/ui/</code>, <code>examples/scenes/</code>, <code>examples/input/</code> and
+<code>examples/ecs/</code> has a script, or a line in <code>tests/e2e/pending.txt</code> — a list that may only get shorter, and has
 nothing left in it.
 <span data-fw-grep="tests/configure_test.py::NOT_PLAYED = \{\n        &quot;ads&quot;: &quot;rmp::ads shows an ad on Android only:[\s\S]*?&quot;assets&quot;: &quot;assets/01_loading shows a picture and a line of text, and its &quot;\s+&quot;two keys play a sound -- the run has no sound device[\s\S]*?&quot;platform&quot;: &quot;02_mobile_raymob is Android's raymob API, compiled out &quot;\s+&quot;everywhere else; 03_minimal_includes has no main\(\)[\s\S]*?&quot;plain_c&quot;: &quot;plain C with its own main\(\): the driver plays a game through &quot;\s+&quot;rmp's seams, and it has none">Every
 other area of <code>examples/</code> is named in the test with the reason it is not played — an ad

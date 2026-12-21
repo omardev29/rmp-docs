@@ -1,0 +1,261 @@
+<!--
+title: ECS and data-oriented design
+description: When a game draws more of one thing than rmp::Object is made for, rmp::ecs gives its own arrays, or Flecs or EnTT, one draw call for a crowd, a grid of who touches whom, and boxes moved through the map.
+order: 70
+-->
+<h1>ECS and data-oriented design</h1>
+
+<p class="lede">Most games are made of a few hundred things with a life of their own, and
+<a href="/manual/core/objects.html"><code>rmp::Object</code></a> is made for them: behaviors,
+collisions, hooks, the editor placing them. A few games are made of tens of thousands of things
+that are all alike -- the bullets of a bullet hell, an army, a swarm, rain -- and there the objects
+themselves are the frame. For those, <a href="ref:rmp::ecs"><code>rmp::ecs</code></a> is the other
+way: the game keeps its crowd as data, in arrays of its own or in an entity-component system, and
+the framework gives it the three things it cannot do fast alone.</p>
+
+<aside class="callout"><span class="callout-title">Note</span><p><code>rmp::ecs</code> is not an
+entity-component system. It has no entities and no systems: it is the pieces an ECS needs from the
+framework -- drawing, broad-phase collision and the map -- and everything in it takes spans and
+values, so it fits plain arrays, <a href="#flecs">Flecs</a> or <a href="#entt">EnTT</a> alike.
+Nothing about <code>rmp::Object</code> changes, and the two live in the same scene.</p></aside>
+
+<h2 id="when">When it is worth it</h2>
+
+<p>Measure first: <code>rmp run perf --verbose</code> says how long a frame takes and how many
+objects were alive. Every frame, each object is updated, its behaviors run, it takes its place in
+the collision pass and it is drawn with a raylib call of its own: nothing for a thousand of them,
+and a real share of the frame for tens of thousands.
+<a href="/manual/help/performance-tips.html">Performance tips</a> lists what to try before leaving
+the object model.</p>
+
+<table>
+<thead><tr><th></th><th><code>rmp::Object</code></th><th>Arrays or an ECS, with <code>rmp::ecs</code></th></tr></thead>
+<tbody>
+<tr><td>Writing a thing</td><td>A class, its hooks, its behaviors</td><td>Its data in arrays; what it does in loops over them</td></tr>
+<tr><td>Placed in the editor</td><td>Yes: every behavior reads its fields</td><td>The game reads the map's objects itself</td></tr>
+<tr><td>Collisions</td><td>Automatic, with <code>_collision</code> hooks and solid pushes</td><td><code>Grid</code> finds the pairs; the game decides what touching does</td></tr>
+<tr><td>Drawing</td><td>One raylib call an object</td><td>One draw call for the whole crowd on a GPU</td></tr>
+<tr><td>Threads</td><td>The scene's thread</td><td>Any, for the game's own loops and for <code>Grid::query()</code></td></tr>
+</tbody>
+</table>
+
+<p>The speed comes from how the data sits in memory. An object is a class of its own, reached
+through its scene, with its hooks called one by one; a crowd kept as a <em>structure of arrays</em>
+-- one array a field, thing <code>i</code> being element <code>i</code> of each -- is walked by
+one loop that reads memory in order and does the same thing to every element, which is what a
+processor does fastest. What it costs is what the object model gave for free: a thing has no hooks
+and no behaviors, the editor does not place it, and the game writes its own rules.</p>
+
+<p>So use both: objects for the player, the enemies with a mind of their own, the doors and the
+pickups the level designer places; arrays for the crowd. A bullet hell's boss is an object, and
+its ten thousand bullets are arrays.</p>
+
+<h2 id="arrays">A crowd in arrays</h2>
+
+<p>The plainest way: a <code>std::vector</code> a field, in the scene, moved in
+<code>_update()</code> and drawn in <code>_draw()</code>. <code>examples/ecs/01_crowd</code> is
+this, a thousand dots that bounce off each other: <a href="/examples/ecs/01_crowd.html">see it
+played</a>.</p>
+
+<pre data-lang="cpp" data-harness="members">
+std::vector&lt;Vector2&gt; position;
+std::vector&lt;Vector2&gt; velocity;
+rmp::ecs::SpriteBatch dots; // a member: it keeps its memory, here and on the GPU
+
+void _update(float delta) override {
+    for (std::size_t i = 0; i &lt; position.size(); ++i) {
+        position[i].x += velocity[i].x * delta;
+        position[i].y += velocity[i].y * delta;
+    }
+}
+
+void _draw() override {
+    dots.clear();
+    for (const Vector2 &amp;p : position) dots.add({ .position = p, .size = { 4, 4 }, .tint = SKYBLUE });
+    BeginMode2D(camera.raylib()); // the world, under the scene's camera
+    dots.draw();                  // rectangles: no texture
+    EndMode2D();
+}
+</pre>
+
+<h2 id="drawing">Drawing a crowd in one call</h2>
+
+<p><a href="ref:rmp::ecs::SpriteBatch"><code>rmp::ecs::SpriteBatch</code></a> gathers sprites and
+draws them all with <em>one</em> instanced draw call: each sprite's 48 bytes go to the GPU in one
+upload, and the GPU places every corner itself. A sprite,
+<a href="ref:rmp::ecs::SpriteInstance"><code>SpriteInstance</code></a>, means exactly what
+<code>DrawTexturePro()</code>'s arguments mean, and is drawn with the same pixels:</p>
+
+<pre data-lang="cpp" data-harness="function" data-given="Texture2D sheet{}; Vector2 p{};">
+rmp::ecs::SpriteBatch crowd;
+crowd.add({ .position = { 100, 80 } });                        // the whole texture
+crowd.add({ .position = p, .origin = { 8, 8 }, .rotation = 45,
+            .source = { 16, 0, 16, 16 } });                    // a frame of a sheet, turned
+crowd.add({ .position = p, .source = { 0, 0, -16, 16 } });     // flipped, as raylib flips
+crowd.draw(sheet);
+</pre>
+
+<table>
+<thead><tr><th>Field</th><th>Means</th></tr></thead>
+<tbody>
+<tr><td><code>position</code></td><td>Where <code>origin</code> goes, in the space being drawn.</td></tr>
+<tr><td><code>size</code></td><td>How big it is drawn; <code>{0, 0}</code> is the source's own size, a negative one its size.</td></tr>
+<tr><td><code>origin</code></td><td>The pivot, in pixels from the top left.</td></tr>
+<tr><td><code>rotation</code></td><td>Degrees, clockwise, about the origin.</td></tr>
+<tr><td><code>source</code></td><td>The rectangle of the texture, in its pixels; none is the whole texture, a negative width or height flips it.</td></tr>
+<tr><td><code>tint</code></td><td>Multiplies the texture's colour, <code>WHITE</code> by default.</td></tr>
+</tbody>
+</table>
+
+<p>Three ways to hand them over:</p>
+
+<ul>
+<li><code>add()</code>, one at a time, inside a loop over the crowd -- the common case.</li>
+<li><a href="ref:rmp::ecs::SpriteBatch::append"><code>append(count)</code></a>, room for
+<code>count</code> at the end to be written in place: a column of the game's arrays copied in one
+loop, with no check a sprite.</li>
+<li><a href="ref:rmp::ecs::draw_sprites"><code>rmp::ecs::draw_sprites(texture, span)</code></a>,
+for sprites the game already keeps as <code>SpriteInstance</code>s: no copy at all.
+<a href="ref:rmp::ecs::draw_rects"><code>draw_rects(span)</code></a> is the same with no texture,
+and <code>SpriteBatch::draw()</code> with no argument draws its sprites as rectangles of their
+<code>tint</code>.</li>
+</ul>
+
+<p>Sprites are drawn in the order they were added, later on top, after everything raylib drew
+before the call. Keep the batch as a member and <code>clear()</code> it each frame: its memory, in
+the game and on the GPU, is kept, so a steady crowd allocates nothing.</p>
+
+<h3 id="space">In the world or on the screen</h3>
+
+<p>A sprite lands in the space being drawn. An object's <code>_draw()</code> runs under its
+scene's camera; a scene's own <code>_draw()</code> does not -- the app closes the camera before
+it, so that the interface stays still -- so a crowd drawn there in world units goes between
+<code>BeginMode2D(camera.raylib())</code> and <code>EndMode2D()</code>, as above.</p>
+
+<h3 id="renderers">Where there is no instancing</h3>
+
+<p>One draw call needs OpenGL 3.3 or OpenGL ES 3.0 (WebGL 2). Where the game runs on OpenGL ES 2.0
+or raylib's software renderer, the same sprites go through raylib one by one: the same picture,
+without the speed. The examples' scripts play them that way, on the software renderer, and
+<code>rmp test perf</code> on a machine with a GPU shows the one draw call.</p>
+
+<h2 id="collisions">Who touches whom</h2>
+
+<p><a href="ref:rmp::ecs::Grid"><code>rmp::ecs::Grid</code></a> is the broad phase the objects'
+collisions use -- a uniform grid sized to the boxes, each pair found once -- over boxes the game
+keeps itself. Build it once a frame from where things are, then ask it for the pairs that touch,
+or for what is in an area:</p>
+
+<pre data-lang="cpp" data-harness="function" data-given="void hit(std::uint32_t a, std::uint32_t b);">
+std::vector&lt;Rectangle&gt; boxes = { { 0, 0, 10, 10 }, { 5, 5, 10, 10 }, { 100, 0, 10, 10 } };
+rmp::ecs::Grid grid;
+grid.build(boxes);
+for (const rmp::ecs::Pair &amp;p : grid.pairs()) hit(p.a, p.b);   // 0 and 1
+
+std::vector&lt;std::uint32_t&gt; near;
+grid.query(Rectangle{ 90, -10, 40, 40 }, near);                // { 2 }
+</pre>
+
+<p>Boxes overlap as objects' do: sharing an edge is not touching, and a box with a negative size or
+a value that is not a number touches nothing. With layers and masks, as objects have them, two
+boxes meet when either one's mask has a bit of the other's layer:
+<code>grid.build(boxes, layers, masks)</code>. The grid finds pairs and areas; what touching does
+-- damage, a bounce, a pickup -- is the game's.</p>
+
+<p>The answers are indices into the span <code>build()</code> was given, sorted, so their order
+follows the order the game handed the boxes over in. Two libraries walk the same entities in
+different orders, and both are right; sort by an id of the game's own first when the order has to
+be the same everywhere -- a replay, a lockstep game.</p>
+
+<h3 id="threads">Queries on many threads</h3>
+
+<p>Once built, <code>query()</code> writes nothing but its own vector, so any number of threads may
+query one grid at once: the perception of a thousand units spread over a scheduler's workers,
+each with a vector of its own. <code>build()</code> and <code>pairs()</code> change the grid, so
+they run on one thread, with no query running.</p>
+
+<h2 id="map">Moving through the map</h2>
+
+<p><a href="ref:rmp::ecs::move_box"><code>rmp::ecs::move_box(map, box, delta)</code></a> moves a
+box through the map's solid cells as a solid object moves: one axis at a time, so running along a
+floor never catches on the seam between two tiles; in short steps, so a fast fall still lands; out
+of a wall first, when it starts in one. It says what stopped it:</p>
+
+<pre data-lang="cpp" data-harness="scene" data-given="Rectangle box{}; Vector2 velocity{}; float delta = 0;">
+const rmp::ecs::Moved moved = rmp::ecs::move_box(map, box, { velocity.x * delta, velocity.y * delta });
+box = moved.box;
+if (moved.floor || moved.ceiling) velocity.y = 0;
+if (moved.left || moved.right) velocity.x = 0;
+</pre>
+
+<p>Its steps are 4096 at most, so that an absurd delta costs a bounded call. Past 4096 steps of
+half a cell in one call -- 16 384 pixels for an 8 by 8 box on 16-pixel cells -- a step is longer
+than a thin wall is thick, and it can be crossed: split a move that long into calls.</p>
+
+<h2 id="flecs">With Flecs</h2>
+
+<p><a href="https://github.com/SanderMertens/flecs">Flecs</a> comes with the framework, and a game
+that asks for it gets it compiled in:</p>
+
+<pre data-lang="toml">
+[ecs]
+flecs = true
+</pre>
+
+<p>Then a scene owns a <code>flecs::world</code>, steps it in <code>_update()</code> and draws
+what its queries give. <code>examples/ecs/02_flecs</code> is a swarm on four threads: a system
+moves the units, another lets each one count its neighbours by querying the grid, and touching
+units bounce apart (<a href="/examples/ecs/02_flecs.html">see it played</a>).</p>
+
+<pre data-lang="cpp" data-include="examples/ecs/02_flecs/src/main.cpp" data-region="systems"></pre>
+
+<ul>
+<li>A delta of 0 -- the first frame a game is handed -- makes <code>progress()</code> read a clock
+of Flecs's own: step it only with a delta.</li>
+<li>A <code>multi_threaded()</code> system runs on the world's workers
+(<code>set_threads()</code>): it may query the grid, and write only the components of the entity
+it was given. A vector a thread is <code>thread_local</code>.</li>
+<li>On the web, Flecs has one thread. Emscripten's threads need a page served cross-origin
+isolated, which itch.io and most hosts are not, and a <code>set_threads()</code> that asks for
+more than one stops the game there, when it cannot start them: the example asks for one thread
+when <code>__EMSCRIPTEN__</code> is defined.</li>
+<li>Only the core of Flecs is compiled -- systems, the pipeline, timers, modules and the C++ API.
+A desktop's debug build adds the REST server and the statistics that
+<a href="https://www.flecs.dev/explorer">Flecs's explorer</a> reads; a release never has them.</li>
+<li>A game whose code includes <code>&lt;flecs.h&gt;</code> while <code>rmp.toml</code> does not ask
+for it is stopped when CMake configures it, with the lines to add.</li>
+</ul>
+
+<h2 id="entt">With EnTT</h2>
+
+<p><a href="https://github.com/skypjack/entt">EnTT</a> is not in the framework; a game adds it in
+its own CMake, <code>cmake/user.cmake</code>, which <a
+href="/manual/basics/configuration.html#user-cmake">Configuration</a> describes:</p>
+
+<pre data-lang="cmake">
+include(FetchContent)
+FetchContent_Declare(entt GIT_REPOSITORY https://github.com/skypjack/entt GIT_TAG v3.14.0)
+FetchContent_MakeAvailable(entt)
+rmp_game_link(EnTT::EnTT)
+</pre>
+
+<p>The shape is Flecs's: the scene owns an <code>entt::registry</code>; its <code>_update()</code>
+walks the views that move things and fills a vector of boxes for <code>Grid::build()</code>, keeping
+the entity of each box beside it; its <code>_draw()</code> walks a view of positions and sprites
+and <code>add()</code>s each to a <code>SpriteBatch</code>. A pair's <code>a</code> and
+<code>b</code> are positions in those vectors, so the entity of each is one look-up away.</p>
+
+<h2 id="fastest">The fastest it goes</h2>
+
+<ul>
+<li>Keep the batch, the grid and every vector as members, and <code>clear()</code> them: a steady
+crowd then allocates nothing.</li>
+<li>One texture for the whole crowd -- a sheet with every frame -- is one batch and one draw call;
+each texture is a batch of its own.</li>
+<li>Give <code>Grid::build()</code> layers and masks when most things cannot meet: boxes nobody can
+meet are left out before any pair is looked at.</li>
+<li>Spread the loops that only read the grid -- perception, aiming, a blast's area -- over threads;
+build the grid and walk its pairs on one.</li>
+<li>Measure a release: <code>rmp run perf --verbose</code> says the frame's time, its draw calls and
+the objects alive.</li>
+</ul>

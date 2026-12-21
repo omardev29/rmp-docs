@@ -196,6 +196,40 @@ therefore read its own pack, and it makes unpacking the assets inconvenient rath
 impossible. <code>[save] encrypt</code> is the same: the key is derived from
 <code>[project] name</code> and lives in the binary.</p>
 
+<h2 id="user-cmake">Your own CMake</h2>
+
+<p>The <code>.toml</code> makes the build, and covers what most games need. For the rest -- a
+library from elsewhere, one of the game's own, a definition -- a game has
+<code>cmake/user.cmake</code>, which is its own: <code>rmp new</code> gives it nothing but comments
+that show how, and the framework never writes it again. It is read last, once the game's target
+exists, in the build of the desktop, the web and the BSDs and in Android's, and it is given three
+things:</p>
+
+<table>
+<thead><tr><th>Name</th><th>What it is</th></tr></thead>
+<tbody>
+<tr><td><code>rmp_game_link(library...)</code></td><td>Links the libraries into the game, into its tests (<code>rmp test unit</code>'s <code>game_test</code>) and, on Android, into the game's library: what a dependency needs, in one call.</td></tr>
+<tr><td><code>${RMP_GAME_TARGET}</code></td><td>The game's target, for anything else CMake does to one: a definition, an option, a source of its own.</td></tr>
+<tr><td><code>${RMP_GAME_ROOT}</code></td><td>The game's folder, the same in every build, for paths.</td></tr>
+</tbody>
+</table>
+
+<pre data-lang="cmake">
+# cmake/user.cmake
+find_package(SQLite3 REQUIRED)
+rmp_game_link(SQLite::SQLite3)
+
+add_library(pathing STATIC "${RMP_GAME_ROOT}/thirdparty/pathing/pathing.c")
+rmp_game_link(pathing)
+
+target_compile_definitions(${RMP_GAME_TARGET} PRIVATE MY_GAME_CHEATS=1)
+</pre>
+
+<p>iOS is built from an Xcode project the configure step writes, which does not read this file, and
+configure says so when the file has commands and iOS is enabled. And a download in it -- CMake's
+<code>FetchContent</code> -- happens on every machine that builds the game, its CI included: a
+library copied under <code>thirdparty/</code> builds with no network.</p>
+
 <h2>The sections</h2>
 
 <p>Every section, and what it is for. Most games touch the first four and leave the rest at their
@@ -218,6 +252,7 @@ defaults.</p>
 <tr><td><a href="/reference/configuration.html#section-save"><code>[save]</code></a></td><td>Where <a href="ref:rmp::save"><code>rmp::save</code></a> puts the saves, whether they are sealed by default, and the version of your save format.</td></tr>
 <tr><td><a href="/reference/configuration.html#section-resources"><code>[resources]</code></a></td><td>The password the asset pack is encrypted with.</td></tr>
 <tr><td><a href="/reference/configuration.html#section-raylib"><code>[raylib]</code></a></td><td>raylib modules a game does not use, left out to shrink the binary, and the size of raylib's render batch (<code>[raylib.batch]</code>, see <a href="/manual/help/performance-tips.html#batch">Performance tips</a>).</td></tr>
+<tr><td><a href="/reference/configuration.html#section-ecs"><code>[ecs]</code></a></td><td>Whether Flecs is compiled into the game. See <a href="/manual/core/ecs.html">ECS and data-oriented design</a>.</td></tr>
 <tr><td><a href="/reference/configuration.html#section-web"><code>[web]</code></a></td><td>The browser build's memory, whether it may grow, and which layer raylib talks to.</td></tr>
 <tr><td><a href="/reference/configuration.html#section-linux"><code>[linux]</code></a>, <a href="/reference/configuration.html#section-windows"><code>[windows]</code></a></td><td data-fw-grep="tools/ci/linux.sh::linux-riscv64-glibc\)\n\s+ci_stage &quot;The glibc it needs, against the floor the \.toml gives it&quot;\n\s+bash tools/glibc_check\.sh &quot;\$bin&quot; 2\.38">The windowing backend on each, native Wayland, and the oldest glibc the <code>linux-x64-glibc</code> and <code>linux-arm64-glibc</code> binaries may need. <code>linux-riscv64-glibc</code> is cross-compiled against Ubuntu 24.04's glibc and needs 2.38, which its CI job holds it to.</td></tr>
 <tr><td><a href="/reference/configuration.html#section-upx"><code>[upx]</code></a></td><td>Which shipped binaries are compressed with UPX. A target that cannot be compressed is refused by name, with the reason.</td></tr>

@@ -29,6 +29,8 @@
 "scenes/01_stack" = { play = true }
 "scenes/02_stretch" = { play = true }
 "input/01_actions" = { play = true }
+"ecs/01_crowd" = { play = true }
+"ecs/02_flecs" = { play = true }
 "assets/01_loading" = { play = true }
 "ads/01_interstitial" = { play = false, reason = "Ads are shown on Android only: in a browser every rmp::ads call does nothing, so there would be nothing to see." }
 "ads/02_rewarded" = { play = false, reason = "Ads are shown on Android only: in a browser every rmp::ads call does nothing, so there would be nothing to see." }
