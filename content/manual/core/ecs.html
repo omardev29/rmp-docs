@@ -215,6 +215,10 @@ of Flecs's own: step it only with a delta.</li>
 <li>A <code>multi_threaded()</code> system runs on the world's workers
 (<code>set_threads()</code>): it may query the grid, and write only the components of the entity
 it was given. A vector a thread is <code>thread_local</code>.</li>
+<li>On the web, Flecs has one thread. Emscripten's threads need a page served cross-origin
+isolated, which itch.io and most hosts are not, and <code>set_threads()</code> past 1 stops the
+game there when it cannot start one: the example asks for one thread when
+<code>__EMSCRIPTEN__</code> is defined.</li>
 <li>Only the core of Flecs is compiled -- systems, the pipeline, timers, modules and the C++ API.
 A desktop's debug build adds the REST server and the statistics that
 <a href="https://www.flecs.dev/explorer">Flecs's explorer</a> reads; a release never has them.</li>
