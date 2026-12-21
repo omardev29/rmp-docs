@@ -63,11 +63,11 @@ doc = "What `rmp` builds for on Linux, whatever it would decide by itself: `1` f
 [build_switches.RMP_GAME_TARGET]
 kind = "cmake variable"
 read_in = ["CMakeLists.txt", "raymob/app/src/main/cpp/CMakeLists.txt"]
-doc = "In `cmake/user.cmake`, the game's own target: the executable on the desktop, the web and the BSDs, the library Java loads on Android. For what CMake does to a target that `rmp_game_link()` does not: `target_compile_definitions(${RMP_GAME_TARGET} PRIVATE MY_FLAG=1)`."
+doc = "In `game.cmake`, the game's own target: the executable on the desktop, the web and the BSDs, the library Java loads on Android. For what CMake does to a target that `rmp_game_link()` does not: `target_compile_definitions(${RMP_GAME_TARGET} PRIVATE MY_FLAG=1)`."
 [build_switches.RMP_GAME_ROOT]
 kind = "cmake variable"
 read_in = ["CMakeLists.txt", "raymob/app/src/main/cpp/CMakeLists.txt"]
-doc = "In `cmake/user.cmake`, the game's folder, the same in every build that reads the file: for the paths of a library of the game's own."
+doc = "In `game.cmake`, the game's folder, the same in every build that reads the file: for the paths of a library of the game's own."
 [build_switches.RMP_ACCEPT_MICROSOFT_LICENSE]
 kind = "environment"
 read_in = ["tools/rmp.py"]

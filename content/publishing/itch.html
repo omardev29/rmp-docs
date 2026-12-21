@@ -85,6 +85,10 @@ inside a zip, and butler can upload only what changed since the last version.</p
 file to download that nobody can play. So CI unpacks <code>web-build.zip</code> and copies
 <code>my_game.html</code> to <code>index.html</code> before it pushes.</p>
 
+<p>A game with <code>[web] threads = true</code> needs one setting more, which butler cannot make:
+tick <em>SharedArrayBuffer support</em> in the game's page on itch.io, or the game does not start
+there (<a href="/publishing/web.html#threads">The web build</a> says why).</p>
+
 <p data-fw-grep=".github/workflows/_itch.yml::artifact: android-debug-apk, +channel: android">The Android channel gets the debug APK, the build CI makes on every run — Google Play is where
 the signed release bundle goes (<a href="/publishing/google-play.html">Google Play</a>).
 <span data-fw-grep="raymob/app/build.gradle::// Google's TEST ads in every debug build, whatever ids the \.toml\n            // carries\.">A

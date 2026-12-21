@@ -212,7 +212,7 @@ to be served, not opened as a file:</p>
 
 <pre data-lang="shell">
 rmp web
-python3 -m http.server 8000 --directory build/web
+python3 tools/web_serve.py build/web
 </pre>
 
 <p>and then <code>localhost:8000/my_game.html</code> in the browser, with the game's name in place of

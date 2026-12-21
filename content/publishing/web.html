@@ -17,11 +17,14 @@ release as <code>web-build.zip</code>, and to itch.io as a game that plays in th
 
 <pre data-lang="shell">
 rmp web
-python3 -m http.server 8000 --directory build/web
+python3 tools/web_serve.py build/web
 </pre>
 
-<p>Then open <code>http://localhost:8000/my_game.html</code>. Serve it: opening the file
-straight from disk does not work, because the page fetches the other files. Without the SDK, <code>rmp web</code> stops at the start with
+<p data-fw-grep="tools/rmp.py::print\(f&quot;  \{Path\(ctx\.python\)\.name\} tools/web_serve\.py build/web&quot;\)">Then open <code>http://localhost:8000/my_game.html</code>. Serve it: opening the file
+straight from disk does not work, because the page fetches the other files.
+<code>tools/web_serve.py</code> is a server of the standard library that every game has, on
+<code>127.0.0.1</code>, and it sends the headers a game with threads needs (<a
+href="#threads">below</a>); a page with one thread does not mind them. Without the SDK, <code>rmp web</code> stops at the start with
 <samp>FAIL: the web build needs the emsdk: activate it first (source emsdk_env.sh, or
 emsdk_env.ps1 on Windows), so that EMSDK is set</samp>.</p>
 
@@ -37,6 +40,7 @@ emsdk_env.ps1 on Windows), so that EMSDK is set</samp>.</p>
 <tr><td><code>my_game.js</code></td><td>Emscripten's runtime and the glue between the browser and the game.</td></tr>
 <tr><td><code>my_game.wasm</code></td><td>The game itself — your code, the framework and raylib — compiled to WebAssembly.</td></tr>
 <tr><td><code>my_game.data</code></td><td>Your <code>resources/</code> folder, packed for the browser and mounted at <code>/resources/</code> before the game starts.</td></tr>
+<tr><td><code>my_game.worker.js</code></td><td>Only with <code>[web] threads = true</code>: the script each thread's Web Worker starts from.</td></tr>
 </tbody>
 </table>
 
@@ -53,8 +57,8 @@ copy. CI builds the web from the loose files.</p>
 <h2>Hosting it</h2>
 
 <p>The files are static, so anything that serves files over HTTP hosts the game: a static site,
-a bucket, a folder on a server you already have. CI itself serves them with Python's
-<code>http.server</code> for its browser test. On itch.io the game plays in the page —
+a bucket, a folder on a server you already have. CI itself serves them with
+<code>tools/web_serve.py</code> for its browser test. On itch.io the game plays in the page —
 <a href="/publishing/itch.html">itch.io</a> covers the upload.</p>
 
 <p>What the browser changes, and what the framework does about it:</p>
@@ -101,6 +105,45 @@ so both are refused:</p>
 [web]
 memory = 8
 </pre>
+
+<h2 id="threads">Threads</h2>
+
+<p>A web game has one thread unless it asks for more:</p>
+
+<pre data-lang="toml" data-file="rmp.toml">
+[web]
+threads = true
+</pre>
+
+<p data-fw-grep="CMakeLists.txt::add_link_options\(-pthread &quot;-sPTHREAD_POOL_SIZE=Math\.max\(navigator\.hardwareConcurrency,4\)&quot;\)"><code>threads = true</code> compiles and links the whole module -- the game, the framework, raylib,
+Flecs -- with Emscripten's <code>-pthread</code>, so that <code>std::thread</code>, a job system of
+the game's or Flecs's workers can run beside the frame. Before the game starts it makes a pool of
+Web Workers, as many as the browser says the machine has and at least four: a thread the game
+starts beyond the pool begins only once the frame has gone back to the browser, so a game that
+starts more and waits for them in the same frame waits for ever.</p>
+
+<p data-fw-grep="tools/web_serve.py::&quot;Cross-Origin-Embedder-Policy&quot;: &quot;require-corp&quot;">The threads share the module's memory through a <code>SharedArrayBuffer</code>, which the
+browser gives only to a page served <em>cross-origin isolated</em>, with these headers:</p>
+
+<pre data-lang="text">
+Cross-Origin-Opener-Policy: same-origin
+Cross-Origin-Embedder-Policy: require-corp
+</pre>
+
+<p>Served without them the game does not start, and the browser's console says
+"SharedArrayBuffer is not defined". Where they come from:</p>
+
+<ul>
+<li>Here, <code>python3 tools/web_serve.py build/web</code> sends them, and so does CI's browser test.</li>
+<li>On itch.io, tick <em>SharedArrayBuffer support</em> in the game's page settings.</li>
+<li>A server of your own sends them when it is told to: two lines of its configuration.</li>
+<li>GitHub Pages cannot send headers, so a game with threads does not run there.</li>
+</ul>
+
+<p data-fw-grep="tools/toml_check.py::starts threads, its memory shared, as \[web\] threads says">CI reads the setting back out of what it ships: the <code>.wasm</code>'s memory is shared
+with threads and not without. With <code>grow = true</code> as well, Emscripten says at the link
+that JavaScript's reads of the memory get slower, and they do: a game that starts threads is
+better off with a <code>memory</code> it does not outgrow.</p>
 
 <h2>Size</h2>
 
