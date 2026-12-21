@@ -195,7 +195,11 @@ data-fw-grep="tools/perf_check.py::^GPU_BUILD = &quot;build/perf-gpu&quot;$"><co
 perf</code>, in the framework and in a game, plays the same cases on the machine that runs it -- its
 GPU when it has one, raylib's software renderer when it has not -- and prints each one's frame time
 and frames a second, the framework's beside plain raylib's</span>; <code>rmp test perf
-bench</code> adds raylib 6.2 as released. Neither holds a budget: that is CI's alone.</p>
+bench</code> adds raylib 6.2 as released. <span
+data-fw-grep="tools/perf_check.py::WARNING: not the same window, so not the same pixels, and these times do not &quot;">Every
+program draws in a window of one size, and a warning under the table names the cases where they did
+not, whose times do not compare: more pixels is a slower frame.</span> Neither holds a budget: that
+is CI's alone.</p>
 
 <p>The raylib both programs link is the copy the framework ships, which carries patches of its own
 for speed (<a href="#raylib-patches">below</a>): the budget holds the framework to that raylib, so
