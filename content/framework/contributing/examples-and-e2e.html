@@ -282,9 +282,9 @@ deleted.</p>
 
 <h2 id="played">Which examples are played</h2>
 
-<p data-fw-grep="tests/configure_test.py::    PENDING_CEILING = 0\n[\s\S]*?    PLAYED = \(&quot;games&quot;, &quot;ui&quot;, &quot;scenes&quot;, &quot;input&quot;\)">Every
-example in <code>examples/games/</code>, <code>examples/ui/</code>, <code>examples/scenes/</code> and
-<code>examples/input/</code> has a script. The test that says so reads
+<p data-fw-grep="tests/configure_test.py::    PENDING_CEILING = 0\n[\s\S]*?    PLAYED = \(&quot;games&quot;, &quot;ui&quot;, &quot;scenes&quot;, &quot;input&quot;, &quot;ecs&quot;\)">Every
+example in <code>examples/games/</code>, <code>examples/ui/</code>, <code>examples/scenes/</code>,
+<code>examples/input/</code> and <code>examples/ecs/</code> has a script. The test that says so reads
 <code>tests/e2e/pending.txt</code>, the examples of those areas still without one: a list that only
 gets shorter, and is empty. So a new example in those areas comes with its script, its goldens and
 nothing in that file.</p>
