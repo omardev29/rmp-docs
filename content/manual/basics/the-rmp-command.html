@@ -106,8 +106,8 @@ When none will do, the command says so and stops:</p>
 
 <p><code>rmp</code> works on the project it is standing in: the nearest folder, from the current one
 upwards, that holds a <code>rmp.toml</code>. So it works from any subfolder of a
-game. Outside a project, only <code>rmp new</code>, <code>rmp install</code>, <code>rmp update</code>
-and <code>rmp help</code> mean anything, and the others say so.</p>
+game. Outside a project, only <code>rmp new</code>, <code>rmp install</code>,
+<code>rmp upgrade</code> and <code>rmp help</code> mean anything, and the others say so.</p>
 
 <p>The project is either a game or the framework itself — the framework is the one that also holds
 its own test suite. <code>rmp lint</code> and <code>rmp example</code> are the framework's maintenance
@@ -118,14 +118,15 @@ commands and are refused in a game.</p>
 <p>Inside a project, the <code>rmp</code> on your PATH does not run its own code: it runs that
 project's copy of <code>tools/rmp.py</code>. A game therefore keeps the <code>rmp</code> it was made
 with — its build, its checks, its release steps — when the framework on your PATH moves on. Games
-made months apart each behave the way they did when they were made.</p>
+made months apart each behave the way they did when they were made, until
+<a href="/manual/basics/updating.html"><code>rmp update</code></a> brings one to a newer framework.</p>
 
-<p data-fw-grep="tools/rmp.py::GLOBAL_COMMANDS = \(&quot;new&quot;, &quot;install&quot;, &quot;update&quot;\)[\s\S]*?if root is not None and command not in GLOBAL_COMMANDS:\s+delegated = delegate\(root, argv\)"><code>rmp new</code>,
-<code>rmp install</code> and <code>rmp update</code> are the exceptions, by design: they act on the
-framework that ships the <code>rmp</code> being run, wherever they are typed. A new game is made from
-the framework you have installed, not from the game you happen to be standing in; and what goes on
-your PATH, and what updates, is that framework too. A game's own copy of <code>rmp</code> refuses
-the last two, because it is never what is on your PATH and never updated.</p>
+<p data-fw-grep="tools/rmp.py::GLOBAL_COMMANDS = \(&quot;new&quot;, &quot;install&quot;, &quot;upgrade&quot;, &quot;update&quot;\)[\s\S]*?if root is not None and command not in GLOBAL_COMMANDS:\s+delegated = delegate\(root, argv\)"><code>rmp new</code>,
+<code>rmp install</code>, <code>rmp upgrade</code> and <code>rmp update</code> are the exceptions, by
+design: they are always the framework's that ships the <code>rmp</code> being run, wherever they are
+typed. A new game is made from the framework you have installed, not from the game you happen to be
+standing in; what goes on your PATH, and what is upgraded, is that framework; and a game is updated
+to it. A game's own copy of <code>rmp</code> refuses all four, because it is never the framework.</p>
 
 <p>One variable in the environment turns the hand-over off, so that the <code>rmp</code> on the PATH
 runs its own code on the project:</p>
@@ -366,11 +367,15 @@ release will, which refuses placeholder store ids and a version that is not
 enabled target and attaches them to the release. <code>rmp deploy 1.2.0-rc1</code> is a
 pre-release.</p>
 
-<h3>rmp install and rmp update</h3>
+<h3>rmp install, rmp upgrade and rmp update</h3>
 
-<p><code>rmp install</code> puts the framework it belongs to on your PATH, and <code>rmp update</code>
+<p><code>rmp install</code> puts the framework it belongs to on your PATH, and <code>rmp upgrade</code>
 moves that framework forward to the latest <code>main</code>; the installer runs both for you.
 <a href="/getting-started/install.html">Install rmp</a> explains them.</p>
+
+<p><code>rmp update</code>, inside a game, brings the framework's part of that game to the framework on
+your PATH: it merges what you changed there, names each file that conflicts, and never touches what is
+yours. <a href="/manual/basics/updating.html">Updating a game</a> explains it.</p>
 
 <h3>rmp new and rmp help</h3>
 

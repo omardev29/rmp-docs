@@ -1,0 +1,113 @@
+<!--
+title: Updating a game
+description: rmp upgrade brings the framework up to date and rmp update brings a game to it, merging your changes to the framework's files and naming what conflicts.
+order: 35
+-->
+<h1>Updating a game</h1>
+
+<p class="lede">A game carries its own copy of the framework, so a newer framework changes nothing in
+it until you ask. Asking is two commands: <code>rmp upgrade</code> fetches the framework, and
+<code>rmp update</code>, inside a game, brings the framework's part of that game to it.</p>
+
+<pre data-lang="shell">
+rmp upgrade                    # the framework your rmp comes from
+cd my_game
+git commit -a -m "My work"     # an update starts from a game with nothing uncommitted
+rmp update                     # the framework's part of this game
+rmp test
+</pre>
+
+<h2 id="what-moves">What an update changes, and what it never does</h2>
+
+<table>
+<thead><tr><th>In the game</th><th><code>rmp update</code></th></tr></thead>
+<tbody>
+<tr><td><code>src/rmp/</code>, <code>include/rmp/</code>, <code>thirdparty/</code>, <code>cmake/</code>, <code>tools/</code>, <code>raymob/</code>, <code>ios/</code>, <code>.github/workflows/</code>, <code>CMakeLists.txt</code>, <code>rmp</code> and the rest of <a href="/manual/basics/project-layout.html#what-is-the-frameworks">what is the framework's</a></td><td>brings it to the new framework, and keeps your changes to it</td></tr>
+<tr><td><code>rmp.toml</code>, <code>game.cmake</code>, <code>README.md</code>, everything else under <code>src/</code> and <code>include/</code>, <code>resources/</code>, <code>branding/</code>, <code>tests/game/</code></td><td>never touches it</td></tr>
+<tr><td>A file or a folder of the framework's that you removed</td><td>leaves it out, and says so</td></tr>
+</tbody>
+</table>
+
+<p data-fw-grep="tools/rmp.py::if &quot;game\.cmake&quot; not in game and not \(games\[0\] / &quot;game\.cmake&quot;\)\.exists\(\):">There
+is one exception to the second row: a game made before the framework had
+<code>game.cmake</code> is given one, with nothing in it but comments, because the new
+<code>CMakeLists.txt</code> looks for it.</p>
+
+<p data-fw-grep="tools/rmp.py::checked = subprocess\.run\(\[sys\.executable, &quot;tools/configure\.py&quot;\], cwd=root[\s\S]*?if checked\.returncode != 0:">Your
+<code>rmp.toml</code> stays as you wrote it. A setting it does not name has the framework's default,
+so a new one needs nothing from you; and the update ends by reading your file with the new
+framework, so a setting that was renamed or dropped is an error there, with its line, and not in
+the next build.</p>
+
+<h2 id="how-it-merges">How your changes are kept</h2>
+
+<p data-fw-grep="tools/rmp.py::with made_again\(framework, \[before, after\]\) as games:\s+commit, left_out = framework_change\(root, games, game, after\)\s+picked = git_run\(root, &quot;cherry-pick&quot;, &quot;--no-commit&quot;, commit\)">The
+update is a merge, and git does it. In a temporary folder, <code>rmp update</code> makes the game
+<code>rmp new</code> made at the commit of the framework yours came from, and beside it the one it
+makes now. What differs between them is what the framework changed, and that is what it puts on your
+game, the way <code>git cherry-pick</code> puts a commit on a branch. So a change of yours to
+<code>CMakeLists.txt</code> or to a workflow stays, unless the framework changed the same lines.</p>
+
+<p data-fw-grep="tools/rmp.py::MADE_FROM = &quot;thirdparty/rmp/COMMIT&quot;">The commit a game came from is
+written in <code>thirdparty/rmp/COMMIT</code>, by <code>rmp new</code> and by every update. A game
+without that file is compared with each commit of the framework, and the closest is taken:</p>
+
+<p><samp>found    this game's framework part is closest to rmp …</samp></p>
+
+<p>The files of an old commit may not be on your machine yet — the installer's clone fetches them
+when they are asked for — so an update can need the network.</p>
+
+<h2 id="before-you-commit">Before you commit it</h2>
+
+<p>Nothing is committed for you. The update is staged: <code>git diff --cached</code> shows all of
+it, <code>rmp test</code> says whether the game still builds and draws, and one command takes the
+whole update back:</p>
+
+<pre data-lang="shell">
+git diff --cached
+rmp test
+git commit -m "Update rmp"
+git reset --hard               # or undo it all, instead of the commit
+</pre>
+
+<p>That is also why an update refuses a game with changes that are not committed: undoing it would
+undo them too.</p>
+
+<h2 id="conflicts">When something conflicts</h2>
+
+<p>When the framework changed the same lines you did, both versions are left in the file between git's
+marks, and <code>rmp update</code> ends with an error that names each file and why:</p>
+
+<ul>
+<li data-fw-grep="tools/rmp.py::both changed it&quot;\s+return f&quot;\{path\}\\n             \{who\}: \{marks\} place"><strong>Both changed it.</strong> Open the file, look for
+<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, keep what is right, and <code>git add</code> it.</li>
+<li><strong>Both have it now, and they differ.</strong> You added a file, and the framework added one
+with the same name. It is marked the same way.</li>
+<li><strong>You changed it, and the framework no longer has it.</strong> <code>git rm</code> it, or
+<code>git add</code> it to keep yours.</li>
+<li><strong>It is not text to merge</strong>, such as a picture. Yours is the one left there.</li>
+</ul>
+
+<p>Every other file is already updated. Once the last conflict is settled, <code>rmp test</code> and the
+commit are the same as before, and until then <code>git reset --hard</code> still takes it all back.</p>
+
+<h2 id="by-hand">When it has to be done by hand</h2>
+
+<p data-fw-grep="tools/rmp.py::MANY_CONFLICTS = 20\n">Some games are too far from the framework for a
+merge to be of use. <code>rmp update</code> changes nothing, and says so, when more than 20 files
+conflict — it lists them — and when the game is no longer laid out the way <code>rmp new</code> lays
+one out: without <code>CMakeLists.txt</code>, <code>cmake/</code>, <code>src/rmp/</code>,
+<code>include/rmp/</code> or the <code>tools/</code> that <code>rmp</code> runs. A game that looks
+like no commit of the framework is refused the same way.</p>
+
+<p>The way out is short, because what is yours is in few places: make a new game beside the old one,
+and copy into it your <code>rmp.toml</code>, your <code>game.cmake</code>, your
+<code>src/</code> and <code>include/</code> without the <code>rmp/</code> folder in each, and your
+<code>resources/</code>, <code>branding/</code> and <code>tests/game/</code>.</p>
+
+<pre data-lang="shell">
+rmp new ../new_game
+</pre>
+
+<p>When there are many conflicts and you would rather settle them one by one in the game you have,
+<code>rmp update force</code> leaves them all in the files, marked.</p>
