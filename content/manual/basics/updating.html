@@ -134,6 +134,9 @@ git add -f include/rmp/ecs.h
 git commit -m "My ecs.h"
 </pre>
 
+<p>Once committed, it is a conflict like any other: <code>rmp update</code> names it again, and
+<code>rmp update force</code> leaves both versions in it.</p>
+
 <p data-fw-grep="tests/rmp_test.py::def test_what_is_in_nobodys_way_stops_nothing\(self\):">Only a file
 that is really in the way counts. Your <code>build/</code>, your notes and anything else git ignores
 stay where they are and stop nothing.</p>
