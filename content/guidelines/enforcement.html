@@ -66,7 +66,7 @@ commands of the framework's own repository, and a game chooses its own checks.</
 <table data-enforcement>
 <thead><tr><th>Rule</th><th>Checked by</th><th>Framework</th><th>Examples</th><th>A game</th></tr></thead>
 <tbody>
-<tr><td><a href="/guidelines/naming.html">Names spelled by kind</a>: types, constants, functions and variables, private members, the eight hooks</td><td><code>readability-identifier-naming</code></td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td><a href="/guidelines/naming.html">Names spelled by kind</a>: types, constants, functions and variables, private members, the nine hooks</td><td><code>readability-identifier-naming</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/naming.html">A local never hides a name around it</a></td><td><code>clang-diagnostic-shadow</code>, which is <code>-Wshadow</code> given to clang-tidy</td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/naming.html">No <code>g_</code> name, no <code>kName</code>, no underscore touching a dot, no trailing underscore</a>, in every branch</td><td><code>tools/naming_check.sh</code> <code>R1</code> <code>R2</code> <code>R3</code> <code>R4</code> <code>R8</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/macros.html#prefix">Every macro starts with <code>RMP_</code></a></td><td><code>readability-identifier-naming</code>; <code>tools/naming_check.sh</code> <code>R5</code> in every branch</td><td>yes</td><td>yes</td><td>no</td></tr>

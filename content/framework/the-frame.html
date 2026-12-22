@@ -12,7 +12,7 @@ scene you leave is still there until the frame ends. This page follows one frame
 and every step is pinned to the line of the framework that does it.</p>
 
 <figure class="diagram">
-<svg class="rmp-frame" viewBox="0 0 360 786" role="group" aria-labelledby="frame-title">
+<svg class="rmp-frame" viewBox="0 0 360 802" role="group" aria-labelledby="frame-title">
   <title id="frame-title">One frame, in the order the framework runs it</title>
   <style>
 .rmp-frame a { text-decoration: none; }
@@ -31,7 +31,7 @@ and every step is pinned to the line of the framework that does it.</p>
 .rmp-frame a:hover .step, .rmp-frame a:focus .step { stroke: var(--accent); stroke-width: 2; }
 .diagram .rmp-frame { max-width: 28rem; margin: 0 auto; }
   </style>
-  <line class="spine" x1="22" y1="25" x2="22" y2="745"/>
+  <line class="spine" x1="22" y1="25" x2="22" y2="761"/>
   <circle class="dot" cx="22" cy="25" r="5"/>
   <circle class="dot" cx="22" cy="81" r="9"/>
   <text class="num" x="22" y="85" text-anchor="middle">1</text>
@@ -39,15 +39,15 @@ and every step is pinned to the line of the framework that does it.</p>
   <circle class="dot" cx="22" cy="193" r="5"/>
   <circle class="dot" cx="22" cy="249" r="9"/>
   <text class="num" x="22" y="253" text-anchor="middle">2</text>
-  <circle class="dot" cx="22" cy="421" r="9"/>
-  <text class="num" x="22" y="425" text-anchor="middle">3</text>
-  <circle class="dot" cx="22" cy="561" r="9"/>
-  <text class="num" x="22" y="565" text-anchor="middle">4</text>
-  <circle class="dot" cx="22" cy="617" r="9"/>
-  <text class="num" x="22" y="621" text-anchor="middle">5</text>
-  <circle class="dot" cx="22" cy="673" r="9"/>
-  <text class="num" x="22" y="677" text-anchor="middle">6</text>
-  <circle class="dot" cx="22" cy="745" r="5"/>
+  <circle class="dot" cx="22" cy="437" r="9"/>
+  <text class="num" x="22" y="441" text-anchor="middle">3</text>
+  <circle class="dot" cx="22" cy="577" r="9"/>
+  <text class="num" x="22" y="581" text-anchor="middle">4</text>
+  <circle class="dot" cx="22" cy="633" r="9"/>
+  <text class="num" x="22" y="637" text-anchor="middle">5</text>
+  <circle class="dot" cx="22" cy="689" r="9"/>
+  <text class="num" x="22" y="693" text-anchor="middle">6</text>
+  <circle class="dot" cx="22" cy="761" r="5"/>
  <a href="#the-loop">
   <rect class="step" x="44" y="10" width="310" height="46" rx="6"/>
   <text class="title" x="56" y="29">Still running?</text>
@@ -69,47 +69,48 @@ and every step is pinned to the line of the framework that does it.</p>
   <text class="line" x="56" y="213">once, however many scenes draw a menu</text>
  </a>
  <a href="#update">
-  <rect class="step" x="44" y="234" width="310" height="162" rx="6"/>
+  <rect class="step" x="44" y="234" width="310" height="178" rx="6"/>
   <text class="title" x="56" y="253">Update</text>
-  <rect class="loop" x="54" y="263" width="290" height="128" rx="5"/>
-  <text class="loop-label" x="64" y="280">each scene that runs, bottom up</text>
-  <text class="line" x="64" y="296">pointer: on_click, on_drag</text>
-  <text class="line" x="64" y="312">the scene&#x27;s _update(delta)</text>
-  <text class="line" x="64" y="328">each object: behaviors, _update, move,</text>
-  <text class="line" x="76" y="344">edges, animation, _late_update</text>
-  <text class="line" x="64" y="360">collision: separate, then notify</text>
-  <text class="line" x="64" y="376">the camera settles</text>
+  <text class="line" x="56" y="269">each press and release: _input, front to back</text>
+  <rect class="loop" x="54" y="279" width="290" height="128" rx="5"/>
+  <text class="loop-label" x="64" y="296">each scene that runs, bottom up</text>
+  <text class="line" x="64" y="312">pointer: on_click, on_drag</text>
+  <text class="line" x="64" y="328">the scene&#x27;s _update(delta)</text>
+  <text class="line" x="64" y="344">each object: behaviors, _update, move,</text>
+  <text class="line" x="76" y="360">edges, animation, _late_update</text>
+  <text class="line" x="64" y="376">collision: separate, then notify</text>
+  <text class="line" x="64" y="392">the camera settles</text>
  </a>
  <a href="#draw">
-  <rect class="step" x="44" y="406" width="310" height="130" rx="6"/>
-  <text class="title" x="56" y="425">Draw</text>
-  <text class="line" x="56" y="441">BeginDrawing, clear to the background</text>
-  <rect class="loop" x="54" y="451" width="290" height="80" rx="5"/>
-  <text class="loop-label" x="64" y="468">each scene that shows, bottom up</text>
-  <text class="line" x="64" y="484">camera on: the map, then the objects</text>
-  <text class="line" x="64" y="500">camera off: the scene&#x27;s _draw()</text>
-  <text class="line" x="76" y="516">(rmp::ui draws here)</text>
+  <rect class="step" x="44" y="422" width="310" height="130" rx="6"/>
+  <text class="title" x="56" y="441">Draw</text>
+  <text class="line" x="56" y="457">BeginDrawing, clear to the background</text>
+  <rect class="loop" x="54" y="467" width="290" height="80" rx="5"/>
+  <text class="loop-label" x="64" y="484">each scene that shows, bottom up</text>
+  <text class="line" x="64" y="500">camera on: the map, then the objects</text>
+  <text class="line" x="64" y="516">camera off: the scene&#x27;s _draw()</text>
+  <text class="line" x="76" y="532">(rmp::ui draws here)</text>
  </a>
  <a href="#capture">
-  <rect class="step" x="44" y="546" width="310" height="46" rx="6"/>
-  <text class="title" x="56" y="565">The CI capture</text>
-  <text class="line" x="56" y="581">reads the frame back, under a budget only</text>
+  <rect class="step" x="44" y="562" width="310" height="46" rx="6"/>
+  <text class="title" x="56" y="581">The CI capture</text>
+  <text class="line" x="56" y="597">reads the frame back, under a budget only</text>
  </a>
  <a href="#present">
-  <rect class="step" x="44" y="602" width="310" height="46" rx="6"/>
-  <text class="title" x="56" y="621">Present</text>
-  <text class="line" x="56" y="637">EndDrawing; the UI frame closes</text>
+  <rect class="step" x="44" y="618" width="310" height="46" rx="6"/>
+  <text class="title" x="56" y="637">Present</text>
+  <text class="line" x="56" y="653">EndDrawing; the UI frame closes</text>
  </a>
  <a href="#deferred">
-  <rect class="step" x="44" y="658" width="310" height="62" rx="6"/>
-  <text class="title" x="56" y="677">Apply what was deferred</text>
-  <text class="line" x="56" y="693">destroyed objects freed, then</text>
-  <text class="line" x="56" y="709">scene changes, in the order asked</text>
+  <rect class="step" x="44" y="674" width="310" height="62" rx="6"/>
+  <text class="title" x="56" y="693">Apply what was deferred</text>
+  <text class="line" x="56" y="709">destroyed objects freed, then</text>
+  <text class="line" x="56" y="725">scene changes, in the order asked</text>
  </a>
  <a href="#after">
-  <rect class="step" x="44" y="730" width="310" height="46" rx="6"/>
-  <text class="title" x="56" y="749">After the frame</text>
-  <text class="line" x="56" y="765">the frame budget ticks; music is fed</text>
+  <rect class="step" x="44" y="746" width="310" height="46" rx="6"/>
+  <text class="title" x="56" y="765">After the frame</text>
+  <text class="line" x="56" y="781">the frame budget ticks; music is fed</text>
  </a>
 </svg>
 <figcaption>One frame. Each step links to its section below.</figcaption>
@@ -183,6 +184,14 @@ which a touch screen drives too — and the first gamepad are read into one snap
 Two scenes asking about the same key in the same frame cannot disagree, and a key is "just
 pressed" for exactly one frame however many times it is asked about.</p>
 
+<p data-fw-grep="src/rmp/input/input.cpp::const int key = GetKeyPressedAt\(out\.queued\);[\s\S]*?const unsigned int count = mouse_press_count\(button\);">A
+snapshot shows what is down now, not what went down and up again since the last one. So two more
+things go in it: the keys raylib queued, in their order, and how many times each mouse button went
+down. raylib does not count the second, and the framework's copy is patched to
+(<a href="fw:thirdparty/raylib/PATCHES.md"><code>thirdparty/raylib/PATCHES.md</code></a>).
+<code>tests/input_tap_test.cpp</code> sends taps of no length at all to a real window, and hears
+each one.</p>
+
 <p>It is the runner's step and not the scene stack's, so it is the same whether the hook is
 <code>RMP_GAME</code>'s or a game's own <code>on_frame</code>, and it happens exactly once: a
 second sample in the same frame would compare every key with itself, and every press of that frame
@@ -237,6 +246,16 @@ the scenes run. Not all of them: the stack is walked down from the top for as lo
 lets the one under it run (<a href="ref:rmp::Scene::updates_below"><code>updates_below</code></a>),
 and from the lowest one that runs, back up to the top. Bottom up, because the world moves first
 and whatever is layered over it reacts to where the world ended up.</p>
+
+<p id="input-events" data-fw-grep="src/rmp/scene/scene.cpp::hand_out_input\(lowest, top\);[\s\S]*?for \(int i = lowest; i &lt;= top; \+\+i\) \{">Before
+any of them moves, what was pressed and let go is told, one press at a time and each to everybody it
+is for: the interface first, then the objects of the scene on top, that scene, and the scenes below
+as far as <a href="ref:rmp::Scene::input_below"><code>input_below</code></a> lets them hear. So what
+an <a href="ref:rmp::Scene::_input"><code>_input</code></a> decides, this frame's
+<code>_update</code> already sees. What it is told is the difference between this frame's snapshot
+and the last one's, with the presses too short to be in either, so it says what
+<code>just_pressed</code> says. <a href="/manual/modules/input.html#who-is-told">Who is told</a> has
+the rules.</p>
 
 <p data-fw-grep="src/rmp/scene/scene.cpp::set_layer_input\(reachable_by_input\(i\)\);[\s\S]*?objects::detail::pointer\(scene\);[\s\S]*?scene\._update\(delta\);[\s\S]*?objects::detail::update\(scene, delta\);[\s\S]*?objects::detail::collide\(scene\);[\s\S]*?scene\.camera\.detail_settle\(delta\);">For
 each of those scenes, in this order:</p>

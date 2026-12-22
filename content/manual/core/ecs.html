@@ -219,6 +219,17 @@ of Flecs's own: step it only with a delta.</li>
 <li>A <code>multi_threaded()</code> system runs on the world's workers
 (<code>set_threads()</code>): it may query the grid, and write only the components of the entity
 it was given. A vector a thread is <code>thread_local</code>.</li>
+<li data-fw-grep="thirdparty/flecs/PATCHES.md::A `multi_threaded\(\)` system with `order_by\(\)` crashed on its first frames">A
+system can be <code>multi_threaded()</code> and have <code>order_by()</code>. Flecs 4.2.0 as
+released crashes there, because every worker sorts the same table at once; the copy the framework
+ships is fixed (<a href="fw:thirdparty/flecs/PATCHES.md"><code>thirdparty/flecs/PATCHES.md</code></a>).
+It is not faster than one thread, though: one thread does the sorting, and each worker then has its
+own part of the order. Walking a query with <code>order_by()</code> by hand, from inside a
+<code>multi_threaded()</code> system, is still not safe.</li>
+<li data-fw-grep="tests/flecs_test.cpp::int by_order\(flecs::entity_t /\*of_a\*/, const void \*a,">Give
+<code>order_by()</code> a comparison that takes <code>const void *</code>. Flecs calls the one that
+takes the component's own type through a pointer of another type, and a sanitized debug build made
+by clang stops there.</li>
 <li data-fw-grep="examples/ecs/02_flecs/src/main.cpp::#if defined\(__EMSCRIPTEN__\) &amp;&amp; !defined\(__EMSCRIPTEN_PTHREADS__\)">On the web, Flecs has threads when the game asks for them: <code>[web] threads = true</code>
 compiles the game with Emscripten's <code>-pthread</code>, and the page is served cross-origin
 isolated (<a href="/publishing/web.html#threads">The web build</a> says how). Without it a

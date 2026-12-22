@@ -22,7 +22,7 @@ built on.</p>
 <tr><td>Constants: every <code>constexpr</code>, and a <code>const</code> at namespace, class or <code>static</code> scope</td><td><code>CONSTANT_CASE</code></td><td><a href="ref:rmp::behavior::MAX_SPAWNED"><code>rmp::behavior::MAX_SPAWNED</code></a></td></tr>
 <tr><td>Functions, methods, variables, parameters, public fields, namespaces</td><td><code>snake_case</code></td><td><a href="ref:rmp::ui::current_theme"><code>rmp::ui::current_theme()</code></a>, <a href="ref:rmp::Object::gravity_scale"><code>gravity_scale</code></a></td></tr>
 <tr><td>Private and protected data members</td><td><code>_snake_case</code></td><td><code>_slot</code>, <code>_generation</code></td></tr>
-<tr><td>The hooks the framework calls on your type — these eight and no other method</td><td><code>_snake_case</code></td><td><code>_ready</code> <code>_update</code> <code>_late_update</code> <code>_draw</code> <code>_collision</code> <code>_end</code> <code>_suspend</code> <code>_resume</code></td></tr>
+<tr><td>The hooks the framework calls on your type — these nine and no other method</td><td><code>_snake_case</code></td><td><code>_ready</code> <code>_input</code> <code>_update</code> <code>_late_update</code> <code>_draw</code> <code>_collision</code> <code>_end</code> <code>_suspend</code> <code>_resume</code></td></tr>
 <tr><td>Functions you hand to the framework</td><td><code>on_snake_case</code></td><td><a href="ref:rmp::Object::on_click"><code>on_click</code></a>, <code>on_ready</code></td></tr>
 <tr><td>File-scope state in the framework's sources and tests</td><td>a struct per concern, read as <code>concern.field</code></td><td><code>loop.quit_requested</code>, <code>pool.slots</code></td></tr>
 <tr><td>File-scope state in an example</td><td><code>snake_case</code></td><td><code>health</code>, <code>portrait</code></td></tr>
@@ -68,7 +68,7 @@ below is shown with what its tool prints about it:</p>
 <table>
 <thead><tr><th>Tool</th><th>What it sees</th><th>Where it looks</th></tr></thead>
 <tbody>
-<tr><td><code>readability-identifier-naming</code>, in the framework's <code>.clang-tidy</code>; <code>rmp lint</code></td><td>every declaration the compiler parses: types, enum members, constants, functions, variables, members and their underscore, the eight hook names, macros</td><td><code>src/</code>, <code>tests/</code> and <code>examples/</code>, and the headers they include</td></tr>
+<tr><td><code>readability-identifier-naming</code>, in the framework's <code>.clang-tidy</code>; <code>rmp lint</code></td><td>every declaration the compiler parses: types, enum members, constants, functions, variables, members and their underscore, the nine hook names, macros</td><td><code>src/</code>, <code>tests/</code> and <code>examples/</code>, and the headers they include</td></tr>
 <tr><td><code>-Wshadow</code>, through clang-tidy; <code>rmp lint</code></td><td>a local or a parameter that hides a file-state group</td><td>the same files</td></tr>
 <tr><td><code>tools/naming_check.sh</code>; <code>rmp test naming</code></td><td>what a compiler cannot: every branch of every <code>#if</code>, a name where it is used, a macro named like someone else's, a retired name</td><td><code>include/</code>, <code>src/</code>, <code>tests/</code> and <code>examples/</code></td></tr>
 </tbody>
@@ -157,8 +157,8 @@ private:
 
 <h3 id="hooks">A leading underscore on a method means the framework calls it</h3>
 
-<p data-fw-grep=".clang-tidy::value: '\^_\(ready\|update\|late_update\|draw\|collision\|end\|suspend\|resume\)\$'">Only
-the eight hooks wear it, and clang-tidy is told those eight names and refuses any other method
+<p data-fw-grep=".clang-tidy::value: '\^_\(ready\|input\|update\|late_update\|draw\|collision\|end\|suspend\|resume\)\$'">Only
+the nine hooks wear it, and clang-tidy is told those nine names and refuses any other method
 that starts with an underscore. So a private field never takes a hook's name, and a helper never
 looks like a hook. <a href="/framework/why/the-access-rule.html">The access rule</a> is the other
 half of this.</p>

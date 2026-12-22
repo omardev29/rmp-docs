@@ -254,10 +254,12 @@ anything of the framework's or the game's; a test refuses a line that could matc
 code, and a leak planted in a function of the framework's own has to be reported through the list.
 The list is empty.</p>
 
-<p data-fw-grep="cmake/sanitizer_hooks.c::return &quot;race_top:flecs_worker\\n&quot;[^;]*&quot;race_top:flecs_query_cache_iter_init\\n&quot;;">ThreadSanitizer
-is told of two races, both inside Flecs and between its own threads. Each line names the function
-that touches the memory, so a race in a system of the game, which Flecs calls, is still reported;
-and a test refuses a line that names a function of the framework's. <span
+<p data-fw-grep="cmake/sanitizer_hooks.c::const char \*__tsan_default_suppressions\(void\) \{\n    return &quot;&quot;;\n\}">ThreadSanitizer's
+list is empty too. It named two races inside Flecs, between its own threads, until they were fixed in
+the copy the framework ships (<a href="fw:thirdparty/flecs/PATCHES.md"><code>thirdparty/flecs/PATCHES.md</code></a>).
+A line that ever comes names the function of a vendored library that touches the memory, so a race in
+a system of the game, which Flecs calls, is still reported, and a test refuses one that names a
+function of the framework's. <span
 data-fw-grep="cmake/flecs.cmake::if\(&quot;thread&quot; IN_LIST RMP_SANITIZE_APPLIED\)\s+target_compile_definitions\(flecs PUBLIC FLECS_ACCURATE_COUNTERS\)">In
 that build alone Flecs counts its statistics atomically, its own switch
 (<code>FLECS_ACCURATE_COUNTERS</code>)</span>: counted plainly, they are races too.</p>

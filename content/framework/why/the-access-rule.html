@@ -12,12 +12,13 @@ one you hand to the framework, which keeps it and calls it when something happen
 
 <h2 id="hooks">_name: the framework calls your method</h2>
 
-<p>These are the hooks, and there are exactly eight names:</p>
+<p>These are the hooks, and there are exactly nine names:</p>
 
 <table>
 <thead><tr><th>Hook</th><th>On a scene</th><th>On an object</th><th>On a behavior</th></tr></thead>
 <tbody>
 <tr><td><code>_ready</code></td><td>entering the stack</td><td>after <code>spawn()</code></td><td>when it is added</td></tr>
+<tr><td><code>_input</code></td><td>each press and release, after its objects</td><td>each press and release, front to back</td><td></td></tr>
 <tr><td><code>_update</code></td><td>every frame</td><td>every frame</td><td>every frame, before the move</td></tr>
 <tr><td><code>_late_update</code></td><td></td><td></td><td>every frame, after the move</td></tr>
 <tr><td><code>_draw</code></td><td>in screen space</td><td>after its sprite or shape</td><td>after the object is drawn</td></tr>
@@ -96,7 +97,7 @@ legal name. That is also why the hooks of an entry point, which are free functio
 write would hide it.</p>
 
 <p data-fw-grep=".clang-tidy::MethodIgnoredRegexp">The framework holds itself to the same rule.
-clang-tidy is given the eight hook names and refuses any other method that starts with an
+clang-tidy is given the nine hook names and refuses any other method that starts with an
 underscore, so a helper of the framework's never looks like a hook, and a private field is never
 named like one: an object keeps the functions it was handed in members called
 <code>_click_handler</code>, <code>_drag_handler</code> and <code>_collision_handler</code>.

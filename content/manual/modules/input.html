@@ -87,6 +87,14 @@ log: <samp>INPUT: "…" was given … bindings and the limit is …; the extra o
 </tbody>
 </table>
 
+<p data-fw-grep="tests/input_event_test.cpp::TEST_CASE\(&quot;a key: pressed and released in the one frame, and not held&quot;\)">A
+tap can be over before the next frame begins: at 30 frames a second, a quick one often is. It counts
+all the same. In that frame <code>just_pressed()</code> and <code>just_released()</code> are both
+true, and <code>pressed()</code> is already false.
+<span data-fw-grep="src/rmp/input/input.cpp::// iOS links a prebuilt raylib, without our patches\.">Two
+places cannot do it: a gamepad, and iOS, where a press that starts and ends between two frames is
+never seen.</span></p>
+
 <p>The edges compare this frame with the one before, and the first frame of the game is compared
 with itself: a key already held when the game starts does not read as just pressed and fire
 whatever it is bound to.</p>
@@ -94,6 +102,27 @@ whatever it is bound to.</p>
 <p>An action nobody has defined reads as false, and the log says so once per name — not sixty times
 a second: <samp>INPUT: no action called</samp> followed by the name. A misspelt name is the usual
 reason.</p>
+
+<h3 id="press-any-key">Whatever was pressed</h3>
+
+<p><a href="ref:rmp::input::just_pressed"><code>just_pressed()</code></a> with nothing between the
+parentheses gives whatever went down this frame: a key, a mouse button, a gamepad button or a stick
+pushed past its dead zone. It is what "press any key" asks, and what "press the new key" keeps:</p>
+
+<pre data-lang="cpp" data-harness="function" data-given="void start();">
+if (rmp::input::just_pressed()) start();
+
+if (const auto chosen = rmp::input::just_pressed()) {
+    rmp::input::action("jump", *chosen);
+}
+</pre>
+
+<p data-fw-grep="include/rmp/input.h::struct Binding \{\s+Device device = Device::KEY;[^\n]*\s+int16_t code = 0;">What
+it gives is a <a href="ref:rmp::input::Binding"><code>Binding</code></a>, which
+<code>action()</code> takes like any other. Its three numbers, <code>device</code>,
+<code>code</code> and <code>sign</code>, are all a game has to keep in its save for the player to
+find their keys again. It follows the rules of <a href="#who-hears-a-press">who hears a press</a>,
+so a click on the screen's "Cancel" button is not the new key.</p>
 
 <h3>Half of a stick</h3>
 
@@ -116,6 +145,18 @@ The half counts as pressed once the stick is past the dead zone, described below
 <p>Every gamepad binding reads the first gamepad raylib knows, index 0. A game for several players on
 one machine reads the others from raylib itself, with <code>IsGamepadButtonDown()</code> and the
 gamepad's index.</p>
+
+<h3 id="keyboard-or-gamepad">Keyboard or gamepad?</h3>
+
+<p data-fw-grep="src/rmp/input/input.cpp::constexpr float MOUSE_IS_MOVED = 4\.0f; // pixels in a frame"><a
+href="ref:rmp::input::using_gamepad"><code>using_gamepad()</code></a> says which of the two the
+player touched last, which is which picture to draw beside "Jump". A button or a stick makes it
+true; a key, a click, the wheel or a move of the mouse makes it false. A mouse that moves less than
+4 pixels in a frame does not count, so a knock on the desk does not swap the pictures.</p>
+
+<pre data-lang="cpp" data-harness="function">
+rmp::ui::text(rmp::input::using_gamepad() ? "A: jump" : "Space: jump");
+</pre>
 
 <h2>The actions that come with it</h2>
 
@@ -260,10 +301,19 @@ the same code works on a desktop and on a phone, with no <code>#if</code>:</p>
 <tr><td><a href="ref:rmp::input::pointer_down"><code>pointer_down()</code></a></td><td>The left button, or a finger, is held.</td></tr>
 <tr><td><a href="ref:rmp::input::pointer_pressed"><code>pointer_pressed()</code></a></td><td>The frame it goes down.</td></tr>
 <tr><td><a href="ref:rmp::input::pointer_released"><code>pointer_released()</code></a></td><td>The frame it comes up.</td></tr>
+<tr><td><a href="ref:rmp::input::wheel"><code>wheel()</code></a></td><td>How far the wheel turned this frame, in notches. Up is positive, and a touchpad gives fractions.</td></tr>
 </tbody>
 </table>
 
-<p>The last three are the left mouse button, read raw: they are not routed, so a press on an
+<p data-fw-grep="src/rmp/input/input.cpp::float wheel\(\) \{ return consumed_pointer\(\) \? 0\.0f : frames\.now\.wheel; \}"><code>wheel()</code>
+is 0 while something above has the pointer, so scrolling a list does not zoom the camera behind it.
+raylib's <code>GetMouseWheelMove()</code> is the one that never asks.</p>
+
+<pre data-lang="cpp" data-harness="scene">
+camera.zoom *= 1 + 0.1f * rmp::input::wheel();
+</pre>
+
+<p>The three before it are the left mouse button, read raw: they are not routed, so a press on an
 interface button reads as <code>pointer_pressed()</code> too. To act only on presses the interface
 did not take, ask <a href="ref:rmp::input::consumed_pointer"><code>consumed_pointer()</code></a> first —
 or bind the button to an action, which asks for you:</p>
@@ -303,7 +353,7 @@ is decided binding by binding, so an action on both a key and a mouse button sti
 key while the mouse is over a button.</p>
 
 <ol>
-<li data-fw-grep="src/rmp/input/input.cpp::if \(binding\.device == detail::Device::MOUSE\) return rmp::ui::wants_pointer\(\);"><strong>Mouse bindings go quiet while the interface wants the pointer</strong>:
+<li data-fw-grep="src/rmp/input/input.cpp::if \(binding\.device == Device::MOUSE\) return rmp::ui::wants_pointer\(\);"><strong>Mouse bindings go quiet while the interface wants the pointer</strong>:
 while <a href="ref:rmp::ui::wants_pointer"><code>rmp::ui::wants_pointer()</code></a> is true. That is
 while the pointer is over anything the interface paints — a control, a panel or any box with a
 background or a border, an image, a scroll area, empty part included — while a slider is being
@@ -360,6 +410,107 @@ pushed on top, with the game underneath frozen or, by the third rule, deaf;
 <a href="/manual/modules/ui.html#a-button-in-the-hud">a button in the HUD</a> has the rest, and what
 to say when the guess is wrong.</p>
 
+<h2 id="being-told">Being told: _input()</h2>
+
+<p>Everything above is asked, every frame, in <code>_update()</code>. A scene and an object can also
+be <em>told</em>: their <code>_input()</code> is called when something is pressed or let go, and not
+at all in a frame where nothing is.</p>
+
+<pre data-lang="cpp" data-harness="toplevel">
+class Hero : public rmp::Object {
+    void _input(const rmp::input::Event &amp;event) override {
+        if (event.just_pressed("jump")) velocity.y = -600;
+        // Let go early, and the jump is a short one.
+        if (event.just_released("jump") &amp;&amp; velocity.y &lt; 0) velocity.y *= 0.4f;
+    }
+    // What is held is asked, as ever.
+    void _update(float /*delta*/) override {
+        velocity.x = rmp::input::axis() * 220;
+    }
+};
+
+class LevelScene : public rmp::Scene {
+    void _input(const rmp::input::Event &amp;event) override {
+        if (event.just_pressed("quit")) rmp::app::quit();
+    }
+};
+</pre>
+
+<p data-fw-grep="src/rmp/scene/scene.cpp::hand_out_input\(lowest, top\);">There is one call for each
+key, mouse button, gamepad button, half of a stick or turn of the wheel, and they all come before the
+frame's <code>_update()</code>. What is <em>held</em> is not an event, and neither is the mouse
+moving: walking and aiming stay in <code>_update()</code>, with <code>vector()</code>,
+<code>pressed()</code> and <code>pointer()</code>.</p>
+
+<p data-fw-grep="tests/property/input_prop.cpp::&quot;what _input\(\) is told is what just_pressed\(\) and just_released\(\) say&quot;">Neither
+way is better than the other, and they never disagree: a press that <code>_input()</code> hears is a
+<code>just_pressed()</code> in that frame's <code>_update()</code>. Choose the one that reads best.
+<code>_input()</code> is the only one that can <a href="#consume">keep a press from the
+others</a>.</p>
+
+<h3>What an event answers</h3>
+
+<table>
+<thead><tr><th>Call</th><th>Gives</th></tr></thead>
+<tbody>
+<tr><td><a href="ref:rmp::input::Event::just_pressed"><code>event.just_pressed("jump")</code></a></td><td>Whether this press started the action. Space going down while W already holds the same jump starts nothing.</td></tr>
+<tr><td><a href="ref:rmp::input::Event::just_released"><code>event.just_released("jump")</code></a></td><td>Whether this release ended it.</td></tr>
+<tr><td><code>event.just_pressed(KEY_F1)</code></td><td>Whether it is that key, or that button, going down. <code>just_released</code> takes them too.</td></tr>
+<tr><td><code>event.just_pressed()</code></td><td>What went down, as <a href="#press-any-key">above</a>; nothing when this is a release or the wheel.</td></tr>
+<tr><td><a href="ref:rmp::input::Event::wheel"><code>event.wheel()</code></a></td><td>How far the wheel turned; 0 when this is not the wheel.</td></tr>
+<tr><td><a href="ref:rmp::input::Event::consume"><code>event.consume()</code></a></td><td>Nobody after this one hears it.</td></tr>
+</tbody>
+</table>
+
+<h3 id="who-is-told">Who is told, and in what order</h3>
+
+<p>From the front of the screen to the back:</p>
+
+<ol>
+<li data-fw-grep="tests/input_event_test.cpp::TEST_CASE\(&quot;a press on a button is the button's, and so is its release&quot;\)"><strong>The
+interface</strong>, which keeps what is its own: a press on one of its controls, and what is typed
+into a text field. The game never hears that press, nor its release, even when the finger slides off
+the button first.</li>
+<li data-fw-grep="tests/input_event_test.cpp::TEST_CASE\(&quot;front to back: the higher layer, then the newer object, then the scene&quot;\)"><strong>The
+objects of the scene on top</strong>, the one drawn last first: the highest <code>layer</code>, and
+in a layer the newest.</li>
+<li><strong>That scene.</strong></li>
+<li data-fw-grep="tests/input_event_test.cpp::TEST_CASE\(&quot;a scene under another hears what it is let hear, and only if it runs&quot;\)"><strong>The
+scenes below</strong>, in the same order, while the one above sets
+<a href="ref:rmp::Scene::input_below"><code>input_below</code></a>, and only if they are being
+updated.</li>
+</ol>
+
+<p>Someone who comes from Godot will look for <code>_unhandled_input()</code>. There is none, because
+this is it: the interface has already taken what was its own.</p>
+
+<h3 id="consume">Keeping a press from the others</h3>
+
+<p>Two cards overlap and the player clicks where they do. Only the one on top should turn over, and
+the table behind them should not notice. The card that takes the click consumes it:</p>
+
+<pre data-include="examples/input/02_events/src/main.cpp" data-region="card"></pre>
+
+<p data-fw-grep="tests/input_event_test.cpp::// It is about _input\(\) alone\."><code>consume()</code> is
+about <code>_input()</code> alone. <a href="ref:rmp::Object::on_click"><code>on_click</code></a>, and
+whatever <code>_update()</code> asks, answer as if nobody had.</p>
+
+<h3>What it costs</h3>
+
+<p data-fw-grep="include/rmp/object.h::inline constexpr bool HEARS_INPUT = !requires">Nothing for an
+object that does not have one: <code>spawn&lt;T&gt;()</code> knows when it compiles whether the type
+has an <code>_input()</code>, so a key pressed in a level of ten thousand coins and one player is one
+call. A behavior has no <code>_input()</code>, and one that declares it does not compile: it asks
+<code>rmp::input::just_pressed()</code> in its <code>_update</code>.</p>
+
+<p data-fw-grep="src/rmp/scene/scene.cpp::if \(heard == Heard::NOTHING_YET\) return rmp::objects::detail::has_listeners\(scene\);">One
+thing the framework has to guess. A scene that reads the arrows or Space is
+<a href="#what-routing-does-not-cover">taken for a game being played</a>, and its HUD waits for Tab.
+A game that only listens asks nothing in a quiet frame, so an object with an <code>_input()</code>
+counts as a player from the start, and after that the last press decides: the scene is being played
+if it asked about one of those keys. When the guess is wrong,
+<a href="ref:rmp::ui::FrameOptions::focus_first"><code>focus_first</code></a> says it.</p>
+
 <h2>A whole example</h2>
 
 <p><code>examples/input/01_actions</code> defines its own actions, moves with
@@ -372,6 +523,11 @@ says so:</p>
 <pre data-lang="shell">
 rmp example 01_actions
 </pre>
+
+<p><code>examples/input/02_events</code> is the same module, told instead of asking: a hero whose
+jump is short when the key is let go early, the cards above, a table that gets the clicks no card
+wanted, and a "press the new key" screen of four lines (<a
+href="/examples/input/02_events.html">see it played</a>).</p>
 
 <aside class="callout" data-fw-grep="src/rmp/app/app.cpp::void after_ready\(\) \{[^}]*?SetExitKey\(KEY_NULL\);"><span class="callout-title">Escape is the game's key</span>
 <p>raylib makes Escape the key that closes the window. The entry point takes that away once the

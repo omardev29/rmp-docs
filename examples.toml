@@ -29,6 +29,7 @@
 "scenes/01_stack" = { play = true }
 "scenes/02_stretch" = { play = true }
 "input/01_actions" = { play = true }
+"input/02_events" = { play = true }
 "ecs/01_crowd" = { play = true }
 "ecs/02_flecs" = { play = true }
 "assets/01_loading" = { play = true }
