@@ -143,8 +143,9 @@ without the speed. The examples' scripts play them that way, on the software ren
 
 <p><a href="ref:rmp::ecs::Grid"><code>rmp::ecs::Grid</code></a> is the broad phase the objects'
 collisions use -- a uniform grid sized to the boxes, each pair found once -- over boxes the game
-keeps itself. Build it once a frame from where things are, then ask it for the pairs that touch,
-or for what is in an area:</p>
+keeps itself. Build it once a frame, after things have moved, then ask it for the pairs that touch,
+or for what is in an area. A grid built before the move is of the frame before, and two that meet
+in this one are not found until the next:</p>
 
 <pre data-lang="cpp" data-harness="function" data-given="void hit(std::uint32_t a, std::uint32_t b);">
 std::vector&lt;Rectangle&gt; boxes = { { 0, 0, 10, 10 }, { 5, 5, 10, 10 }, { 100, 0, 10, 10 } };
@@ -204,8 +205,11 @@ flecs = true
 
 <p>Then a scene owns a <code>flecs::world</code>, steps it in <code>_update()</code> and draws
 what its queries give. <code>examples/ecs/02_flecs</code> is a swarm on four threads: a system
-moves the units, another lets each one count its neighbours by querying the grid, and touching
-units bounce apart (<a href="/examples/ecs/02_flecs.html">see it played</a>).</p>
+moves the units, the next puts them in the grid where they are now, a third lets each one count its
+neighbours by querying it, and touching units bounce apart (<a
+href="/examples/ecs/02_flecs.html">see it played</a>). Flecs runs them in the order they are made,
+and the one that builds the grid is not <code>multi_threaded()</code>, so every worker has finished
+moving before it and none looks until it is done:</p>
 
 <pre data-lang="cpp" data-include="examples/ecs/02_flecs/src/main.cpp" data-region="systems"></pre>
 
@@ -241,7 +245,7 @@ rmp_game_link(EnTT::EnTT)
 </pre>
 
 <p>The shape is Flecs's: the scene owns an <code>entt::registry</code>; its <code>_update()</code>
-walks the views that move things and fills a vector of boxes for <code>Grid::build()</code>, keeping
+walks the views that move things and then fills a vector of boxes for <code>Grid::build()</code>, keeping
 the entity of each box beside it; its <code>_draw()</code> walks a view of positions and sprites
 and <code>add()</code>s each to a <code>SpriteBatch</code>. A pair's <code>a</code> and
 <code>b</code> are positions in those vectors, so the entity of each is one look-up away.</p>

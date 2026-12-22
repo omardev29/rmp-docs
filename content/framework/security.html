@@ -254,6 +254,14 @@ anything of the framework's or the game's; a test refuses a line that could matc
 code, and a leak planted in a function of the framework's own has to be reported through the list.
 The list is empty.</p>
 
+<p data-fw-grep="cmake/sanitizer_hooks.c::return &quot;race_top:flecs_worker\\n&quot;[^;]*&quot;race_top:flecs_query_cache_iter_init\\n&quot;;">ThreadSanitizer
+is told of two races, both inside Flecs and between its own threads. Each line names the function
+that touches the memory, so a race in a system of the game, which Flecs calls, is still reported;
+and a test refuses a line that names a function of the framework's. <span
+data-fw-grep="cmake/flecs.cmake::if\(&quot;thread&quot; IN_LIST RMP_SANITIZE_APPLIED\)\s+target_compile_definitions\(flecs PUBLIC FLECS_ACCURATE_COUNTERS\)">In
+that build alone Flecs counts its statistics atomically, its own switch
+(<code>FLECS_ACCURATE_COUNTERS</code>)</span>: counted plainly, they are races too.</p>
+
 <p data-fw-grep="cmake/sanitize_ignore.txt::^# Empty, and that is the aim\.">The clang builds would also skip what <code>cmake/sanitize_ignore.txt</code> lists, each line with its reason, and the list may only name vendored code. It is empty. It held one line, which turned every sanitizer off for the Tiled reader over one null-pointer member access in its <code>OFFSET_OF</code>, and that hid a parser that read past the end of a map cut short and leaked on every refusal; cute_tiled is patched instead (<code>thirdparty/cute_tiled/PATCHES.md</code>) and fuzzed under the sanitizers like the framework's own code.</p>
 
 <h3 id="probe">Whether they really run</h3>

@@ -114,13 +114,13 @@ logging out; the PowerShell window you installed from has it already.</p>
 
 <h2 id="again">Running it again, and updating</h2>
 
-<p data-fw-grep="tools/install.sh::if \[ -d &quot;\$dest/\.git&quot; \]; then\s+say &quot;rmp: updating the framework in \$dest&quot;\s+if ! &quot;\$dest/rmp&quot; update &lt; /dev/null; then">The
+<p data-fw-grep="tools/install.sh::if \[ -d &quot;\$dest/\.git&quot; \]; then\s+say &quot;rmp: updating the framework in \$dest&quot;\s+[\s\S]*?if ! &quot;\$dest/rmp&quot; &quot;\$verb&quot; &lt; /dev/null; then">The
 same line run again updates instead of installing: when the clone is already there, it runs
-<code>rmp update</code> in it, and then <code>rmp install</code>, which finds everything in place and
-changes nothing. Or run the update yourself, from anywhere:</p>
+<code>rmp upgrade</code> in it, and then <code>rmp install</code>, which finds everything in place and
+changes nothing. Or run the upgrade yourself, from anywhere:</p>
 
 <pre data-lang="shell">
-rmp update
+rmp upgrade
 </pre>
 
 <p>It fetches the framework's <code>main</code> and moves the clone forward to it, and says which
@@ -128,9 +128,10 @@ commit it went from and to. It never merges: a clone with changes of its own, on
 or with commits the framework does not have is refused, and told what to do about it.</p>
 
 <p>Your games are not touched. Each game carries its own copy of the framework and of
-<code>rmp</code>, and keeps the one it was made with; <code>rmp new</code> makes the next game from
-the updated framework. <a href="/manual/basics/the-rmp-command.html#a-game-keeps-its-own-rmp">The
-rmp command</a> explains why.</p>
+<code>rmp</code>, and keeps it until you say otherwise; <code>rmp new</code> makes the next game from
+the upgraded framework, and <code>rmp update</code>, run inside a game you already have, brings that
+one to it. <a href="/manual/basics/updating.html">Updating a game</a> explains what it changes and
+what it leaves alone.</p>
 
 <h2 id="from-a-clone">From a clone of your own</h2>
 
@@ -146,11 +147,11 @@ git clone https://github.com/omardev29/rmp ~/rmp
 <p>On Windows, <code>rmp.cmd install</code> in that folder. <code>rmp install</code> makes the link,
 or the script on Windows, and says so when it is already there; when another <code>rmp</code> is in
 the way — a link to some other clone — it refuses and names it, and <code>rmp install force</code>
-replaces it. <code>rmp update</code> then updates that clone.</p>
+replaces it. <code>rmp upgrade</code> then updates that clone.</p>
 
-<p data-fw-grep="tools/rmp.py::GLOBAL_COMMANDS = \(&quot;new&quot;, &quot;install&quot;, &quot;update&quot;\)">Both
+<p data-fw-grep="tools/rmp.py::GLOBAL_COMMANDS = \(&quot;new&quot;, &quot;install&quot;, &quot;upgrade&quot;, &quot;update&quot;\)">Both
 act on the framework the <code>rmp</code> you typed belongs to, wherever you type them. A game's own
-copy refuses them: it is not the framework on your PATH, and it is never updated.</p>
+copy refuses them: it is not the framework on your PATH.</p>
 
 <h2 id="in-your-editor">In your editor</h2>
 

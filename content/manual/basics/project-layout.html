@@ -32,7 +32,7 @@ character, such as a space, the refusal suggests the name with it turned into <c
 <p>The folder can be anywhere — <code>rmp new ~/games/space_rocks</code> makes
 <code>space_rocks</code> — except inside the framework itself. If it exists it has to be empty.</p>
 
-<p>Besides copying files, <code>rmp new</code> does six things to the new game:</p>
+<p>Besides copying files, <code>rmp new</code> does seven things to the new game:</p>
 
 <ul>
 <li>Sets the store identities to placeholders built from the name:
@@ -50,6 +50,9 @@ framework's own <code>.toml</code> sets both the other way, so that its CI build
 ES 3.0 one.</li>
 <li>Writes a short <code>README.md</code> for the game, which says which parts of the folder are the
 game's.</li>
+<li data-fw-grep="tools/rmp.py::\(target / MADE_FROM\)\.write_text\(made_from_text\(framework_commit\(framework\)\)">Records the
+commit of the framework it was made from in <code>thirdparty/rmp/COMMIT</code>, which is where
+<a href="/manual/basics/updating.html"><code>rmp update</code></a> starts from.</li>
 <li>Makes it a git repository on a branch called <code>main</code>, with every file added and
 nothing committed yet. The raylib-iOS submodule is recorded at the commit the framework pins, with
 its folder left empty: <code>git submodule update --init</code> is only needed to build for iOS.</li>
@@ -99,6 +102,7 @@ my_game/
 │   └── rmp/                    the framework's implementation
 ├── include/
 │   └── rmp/                    the framework's headers
+├── game.cmake                  yours: your own CMake, for the libraries you add
 ├── resources/                  yours: art, sounds, fonts, levels (rabbit.png to start)
 ├── branding/icon.png           yours: the one picture the app icons are made from
 ├── README.md                   yours: written by rmp new
@@ -124,6 +128,7 @@ my_game/
 <thead><tr><th>Path</th><th>What goes there</th></tr></thead>
 <tbody>
 <tr><td><code>rmp.toml</code></td><td>The game's name and identities, its window, the platforms it is built for, and every setting the framework reads. See <a href="/manual/basics/configuration.html">Configuration</a>.</td></tr>
+<tr><td><code>game.cmake</code></td><td>Your own CMake: a library from somewhere else, or one of yours. See <a href="/manual/basics/configuration.html#game-cmake">Your own CMake</a>.</td></tr>
 <tr><td><code>src/main.cpp</code></td><td>The entry point: one line, <code>RMP_GAME(MainMenuScene);</code>, naming the first scene. See <a href="/manual/core/app.html">The app</a>.</td></tr>
 <tr><td><code>src/scenes/</code></td><td>Your scenes, one per file. More folders beside it — a folder for your objects, one for your behaviors — are yours to add.</td></tr>
 <tr><td><code>include/</code></td><td>Headers you want on the include path from anywhere in <code>src/</code>. Headers that sit next to their <code>.cpp</code> in <code>src/</code> work too, included by their relative path.</td></tr>
@@ -149,7 +154,9 @@ game, to add a source file or to pick platforms; all three are the <code>.toml</
 <p>The game's copy of <code>tools/rmp.py</code> is the one that runs inside it, even when the
 <code>rmp</code> on your PATH is a newer framework's. That is what keeps a game building the way it
 did when it was made; <a href="/manual/basics/the-rmp-command.html#a-game-keeps-its-own-rmp">The rmp
-command</a> has the detail.</p>
+command</a> has the detail. All of this is what
+<a href="/manual/basics/updating.html"><code>rmp update</code></a> brings to a newer framework, keeping
+what you changed in it, and what is yours it never touches.</p>
 
 <p>A game does not get the framework's <code>examples/</code>, its own tests or its maintenance tools.
 The examples are on this site, under <a href="/examples/index.html">Examples</a>, each one a small

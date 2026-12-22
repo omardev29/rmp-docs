@@ -62,18 +62,18 @@ the clone, the <code>rmp</code> on your PATH hands every command to the clone's 
 <code>rmp help</code> run inside it lists the two commands only the framework has,
 <code>rmp lint</code> and <code>rmp example</code>.</p>
 
-<p data-fw-grep="tools/rmp.py::GLOBAL_COMMANDS = \(&quot;new&quot;, &quot;install&quot;, &quot;update&quot;\)">Three
-commands are the exception: <code>rmp new</code>, <code>rmp install</code> and
-<code>rmp update</code> act on the framework the <code>rmp</code> you typed belongs to, wherever you
-type them. To make a game from your working copy — to try what a change does to a new game — run
+<p data-fw-grep="tools/rmp.py::GLOBAL_COMMANDS = \(&quot;new&quot;, &quot;install&quot;, &quot;upgrade&quot;, &quot;update&quot;\)">Four
+commands are the exception: <code>rmp new</code>, <code>rmp install</code>, <code>rmp upgrade</code>
+and <code>rmp update</code> are those of the framework the <code>rmp</code> you typed belongs to,
+wherever you type them. To make a game from your working copy — to try what a change does to a new game — run
 the clone's own launcher by its path:</p>
 
 <pre data-lang="shell">
 ./rmp new ~/games/try_it
 </pre>
 
-<p data-fw-grep="tools/rmp.py::raise Refused\(f&quot;\{framework\} is on \{branch or 'a detached HEAD'\}, and rmp update only &quot;">Keep
-the clone up to date with git, not with <code>rmp update</code>: <code>rmp update</code> only moves
+<p data-fw-grep="tools/rmp.py::raise Refused\(f&quot;\{framework\} is on \{branch or 'a detached HEAD'\}, and rmp upgrade only &quot;">Keep
+the clone up to date with git, not with <code>rmp upgrade</code>: <code>rmp upgrade</code> only moves
 a clone that sits on <code>main</code> with nothing of its own, and refuses one on a branch or with
 local commits, which is what a working copy is.</p>
 
