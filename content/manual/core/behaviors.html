@@ -127,6 +127,22 @@ the velocity — so a behavior whose job is to correct where the object <em>ende
 after it. <a href="ref:rmp::behavior::GridSnap"><code>GridSnap</code></a> is that: rounding the
 position the object had before it moved would round the wrong number.</p>
 
+<p>There is no <code>_input</code>: that hook is a scene's and an object's
+(<a href="/manual/modules/input.html#being-told">being told</a>). A behavior asks in its
+<code>_update</code>, and one that declares the hook by mistake is told so when it is compiled, not
+left waiting for a key it never hears:</p>
+
+<pre data-lang="cpp" data-harness="toplevel" data-expect="error" data-error="a behavior has no _input">
+struct Dash {
+    void _update(rmp::Object &amp;self, float delta) { self.position.x += 40 * delta; }
+    void _input(rmp::Object &amp;self, const rmp::input::Event &amp;event) {
+        if (event.just_pressed("dash")) self.velocity.x = 900;
+    }
+};
+
+void give_dash(rmp::Object &amp;hero) { hero.add&lt;Dash&gt;(); }
+</pre>
+
 <p>A struct with neither, or one with virtual functions, is refused with a sentence that says
 why:</p>
 

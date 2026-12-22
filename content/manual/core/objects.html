@@ -298,6 +298,7 @@ override it and never call it.</p>
 <tbody>
 <tr><td><a href="ref:rmp::Object::_ready"><code>_ready()</code></a></td><td>Once, when <code>spawn()</code> has put the object in its scene and applied the options. The place to load what it draws and to add its behaviors.</td></tr>
 <tr><td><a href="ref:rmp::Object::_update"><code>_update(float delta)</code></a></td><td>Every frame it is alive, after its behaviors' <code>_update</code> and before it is moved by its velocity.</td></tr>
+<tr><td><a href="ref:rmp::Object::_input"><code>_input(const rmp::input::Event &amp;event)</code></a></td><td>When something is pressed or let go, before the frame's <code>_update</code>, and never when nothing is. <a href="/manual/modules/input.html#being-told">Being told</a> says who hears it first.</td></tr>
 <tr><td><a href="ref:rmp::Object::_draw"><code>_draw()</code></a></td><td>Every frame it is visible, after its sprite or shape and its behaviors have drawn, in world units: it is already inside the scene's camera.</td></tr>
 <tr><td><a href="ref:rmp::Object::_collision"><code>_collision(Object &amp;other)</code></a></td><td>Once per frame for each object it touches, on both of them, whether or not either is solid.</td></tr>
 <tr><td><a href="ref:rmp::Object::_end"><code>_end()</code></a></td><td>When it is destroyed: drop the loot, tell somebody.</td></tr>
@@ -448,7 +449,7 @@ card.on_drag([](rmp::Object &amp;self, Vector2 moved) {
 });
 </pre>
 
-<p data-fw-grep="src/rmp/scene/collision.cpp::const Vector2 was = scene\.camera\.to_world\(\s*Vector2\{ screen\.x - pixels\.x, screen\.y - pixels\.y \}\);\s+Storage::notify_drag\(\*captured, Vector2\{ at\.x - was\.x, at\.y - was\.y \}\);">The
+<p data-fw-grep="src/rmp/scene/collision.cpp::const Vector2 was =\s+scene\.camera\.to_world\(\s*Vector2\{ screen\.x - pixels\.x, screen\.y - pixels\.y \}\);\s+Storage::notify_drag\(\*captured, Vector2\{ at\.x - was\.x, at\.y - was\.y \}\);">The
 movement is where the pointer is in the world minus where it was, both taken through the scene's
 camera — not the pixels divided by the zoom — so the card stays under the finger at any zoom and
 under a rotated camera too.</p>

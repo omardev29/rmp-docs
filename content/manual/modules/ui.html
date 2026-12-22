@@ -438,13 +438,13 @@ may be about to declare that control; only when no scene does is the focus hande
 
 <h3>A button in the HUD</h3>
 
-<p data-fw-grep="src/rmp/scene/scene.cpp::scene\.camera\.detail_settle\(delta\);[\s\S]*?scene_stack\.playing\[static_cast&lt;size_t&gt;\(i\)\] = rmp::ui::detail::take_game_keys\(\);">The
+<p data-fw-grep="src/rmp/scene/scene.cpp::scene\.camera\.detail_settle\(delta\);[\s\S]*?scene_stack\.playing\[static_cast&lt;size_t&gt;\(i\)\] =\s+plays_with_ui_keys\(scene,">The
 scene the player plays in reads its own keys, and Space there is a jump, not a press of the HUD's
 first button. So a scene that reads any of the keys the interface navigates with — Enter, Space,
 the arrows, Tab, the d-pad, the gamepad's bottom face button, the left stick — through
 <a href="/manual/modules/input.html">rmp::input</a>, in its own <code>_update()</code> or in its
 objects' and their behaviors', is taken for a game being played, and its interface for a HUD over
-it. The HUD's controls take no focus by themselves, and those keys stay the game's. The pointer
+it. So is one that hears them in an <a href="/manual/modules/input.html#being-told"><code>_input()</code></a>. The HUD's controls take no focus by themselves, and those keys stay the game's. The pointer
 presses them as always, which is what a Pause button is for on a phone that has no Escape:</p>
 
 <pre data-lang="cpp" data-harness="toplevel" data-given="void jump();">

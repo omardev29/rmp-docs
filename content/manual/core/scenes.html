@@ -50,6 +50,7 @@ something happens.</p>
 <tbody>
 <tr><td><a href="ref:rmp::Scene::_ready"><code>_ready()</code></a></td><td>Once, when the scene enters the stack. The window exists by then, so this is where assets load.</td></tr>
 <tr><td><a href="ref:rmp::Scene::_update"><code>_update(float delta)</code></a></td><td>Every frame, unless a scene on top of it freezes it (see below). <code>delta</code> is the seconds since the last frame.</td></tr>
+<tr><td><a href="ref:rmp::Scene::_input"><code>_input(const rmp::input::Event &amp;event)</code></a></td><td>When something is pressed or let go, before the frame's <code>_update</code>, and never when nothing is: after the scene's own objects, and before the scene below. <a href="/manual/modules/input.html#being-told">Being told</a> has the whole order.</td></tr>
 <tr><td><a href="ref:rmp::Scene::_draw"><code>_draw()</code></a></td><td>Every frame, in screen space, after the scene's objects and its map have been drawn.</td></tr>
 <tr><td><a href="ref:rmp::Scene::_suspend"><code>_suspend()</code></a></td><td>When another scene is pushed on top of this one. It is still alive and still owns everything it owned.</td></tr>
 <tr><td><a href="ref:rmp::Scene::_resume"><code>_resume()</code></a></td><td>When the scene on top of it comes off again.</td></tr>
