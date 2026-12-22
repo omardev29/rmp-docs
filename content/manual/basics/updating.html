@@ -41,7 +41,7 @@ the next build.</p>
 
 <h2 id="how-it-merges">How your changes are kept</h2>
 
-<p data-fw-grep="tools/rmp.py::with made_again\(framework, \[before, after\]\) as games:\s+commit, left_out = framework_change\(root, games, game, after\)\s+picked = git_run\(root, &quot;cherry-pick&quot;, &quot;--no-commit&quot;, commit\)">The
+<p data-fw-grep="tools/rmp.py::with made_again\(framework, \[before, after\]\) as games:\s+commit, left_out, in_way = framework_change\(root, games, game, after\)[\s\S]*?picked = git_run\(root, [^\n]*&quot;cherry-pick&quot;, &quot;--no-commit&quot;, commit\)">The
 update is a merge, and git does it. In a temporary folder, <code>rmp update</code> makes the game
 <code>rmp new</code> made at the commit of the framework yours came from, and beside it the one it
 makes now. What differs between them is what the framework changed, and that is what it puts on your
@@ -75,30 +75,77 @@ undo them too.</p>
 
 <h2 id="conflicts">When something conflicts</h2>
 
-<p>When the framework changed the same lines you did, both versions are left in the file between git's
-marks, and <code>rmp update</code> ends with an error that names each file and why:</p>
+<p data-fw-grep="tests/rmp_test.py::def test_one_conflict_and_nothing_is_updated\(self\):">When the
+framework changed the same lines you did, <code>rmp update</code> updates nothing, not even the files
+that had no conflict. The game stays as it was, and you get the list of what is in the way, with the
+lines in your file and in the framework's:</p>
+
+<pre data-lang="text">
+  conflict CMakeLists.txt
+             both changed it
+             your lines 5-6, the framework's lines 5-8
+             your line 25, the framework's line 27
+  conflict include/rmp/ecs.h
+             git does not track it, and the framework has one of its own
+             your line 2, the framework's lines 2-3
+</pre>
+
+<p>These are the ways a file can be on it:</p>
 
 <ul>
-<li data-fw-grep="tools/rmp.py::both changed it&quot;\s+return f&quot;\{path\}\\n             \{who\}: \{marks\} place"><strong>Both changed it.</strong> Open the file, look for
-<code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, keep what is right, and <code>git add</code> it.</li>
-<li><strong>Both have it now, and they differ.</strong> You added a file, and the framework added one
-with the same name. It is marked the same way.</li>
-<li><strong>You changed it, and the framework no longer has it.</strong> <code>git rm</code> it, or
-<code>git add</code> it to keep yours.</li>
-<li><strong>It is not text to merge</strong>, such as a picture. Yours is the one left there.</li>
+<li data-fw-grep="tools/rmp.py::who = &quot;both have it now, and they differ&quot; if &quot;1&quot; not in stages else &quot;both changed it&quot;"><strong>Both changed it</strong>, or <strong>both have it now, and they differ</strong>: you added a
+file, and the framework added one with the same name.</li>
+<li><strong>You changed it, and the framework no longer has it.</strong> The lines are the ones you
+changed.</li>
+<li><strong>It is not text to merge</strong>, such as a picture. There are no lines to name.</li>
+<li data-fw-grep="tests/rmp_test.py::def test_an_ignored_file_where_the_framework_adds_one\(self\):"><strong>Git
+does not track it.</strong> A file of yours is where the framework brings one of its own, and git does
+not know it, usually because <code>.gitignore</code> names it.</li>
 </ul>
 
-<p>Every other file is already updated. Once the last conflict is settled, <code>rmp test</code> and the
-commit are the same as before, and until then <code>git reset --hard</code> still takes it all back.</p>
+<h3 id="force">Settling them yourself</h3>
+
+<pre data-lang="shell">
+rmp update force
+</pre>
+
+<p data-fw-grep="tests/rmp_test.py::def test_forced_a_conflict_is_marked_and_the_rest_is_updated\(self\):">That
+updates everything else and leaves both versions in each file, between git's marks. It says on which
+lines they are. <code>--force</code> is the same word. For each file:</p>
+
+<ul>
+<li>Look for <code>&lt;&lt;&lt;&lt;&lt;&lt;&lt;</code>, keep what is right, and <code>git add</code> it.</li>
+<li>If the framework no longer has it, <code>git rm</code> it, or <code>git add</code> it to keep
+yours.</li>
+<li>If it is not text, yours is the one left there: <code>git add</code> it.</li>
+</ul>
+
+<p>Then <code>rmp test</code> and the commit are the same as for any update. Until the commit,
+<code>git reset --hard</code> takes it all back.</p>
+
+<h3 id="not-in-git">Files git does not track</h3>
+
+<p data-fw-grep="tools/rmp.py::never written over, not even with force">Those are never written over,
+not even with <code>force</code>: git keeps no copy of them, so nothing could bring them back. Move the
+file away, or commit it, and update again:</p>
+
+<pre data-lang="shell">
+git add -f include/rmp/ecs.h
+git commit -m "My ecs.h"
+</pre>
+
+<p data-fw-grep="tests/rmp_test.py::def test_what_is_in_nobodys_way_stops_nothing\(self\):">Only a file
+that is really in the way counts. Your <code>build/</code>, your notes and anything else git ignores
+stay where they are and stop nothing.</p>
 
 <h2 id="by-hand">When it has to be done by hand</h2>
 
-<p data-fw-grep="tools/rmp.py::MANY_CONFLICTS = 20\n">Some games are too far from the framework for a
-merge to be of use. <code>rmp update</code> changes nothing, and says so, when more than 20 files
-conflict — it lists them — and when the game is no longer laid out the way <code>rmp new</code> lays
-one out: without <code>CMakeLists.txt</code>, <code>cmake/</code>, <code>src/rmp/</code>,
-<code>include/rmp/</code> or the <code>tools/</code> that <code>rmp</code> runs. A game that looks
-like no commit of the framework is refused the same way.</p>
+<p data-fw-grep="tools/rmp.py::LAYOUT = \(&quot;CMakeLists\.txt&quot;, &quot;cmake/&quot;, &quot;include/rmp/&quot;, &quot;src/rmp/&quot;, &quot;tools/configure\.py&quot;,">Some
+games are too far from the framework for a merge to be of use: one with a long list of conflicts, or
+one that is no longer laid out the way <code>rmp new</code> lays one out, without
+<code>CMakeLists.txt</code>, <code>cmake/</code>, <code>src/rmp/</code>, <code>include/rmp/</code> or
+the <code>tools/</code> that <code>rmp</code> runs. The second is refused, and so is a game that looks
+like no commit of the framework.</p>
 
 <p>The way out is short, because what is yours is in few places: make a new game beside the old one,
 and copy into it your <code>rmp.toml</code>, your <code>game.cmake</code>, your
@@ -108,6 +155,3 @@ and copy into it your <code>rmp.toml</code>, your <code>game.cmake</code>, your
 <pre data-lang="shell">
 rmp new ../new_game
 </pre>
-
-<p>When there are many conflicts and you would rather settle them one by one in the game you have,
-<code>rmp update force</code> leaves them all in the files, marked.</p>
