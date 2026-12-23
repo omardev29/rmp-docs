@@ -23,7 +23,7 @@ rmp test
 <thead><tr><th>In the game</th><th><code>rmp update</code></th></tr></thead>
 <tbody>
 <tr><td><code>src/rmp/</code>, <code>include/rmp/</code>, <code>thirdparty/</code>, <code>cmake/</code>, <code>tools/</code>, <code>raymob/</code>, <code>ios/</code>, <code>.github/workflows/</code>, <code>CMakeLists.txt</code>, <code>rmp</code> and the rest of <a href="/manual/basics/project-layout.html#what-is-the-frameworks">what is the framework's</a></td><td>brings it to the new framework, and keeps your changes to it</td></tr>
-<tr><td><code>rmp.toml</code>, <code>game.cmake</code>, <code>README.md</code>, everything else under <code>src/</code> and <code>include/</code>, <code>resources/</code>, <code>branding/</code>, <code>tests/game/</code></td><td>never touches it</td></tr>
+<tr><td><code>rmp.toml</code>, <code>game.cmake</code>, <code>README.md</code>, everything else under <code>src/</code> and <code>include/</code>, <code>resources/</code>, <code>branding/</code>, <code>tests/game/</code>, <code>tests/prove/</code></td><td>never touches it</td></tr>
 <tr><td>A file or a folder of the framework's that you removed</td><td>leaves it out, and says so</td></tr>
 </tbody>
 </table>
@@ -153,7 +153,8 @@ like no commit of the framework.</p>
 <p>The way out is short, because what is yours is in few places: make a new game beside the old one,
 and copy into it your <code>rmp.toml</code>, your <code>game.cmake</code>, your
 <code>src/</code> and <code>include/</code> without the <code>rmp/</code> folder in each, and your
-<code>resources/</code>, <code>branding/</code> and <code>tests/game/</code>.</p>
+<code>resources/</code>, <code>branding/</code>, <code>tests/game/</code> and, if you have one,
+<code>tests/prove/</code>.</p>
 
 <pre data-lang="shell">
 rmp new ../new_game

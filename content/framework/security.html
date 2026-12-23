@@ -479,7 +479,8 @@ convert, is proved where it can be: <code>rmp test prove</code> hands the framew
 ESBMC, a bounded model checker, which looks for an input that reads past an end, overflows,
 divides by zero, converts a number that does not fit or breaks a claim written beside it — among all
 of them, not among some. <a href="/framework/testing.html#proofs">Testing</a> says what that
-covers and what it does not.</dd>
+covers and what it does not. A game proves what its author claims, with
+<a href="/manual/help/analyze.html#proofs"><code>rmp analyze esbmc</code></a>.</dd>
 <dt data-fw-grep="tools/pointer_check.py::No raw pointer and no C string in a declaration a game can name\.">No
 raw pointer in the API</dt>
 <dd><code>rmp test pointers</code> has clang read every public header and fails on a raw pointer

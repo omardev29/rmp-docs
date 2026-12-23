@@ -1,6 +1,6 @@
 <!--
 title: Finding mistakes
-description: rmp analyze reads your game's code without running it, with clang-tidy, clang's static analyzer and cppcheck: what it reads, how to read what it says, how to say that a line is right, and how to change what it asks for.
+description: rmp analyze reads your game's code without running it, with clang-tidy, clang's static analyzer and cppcheck, and rmp analyze esbmc proves what you claim of a function for every input there is: how to read what each says, how to say that a line is right, and how to write a first proof.
 order: 15
 -->
 <h1>Finding mistakes</h1>
@@ -14,13 +14,15 @@ rmp analyze            # all of it
 rmp analyze tidy       # clang-tidy, with clang's static analyzer in it
 rmp analyze csa        # that analyzer alone
 rmp analyze cppcheck   # cppcheck alone, which takes seconds
+rmp analyze esbmc      # what you claim of a function, proved: a question of its own
 </pre>
 
 <p data-fw-grep="tools/analyze.py::if path\.startswith\(\(&quot;src/rmp/&quot;, &quot;include/rmp/&quot;\)\):\s+return False\s+return path\.startswith\(\(&quot;src/&quot;, &quot;include/&quot;, &quot;tests/game/&quot;\)\)">It
 reads <code>src/</code>, <code>include/</code> and <code>tests/game/</code>, and nothing that is not
 yours: not <code>src/rmp/</code>, <code>include/rmp/</code> or <code>thirdparty/</code>. The
 framework's code is read, tested and proved before you get it, and what is wrong there is not yours
-to fix.</p>
+to fix. <code>esbmc</code> is not in <em>all of it</em>: the others read the code by themselves, and it
+<a href="#proofs">proves what you ask it to</a>.</p>
 
 <h2 id="reading">Reading what it says</h2>
 
@@ -86,6 +88,84 @@ int damage(int power, int armour) {
 <code>cppcheck-suppress</code> with no reason after its <code>;</code> fails, and so does one that no
 longer matches anything, so none of them outlives what it was for.</p>
 
+<h2 id="proofs">Proving what you claim</h2>
+
+<p>A test asks about the numbers you thought of. A proof asks about all of them: <code>rmp analyze
+esbmc</code> hands your function to <a href="https://github.com/esbmc/esbmc">ESBMC</a>, which either
+says that no numbers break what you claim or shows you the ones that do. It is for what a game works
+out — a blow, a price, a place in the bag, the size of a room — and most games need none.</p>
+
+<p>Here is what a blow leaves of a life. The armour takes from the blow, and a life does not go below
+nothing:</p>
+
+<pre data-lang="cpp" data-harness="toplevel" data-given="#include &lt;algorithm&gt;" data-file="src/objects/health.cpp">
+int life_after(int life, int power, int armour) {
+    const int hurt = power - armour;
+    return std::max(life - hurt, 0);
+}
+</pre>
+
+<p>A blow never gives life. That is a claim, and a function of <code>tests/prove/</code> makes it, over
+the very file the game is built with:</p>
+
+<pre data-include="tools/prove_lib/first_proof.cpp" data-file="tests/prove/health.cpp"></pre>
+
+<p data-fw-grep="tools/ci/rmp_new.sh::life_after 'power - armour'\nOUT=\$\(bash tools/ci/lint\.sh prove 2&gt;&amp;1\) &amp;&amp; \{">It
+is not so, and nobody has to think of why:</p>
+
+<pre data-lang="text">
+FAIL  health: a hit never heals [64 bits, 1 s] is not so:
+      a hit gives no life (tests/prove/health.cpp:11), with
+      life = 512, power = 0, armour = 511, hurt = -511, left = 1023
+</pre>
+
+<p data-fw-grep="tools/ci/rmp_new.sh::life_after 'std::max\(power - armour, 0\)'\nbash tools/ci/lint\.sh prove">With
+more armour than the blow has power, <code>hurt</code> is below nothing and a life of 512 comes out as
+1023. Made <code>std::max(power - armour, 0)</code>, the same command says <code>ok</code>, and it says
+it of every life, power and armour there is.</p>
+
+<h3 id="proof-words">The words of a proof</h3>
+
+<table>
+<thead><tr><th>Write</th><th>And it is</th></tr></thead>
+<tbody>
+<tr data-fw-grep="tools/prove_lib/prove.h::// Every value a type has: for a float, the infinities, the NaNs and the denormals too\.\ntemplate &lt;class T&gt; T any\(\)"><td><code>any&lt;int&gt;()</code></td><td>Every value the type has, all at once: for a <code>float</code>, the infinities and NaN too.</td></tr>
+<tr data-fw-grep="tools/prove_lib/prove.h::// A whole number of the range, its ends included\.\ntemplate &lt;class T&gt; T any_of\(T lowest, T highest\)"><td><code>any_of(0, 999)</code></td><td>Every one from the first to the last, both included.</td></tr>
+<tr data-fw-grep="tools/prove_lib/prove.h::#define RMP_GIVEN\(condition\) __ESBMC_assume\(condition\)"><td><code>RMP_GIVEN(max &gt; 0)</code></td><td>What the rest of the game promises: anything else is not asked about.</td></tr>
+<tr data-fw-grep="tools/prove_lib/prove.h::#define RMP_HOLDS\(condition, what\) __ESBMC_assert\(condition, what\)"><td><code>RMP_HOLDS(x &gt;= 0, "a place")</code></td><td>What you claim, and the words it says when it is not so.</td></tr>
+</tbody>
+</table>
+
+<p data-fw-grep="tools/prove_lib/prove.h::Beside what it says itself, every proof is of all of these, in every line it reaches: no index\s+// past the end, no null or freed pointer followed, no signed overflow, no division by zero">Some
+claims come with every proof, and need no words: no index past an end, no number too big for its type,
+no division by zero and no pointer that is null or freed, in any line the proof goes through. And each
+proof is asked twice, on 64 bits and on 32, which is what a browser has.</p>
+
+<p data-fw-grep="tools/prove.py::a claim that\s+holds of broken code too says nothing">A proof can also be of nothing:
+what it is given may contradict itself, or the claim may hold whatever the code does. So show that it
+can fail. A line above it names a mistake, and the proof has to fail once the mistake is made — in a
+copy, never in your code:</p>
+
+<pre data-lang="text">
+// BREAKS src/objects/health.cpp: `std::max(power - armour, 0)` -&gt; `power - armour`
+void prove_a_hit_never_heals() {
+</pre>
+
+<h3 id="proof-limits">What it can take</h3>
+
+<ul>
+<li>One function that works something out, and what it calls. A whole scene is too much.</li>
+<li data-fw-grep="tools/prove.py::WITH = \{&quot;TEXT&quot;: 8, &quot;ITEMS&quot;: 4, &quot;UNWIND&quot;: 10\}">Loops that go round up to 9 times, texts of up to 8 letters and lists of up to 4 things. A proof
+that needs more says so and what to write above it, <code>// WITH ITEMS 8</code>. More takes
+longer.</li>
+<li data-fw-grep="tools/prove.py::# A function a proof reaches and has no code of">Code it can see: a function in another <code>.cpp</code> is
+<code>#include</code>d too, or the proof fails and names it.</li>
+<li data-fw-grep="tools/prove_lib/raylib_rules.h::What raylib asks of its caller, as claims a proof has to meet">raylib, with <code>#include "raylib_stub.h"</code> and <code>#include "raylib_rules.h"</code>
+after <code>prove.h</code>: a raylib that draws nothing and loads nothing, and asks of you what the
+real one lets by. An image unloaded twice on one of the ways through is <code>raylib: unloaded
+twice</code>.</li>
+</ul>
+
 <h2 id="where">On your machine, and in CI</h2>
 
 <p>It needs clang-tidy and cppcheck. <code>rmp doctor</code> says whether they are here and how to get
@@ -93,6 +173,11 @@ them; with one of the two, <code>rmp analyze</code> runs what that one reads and
 out.
 <span data-fw-grep="tools/ci/lint.sh::local -x RMP_REQUIRE_CPPCHECK=1 RMP_REQUIRE_CLANG_TIDY=1\n  python3 tools/rmp\.py analyze">Your
 game's CI runs all of it on every push, with both, and a finding fails it.</span></p>
+
+<p data-fw-grep="tools/ci/lint.sh::RMP_REQUIRE_ESBMC=1 python3 tools/rmp\.py analyze esbmc">The proofs need
+ESBMC. <code>rmp doctor</code> says where to get it, and the build image has it already:
+<code>tools/dev_shell.sh ./rmp analyze esbmc</code>. Your game's CI proves what is in
+<code>tests/prove/</code>, and asks for nothing when there is no such folder.</p>
 
 <p>What only shows while the game runs has other tools, which are settings of the build and not of
 this command: the <a href="/manual/basics/configuration.html#sanitizers">sanitizers and
