@@ -36,7 +36,7 @@ binary a player runs is compiled and linked so that a memory bug in it is harder
 anything worse than a crash. Release builds only: a debug build has the
 <a href="#sanitizers">sanitizers</a> instead, which find the bug rather than blunt it.</p>
 
-<p data-fw-grep="CMakeLists.txt::one costing more than 3% of the stripped binary is not here -- PIE aside, by\n# Omar's decision, below">Every
+<p data-fw-grep="CMakeLists.txt::one costing more than 3% of the stripped binary is not here -- PIE aside,\n# below">Every
 flag was measured before it went in, because a release is kept as small as it can be, and the rule
 is that a flag costing more than 3% of the stripped binary is not used. PIE is the one exception,
 taken on purpose; <a href="#pie">below</a> is why.</p>

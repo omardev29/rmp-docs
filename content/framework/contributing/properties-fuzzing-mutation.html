@@ -123,7 +123,7 @@ calls the function, so a comment cannot take a function off the waivers with not
 it.</li>
 </ul>
 
-<p data-fw-grep="tests/campaign_test.py::class ExceptionsStayInTheTestsTest\(unittest\.TestCase\):\n    &quot;&quot;&quot;RapidCheck's RC_ASSERT throws, and Omar allowed that in the test\n    binaries and nowhere else \(2026-10-10\): the framework never throws\.">RapidCheck's
+<p data-fw-grep="tests/campaign_test.py::class ExceptionsStayInTheTestsTest\(unittest\.TestCase\):\n    &quot;&quot;&quot;RapidCheck's RC_ASSERT throws, and that is allowed in the test\n    binaries and nowhere else: the framework never throws\.">RapidCheck's
 <code>RC_ASSERT</code> throws an exception, which is allowed in the test programs that link
 RapidCheck and nowhere else: nothing under <code>src/rmp/</code> or <code>include/rmp/</code>
 throws or includes RapidCheck, and a test fails the day something does.</p>
