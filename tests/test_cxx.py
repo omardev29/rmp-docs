@@ -49,6 +49,52 @@ class GrammarTest(unittest.TestCase):
         moves = self.by["rmp::Widget::move"]
         self.assertEqual([m.signature for m in moves], ["void move(float x, float y)", "void move(Vector2 to)"])
 
+    def test_an_attribute_is_the_compilers_and_no_part_of_a_signature(self):
+        """RMP_LIFETIMEBOUND and the rest, wherever the framework writes them: seen as
+        "a declaration that never ends" after a method's const. Nothing else moves, the line
+        numbers included, and the header that defines them is read as it is."""
+        plain = """// rmp/bag.h
+namespace rmp {
+// A view of a bag.
+template <class T> class Peek {
+public:
+    // What it looks into.
+    explicit Peek(T &target);
+};
+// A bag.
+class Bag {
+public:
+    // Its name.
+    [[nodiscard]] std::string_view name() const { return _name; }
+    // The best of it, or `other`.
+    std::string_view
+    best(std::string_view other = "") const;
+    Item &operator[](int at) &;
+    Item operator[](int at) &&;
+private:
+    std::string _name;
+};
+} // namespace rmp
+"""
+        marked = plain
+        for a, b in (("class Peek", "class RMP_POINTER Peek"),
+                     ("T &target)", "T &target RMP_LIFETIMEBOUND)"),
+                     ("name() const {", "name() const RMP_LIFETIMEBOUND {"),
+                     ("other = ", "other RMP_LIFETIMEBOUND_VIEW = "),
+                     ('"") const;', '"") const RMP_LIFETIMEBOUND;'),
+                     ("(int at) &;", "(int at) & RMP_LIFETIMEBOUND;")):
+            self.assertIn(a, marked)
+            marked = marked.replace(a, b)
+
+        def said(text):
+            return [(e.qualname, e.signature, e.line, e.doc)
+                    for e in read_header("include/rmp/bag.h", text).walk()]
+        self.assertEqual(said(marked), said(plain))
+        self.assertNotIn("RMP_", str(said(marked)))
+        defines = "// What comes back points in here.\n#define RMP_LIFETIMEBOUND [[clang::lifetimebound]]\n"
+        names = [e.name for e in read_header("include/rmp/config.h", defines).walk()]
+        self.assertIn("RMP_LIFETIMEBOUND", names)
+
     def test_trailing_comments_and_initialisers(self):
         size = self.one("rmp::Widget::size")
         self.assertEqual((size.signature, size.value, size.trailing), ("float size", "1.0f", "in design units"))

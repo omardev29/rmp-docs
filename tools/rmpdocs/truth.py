@@ -466,8 +466,8 @@ def _join_adjacent(text: str) -> str:
 def message_patterns(framework: str) -> tuple:
     """Every message the framework can print, as its literal parts -- with a
     hole between each two: the string literals of src/rmp/, include/rmp/ and
-    tests/smoke_test.h (C, printf holes), of tools/rmp.py and
-    tools/configure.py ({...}), of CMakeLists.txt and cmake/ (${...}), of the
+    tests/smoke_test.h (C, printf holes), of tools/rmp.py,
+    tools/configure.py and tools/prove.py ({...}), of CMakeLists.txt and cmake/ (${...}), of the
     shell scripts ($x), and of the JavaScript in cmake/web/ and
     .github/scripts/ (`${x}`). Whitespace collapsed, as a page shows it."""
     fw = Path(framework)
@@ -489,7 +489,7 @@ def message_patterns(framework: str) -> tuple:
                    "tests/smoke_test.h"):
         for m in C_LITERAL.finditer(_join_adjacent(read(f))):
             add(unescape_c(m.group(1)), PRINTF_HOLE)
-    for f in files("tools/rmp.py", "tools/configure.py"):
+    for f in files("tools/rmp.py", "tools/configure.py", "tools/prove.py"):
         for m in PY_LITERAL.finditer(_join_adjacent(read(f))):
             add(unescape_py(m.group(1) if m.group(1) is not None else m.group(2)), BRACE_HOLE)
     for f in files("CMakeLists.txt", "cmake/**/*.cmake"):

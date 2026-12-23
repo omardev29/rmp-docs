@@ -32,6 +32,9 @@ BANNER = re.compile(r"^\s*//\s*-{10,}\s*$")
 # `// ---- transform -----------`: a title inside a class, for what follows.
 MARKER = re.compile(r"^\s*//\s*-{3,}\s+(\S.*?)\s*-{3,}\s*$")
 ATTR = re.compile(r"\[\[[^\]]*\]\]\s*")
+# Attributes as rmp/config.h spells them: whose the thing a call gives back is. For a
+# compiler to read, and not a part of the signature a page shows. The line numbers stay.
+LIFETIME = re.compile(r" ?\bRMP_(?:LIFETIMEBOUND(?:_VIEW)?|LIFETIME_CAPTURED|POINTER)\b")
 # Scopes inside scopes, at most: every level is a recursion of scope() and of
 # Entity.walk(), and Python stops at a thousand frames with a RecursionError
 # -- a traceback, where a header this deep should be a ParseError. The
@@ -745,4 +748,6 @@ def _join(q: str, name: str) -> str:
 
 
 def read_header(path: str, text: str) -> Entity:
+    if not path.endswith("/config.h"):  # which defines them
+        text = LIFETIME.sub("", text)
     return HeaderReader(path, text).read()
