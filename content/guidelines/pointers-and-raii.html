@@ -145,7 +145,7 @@ rmp::behavior::Health *health_of(rmp::Object &amp;object) {
 auto &amp;player = spawn({ .size = { 26, 26 } });
 player.add&lt;rmp::behavior::Health&gt;({ .hp = 3 });
 
-if (auto health = player.get&lt;rmp::behavior::Health&gt;()) health-&gt;heal(1);
+if (const auto health = player.get&lt;rmp::behavior::Health&gt;()) health-&gt;heal(1);
 </pre>
 
 <p data-fw-grep="include/rmp/object.h::// REACHING INTO AN EMPTY ONE is a mistake in the game, and is said once, per\n// type: \* and -&gt; then reach a stand-in">Reaching
@@ -194,6 +194,75 @@ template &lt;class T&gt; class Ref;
 Ref&lt;Object&gt; find(std::string_view name);
 } // namespace rmp
 </pre>
+
+<h2 id="lifetimes">Whose a view is</h2>
+
+<p data-fw-grep="include/rmp/config.h::// They are attributes: the code that is generated is the same with them and\n// without, and each one is empty where the compiler has nothing to read it with">A
+reference, a <code>std::string_view</code>, a <code>std::span</code> and an
+<code>rmp::Ref</code> all look into something else, and are good for as long as that something is.
+Nothing in the type says what it is. The function that hands one back knows, and says so with an
+attribute, <a href="ref:RMP_LIFETIMEBOUND"><code>RMP_LIFETIMEBOUND</code></a>: on the parameter it
+looks into, or after a method's parentheses for the object it is called on. It is in
+<code>rmp/config.h</code>, which every <code>rmp/</code> header brings, it changes nothing in the
+program, and it is empty for a compiler that has no such thing.</p>
+
+<pre data-lang="cpp" data-harness="toplevel" data-given="#include &lt;string&gt;
+#include &lt;vector&gt;
+#include &lt;algorithm&gt;">
+struct Item {
+    std::string name;
+    int price = 0;
+};
+
+const Item &amp;best(const std::vector&lt;Item&gt; &amp;bag RMP_LIFETIMEBOUND) {
+    return *std::ranges::max_element(bag, {}, &amp;Item::price);
+}
+</pre>
+
+<p>From then on the compiler reads every call. This one keeps an item of a bag that nobody
+kept:</p>
+
+<pre data-lang="cpp" data-harness="function" data-given="#include &lt;string&gt;
+#include &lt;vector&gt;
+struct Item { std::string name; int price = 0; };
+const Item &amp;best(const std::vector&lt;Item&gt; &amp;bag RMP_LIFETIMEBOUND);
+std::vector&lt;Item&gt; open_chest();" data-expect="lint" data-check="clang-diagnostic-dangling">
+const Item &amp;prize = best(open_chest());
+DrawText(prize.name.c_str(), 10, 10, 20, GOLD);
+</pre>
+
+<pre data-lang="cpp" data-harness="function" data-given="#include &lt;string&gt;
+#include &lt;vector&gt;
+struct Item { std::string name; int price = 0; };
+const Item &amp;best(const std::vector&lt;Item&gt; &amp;bag RMP_LIFETIMEBOUND);
+std::vector&lt;Item&gt; open_chest();">
+const std::vector&lt;Item&gt; chest = open_chest();
+const Item &amp;prize = best(chest);
+DrawText(prize.name.c_str(), 10, 10, 20, GOLD);
+</pre>
+
+<p data-fw-grep="CMakeLists.txt::#   Clang 23 on  the same analysis, an ordinary warning with another name\.">The
+framework's own functions say it, so a game has these warnings without writing an attribute: in a
+debug build with Clang, and in an editor that runs clangd. Clang sees more the newer it is, and
+from 23 it follows a view through the whole function; gcc has no such attribute, and warns only
+about what it can see inside one.
+<span data-fw-grep=".clangd::    - &quot;-Wlifetime-safety&quot;">The <code>.clangd</code> of a game asks for all of it, whatever compiler
+builds the game.</span></p>
+
+<p data-fw-grep="include/rmp/config.h::// The same, for a parameter that is itself a view and is taken by value --">There
+are three more for the cases that are not a plain parameter:
+<a href="ref:RMP_LIFETIMEBOUND_VIEW"><code>RMP_LIFETIMEBOUND_VIEW</code></a> on one that is itself
+a view, taken by value;
+<a href="ref:RMP_LIFETIME_CAPTURED"><code>RMP_LIFETIME_CAPTURED</code></a> on one that the object
+keeps, as <code>Dialogue::bind()</code> keeps a game's variable; and
+<a href="ref:RMP_POINTER"><code>RMP_POINTER</code></a> on a class that only points at what it was
+made from.</p>
+
+<p data-fw-grep="tools/lint_debt.py::-Wlifetime-safety-suggestions">In the framework nobody has to
+remember. clang-tidy follows every function of <code>src/rmp</code>, asks for the attribute where
+one hands back a view of its argument and does not say so, and refuses one that is not true;
+<code>rmp test lifetimes</code> compiles a file of the mistakes a game makes, and holds each
+compiler on the machine to how many of them it says.</p>
 
 <h2 id="allowed">Where a pointer is allowed</h2>
 
@@ -333,6 +402,7 @@ rmp::ui::panel([&amp;] {
 <tr><td>No raw pointer and no C string in a declaration a game can name</td><td><code>tools/pointer_check.py</code>, <code>rmp test pointers</code>, against <code>tools/pointer_ratchet.txt</code></td><td>the declarations in <code>include/rmp/</code></td></tr>
 <tr><td>No raw pointer anywhere else</td><td><code>custom-rmp-raw-pointer</code>, a query of the framework's <code>.clang-tidy</code>; <code>rmp lint</code>, against <code>tools/lint_debt.txt</code></td><td><code>src/</code>, <code>tests/</code>, <code>examples/</code>, and the bodies of the headers' inline functions</td></tr>
 <tr><td>A <code>std::optional</code> is asked before it is read</td><td><code>bugprone-unchecked-optional-access</code>; <code>rmp lint</code></td><td><code>src/</code>, <code>tests/</code>, <code>examples/</code></td></tr>
+<tr><td>A function that hands back a view says whose it is, and nothing is kept longer than what it looks into</td><td><code>clang-diagnostic-lifetime-safety*</code> and <code>clang-diagnostic-dangling*</code>; <code>rmp lint</code></td><td><code>src/</code>, <code>tests/</code>, <code>examples/</code>; the attribute itself, in <code>src/rmp/</code></td></tr>
 <tr><td>No <code>new</code>, <code>delete</code>, <code>malloc</code> or <code>free</code></td><td><code>tools/ownership_check.sh</code> O1, <code>rmp test ownership</code></td><td><code>include/rmp/</code> and <code>src/rmp/</code></td></tr>
 <tr><td>The same, as clang-tidy sees it</td><td><code>cppcoreguidelines-owning-memory</code> and <code>cppcoreguidelines-no-malloc</code>; <code>rmp lint</code></td><td><code>src/</code>, <code>tests/</code>, <code>examples/</code></td></tr>
 <tr><td>raylib's <code>Load*</code> and <code>Unload*</code> only in the files that own what they make</td><td><code>tools/ownership_check.sh</code> O2, <code>rmp test ownership</code></td><td><code>include/rmp/</code>, <code>src/rmp/</code> and the examples' C++</td></tr>

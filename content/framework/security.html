@@ -454,20 +454,33 @@ system headers so that their warnings do not bury ours. MSVC keeps its own defau
 one an error: the framework's unit tests, its lint job and the gcc run pass it. A game is never
 made to, because a newer compiler on its author's machine must not stop a build that worked the
 day before.</dd>
-<dt data-fw-grep="CMakeLists.txt::set\(RMP_LIFETIME_FLAGS &quot;&quot;\)[\s\S]*?VERSION_GREATER_EQUAL 22[\s\S]*?\{ int local = 3; p = &amp;local; \} return \*p;">Lifetimes</dt>
-<dd>Every target of ours asks the compiler for each warning it has about a pointer, a reference
-or a view that outlives what it points at — Clang's <code>-Wdangling</code> family and
-<code>-Wreturn-stack-address</code>, gcc's <code>-Wdangling-pointer=2</code> and
-<code>-Wdangling-reference</code> — each one only after the compiler is seen to accept it, so no
-other compiler is left out. From Clang 22 it also asks for Clang's experimental lifetime safety
-analysis, which follows a pointer through assignments and scopes where <code>-Wdangling</code>
-looks at one expression; an older Clang is not asked, and a newer one only once a probe shows the
-analysis catching a pointer to a local that went out of scope. Under <code>RMP_WERROR</code> they
-are errors like every other warning.
-<span data-fw-grep="tools/lint_debt.py::^LIFETIME_SAFETY_FROM = 22$">The
-image compiles with Clang 18, which does not have the analysis, but its clang-tidy is 22, so
-<code>rmp lint</code> runs it over the whole framework on every push, and what it finds is
-fixed.</span></dd>
+<dt data-fw-grep="CMakeLists.txt::VERSION_GREATER_EQUAL 23\)\s+set\(_analysis -Wlifetime-safety -Wno-lifetime-safety-invalidation\)\s+elseif\(CMAKE_CXX_COMPILER_VERSION VERSION_GREATER_EQUAL 22\)">Lifetimes</dt>
+<dd>A function of the framework that hands back a view, a reference or a <code>Ref</code> says in its
+declaration whose it is, and the compiler then warns at the call that keeps one longer than what it
+looks into: <a href="/guidelines/pointers-and-raii.html#lifetimes">Whose a view is</a>. Every target
+of ours, and every game, asks its compiler for each warning it has about it — Clang's
+<code>-Wdangling</code> family, gcc's <code>-Wdangling-pointer=2</code> and
+<code>-Wdangling-reference</code>, and from Clang 22 the analysis that follows a pointer through
+assignments and scopes, once one small program shows it catching a pointer to a local that went out
+of scope. Under <code>RMP_WERROR</code> they are errors like every other warning.
+<span data-fw-grep="tools/lint_debt.py::-Wlifetime-safety-suggestions">The image compiles with Clang
+18, which has only the first of these, but its clang-tidy is 23: <code>rmp lint</code> runs the
+analysis over the whole framework on every push, fails a function that does not say whose what it
+hands back is, and one that says it and is wrong.</span></dd>
+<dt data-fw-grep="tools/bits32_check.sh::# The web and armv7 Android have 32-bit pointers and a 32-bit std::size_t">32
+bits</dt>
+<dd>The web and armv7 Android have 32-bit sizes, and every machine a test ran on had 64.
+<code>rmp test bits32</code> builds every test, and every input ever committed for a fuzz target, as a
+32-bit program under the sanitizers, on every push. It exists because a count read from a compiled
+dialogue, times the size of an item, overflowed there and nowhere else: a file of a few bytes made
+the reader ask for hundreds of millions of items.</dd>
+<dt data-fw-grep="tools/prove.py::A test asks about the inputs somebody thought of, and a fuzzer about those it came\nupon\. A proof asks about all of them">Proofs</dt>
+<dd>What reads a file somebody else wrote, and what computes an index, a size or a number to
+convert, is proved where it can be: <code>rmp test prove</code> hands the framework's own functions to
+ESBMC, a bounded model checker, which looks for an input that reads past an end, overflows,
+divides by zero, converts a number that does not fit or breaks a claim written beside it — among all
+of them, not among some. <a href="/framework/testing.html#proofs">Testing</a> says what that
+covers and what it does not.</dd>
 <dt data-fw-grep="tools/pointer_check.py::No raw pointer and no C string in a declaration a game can name\.">No
 raw pointer in the API</dt>
 <dd><code>rmp test pointers</code> has clang read every public header and fails on a raw pointer

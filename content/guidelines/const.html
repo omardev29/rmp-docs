@@ -81,7 +81,7 @@ private:
 
 <h2 id="parameters">A parameter's copy, in the definition</h2>
 
-<p data-fw-grep=".clang-tidy::#                                by-value parameter is the same rule, in the\n#                                definition only -- clang-tidy 22 does not\n#                                look at parameters, and\n#                                readability-avoid-const-params-in-decls keeps\n#                                the const out of the declaration\.">A
+<p data-fw-grep=".clang-tidy::#                                by-value parameter is the same rule, in the\n#                                definition only -- clang-tidy looks at one\n#                                that is a reference and not at a value, and\n#                                readability-avoid-const-params-in-decls keeps\n#                                the const out of the declaration\.">A
 parameter taken by value is a local of the function, and the same rule holds for it: when the
 function does not change it, it is <code>const</code>. But only where the function is defined.
 In a declaration that <code>const</code> means nothing to the caller, who hands over a copy either

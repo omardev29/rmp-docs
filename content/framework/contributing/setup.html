@@ -28,7 +28,7 @@ sanitizer runtimes.</strong> Every debug build of the framework runs under Addre
 UndefinedBehaviorSanitizer. GCC's come with most distributions; Clang's are compiler-rt, a package
 of its own. Without them a debug build goes on unsanitized and says so in a CMake warning, which
 on the framework is a reason to stop, not to read past.</li>
-<li><strong>clang-format and clang-tidy 22.1.8</strong>, exactly: <a href="#clang-tools">below</a>.</li>
+<li><strong>clang-format and clang-tidy 23.1.8</strong>, exactly: <a href="#clang-tools">below</a>.</li>
 <li><strong>Hypothesis</strong>, for the Python property tests: <a href="#clang-tools">below</a>,
 in the same place.</li>
 <li><strong>gh</strong>, GitHub's command line, signed in: <code>rmp push</code> asks it whether a
@@ -84,8 +84,8 @@ git pull --ff-only
 
 <h2 id="clang-tools">clang-format, clang-tidy and Hypothesis</h2>
 
-<p data-fw-grep="thirdparty/FROZEN_VERSIONS.md::clang_format              22\.1\.8\nclang_tidy                22\.1\.8">The
-framework pins clang-format and clang-tidy to 22.1.8 in <code>thirdparty/FROZEN_VERSIONS.md</code>.
+<p data-fw-grep="thirdparty/FROZEN_VERSIONS.md::clang_format              23\.1\.8\nclang_tidy                23\.1\.8">The
+framework pins clang-format and clang-tidy to 23.1.8 in <code>thirdparty/FROZEN_VERSIONS.md</code>.
 The version matters: a clang-format one minor version away reformats files that were already
 right, and every diff becomes noise; a clang-tidy of another version reports other things. The
 build image installs both from PyPI, and a laptop can do the same, in a virtual environment of its
@@ -93,7 +93,7 @@ own, together with the Hypothesis the image carries:</p>
 
 <pre data-lang="shell">
 python3 -m venv ~/.venvs/rmp-dev
-~/.venvs/rmp-dev/bin/pip install clang-format==22.1.8 clang-tidy==22.1.8 hypothesis==6.168.5
+~/.venvs/rmp-dev/bin/pip install clang-format==23.1.8 clang-tidy==23.1.8 hypothesis==6.168.5
 export PATH="$HOME/.venvs/rmp-dev/bin:$PATH"
 </pre>
 
@@ -201,6 +201,8 @@ it:</p>
 <tr><td>Coverage, <code>rmp test coverage</code></td><td>held to <code>tools/coverage_floor.txt</code> and <code>tools/untested_api.txt</code></td><td>measured and printed, with a Clang that has compiler-rt and the llvm tools of its own release; without them it fails rather than measure nothing</td></tr>
 <tr><td>The cost of each public header, <code>rmp test cost</code></td><td>held to <code>tools/header_budget.txt</code></td><td>a header with no line, or a line for a header that is gone, fails; the sizes are only reported</td></tr>
 <tr><td>Mutation testing, <code>rmp test mutation</code></td><td>Mull and mutmut, against every floor</td><td>fails: Mull, built for the image's LLVM, and mutmut are only there</td></tr>
+<tr data-fw-grep="tools/prove.py::Exit: 0 clean, or no esbmc here, which it says -- RMP_REQUIRE_ESBMC=1, as CI sets it"><td>The proofs, <code>rmp test prove</code></td><td>ESBMC, on every one</td><td>says there is no ESBMC and passes; with one on <code>PATH</code> of the version the image has, the same</td></tr>
+<tr data-fw-grep="tools/bits32_check.sh::RMP_REQUIRE_BITS32=1, which CI sets, makes that a failure\."><td>The tests in 32 bits, <code>rmp test bits32</code></td><td>Clang and its 32-bit sanitizers</td><td>the same with the 32-bit C and C++ libraries, <code>g++-multilib</code> on Debian and Ubuntu; without them it says so and passes</td></tr>
 <tr><td>Fuzzing, <code>rmp test fuzz</code></td><td>libFuzzer</td><td>libFuzzer where Clang has compiler-rt; otherwise every input replayed, without fuzzing</td></tr>
 <tr><td>The pinned versions, <code>rmp test config</code></td><td>also against the image's own manifest</td><td>against the files that use them</td></tr>
 </tbody>

@@ -54,7 +54,7 @@ and in a game made with <code>rmp new</code>:</p>
 <tr><td><a href="/guidelines/macros.html">Macros</a>: only for what a function cannot do, named <code>RMP_</code></td><td><code>cppcoreguidelines-macro-usage</code>, <code>readability-identifier-naming</code>; <code>tools/naming_check.sh</code> <code>R5</code> <code>R6</code> <code>R7</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/google.html#agreement">Where Google's guide and these agree</a>: no unnamed namespace or global using-declaration in a header, no overloaded unary <code>&amp;</code>, no <code>TODO</code></td><td><code>google-build-namespaces</code>, <code>google-global-names-in-headers</code>, <code>google-runtime-operator</code>, <code>google-build-explicit-make-pair</code>; <code>tools/style_check.sh</code> <code>S3</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td>No finding of a second analyser, and a reason beside every suppression</td><td><code>tools/cppcheck_check.sh</code></td><td>yes: <code>src/rmp/</code> and the demo game's own code</td><td>no</td><td>yes: its own <code>src/</code> and <code>tests/game/</code>, never the framework's copy</td></tr>
-<tr><td>No pointer, reference or view that outlives what it points at</td><td><code>clang-diagnostic-dangling*</code>, <code>clang-diagnostic-return-stack-address</code>, <code>clang-diagnostic-experimental-lifetime-safety*</code> (Clang 22's lifetime safety analysis, in clang-tidy); <code>-Wdangling</code> and its family, <code>-Wdangling-pointer=2</code>, <code>-Wdangling-reference</code>, each where the compiler has it</td><td>yes, as errors in the framework's checks</td><td>yes</td><td>yes, as the compiler's warnings</td></tr>
+<tr><td>No pointer, reference or view that outlives what it points at</td><td><code>clang-diagnostic-dangling*</code>, <code>clang-diagnostic-return-stack-address</code>, <code>clang-diagnostic-lifetime-safety*</code> (Clang's lifetime safety analysis, in clang-tidy; <code>clang-diagnostic-experimental-lifetime-safety*</code> in 22); <code>-Wdangling</code> and its family, <code>-Wdangling-pointer=2</code>, <code>-Wdangling-reference</code>, each where the compiler has it</td><td>yes, as errors in the framework's checks</td><td>yes</td><td>yes, as the compiler's warnings</td></tr>
 <tr><td>Warnings on the code we write</td><td><code>-Wall</code> <code>-Wextra</code></td><td>yes, as errors in the framework's own checks</td><td>yes</td><td>yes, as warnings</td></tr>
 </tbody>
 </table>
@@ -149,9 +149,9 @@ clang-tidy -p build/lint --experimental-custom-checks --warnings-as-errors='*' \
 the one of the framework <code>rmp</code> runs from: the clone <code>rmp install</code> made, in
 <code>~/.local/share/rmp</code> on Linux and macOS<span data-fw-grep="tools/install.ps1::\$dest = Join-Path \$env:LOCALAPPDATA 'rmp'">
 and in <code>%LOCALAPPDATA%\rmp</code> on Windows</span>.</li>
-<li data-fw-grep="thirdparty/FROZEN_VERSIONS.md::clang_tidy\s+22\.1\.8"><code>--experimental-custom-checks</code>
+<li data-fw-grep="thirdparty/FROZEN_VERSIONS.md::clang_tidy\s+23\.1\.8"><code>--experimental-custom-checks</code>
 runs the two queries of the framework's own, the raw pointer and the constant in a header; without
-it clang-tidy skips them and says nothing. The framework pins clang-tidy 22.1.8, in
+it clang-tidy skips them and says nothing. The framework pins clang-tidy 23.1.8, in
 <code>thirdparty/FROZEN_VERSIONS.md</code>, and its file is written for that one.</li>
 <li data-fw-grep=".clang-tidy::WarningsAsErrors: ''"><code>--warnings-as-errors='*'</code> makes a finding fail the run, which is what a check is
 for. The framework's file says <code>WarningsAsErrors: ''</code> because <code>rmp lint</code>

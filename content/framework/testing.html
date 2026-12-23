@@ -487,6 +487,63 @@ vendored code, never the framework's. <code>tests/sanitize_test.cpp</code> holds
 arrangement to what it promises: it runs a small program that leaks, overflows a buffer and
 overflows an integer on request, and each one has to be reported.</p>
 
+<h2 id="bits32">The same tests, in 32 bits</h2>
+
+<p data-fw-grep="tools/bits32_check.sh::run unit_test [^\n]*\n[\s\S]*?run property_test [^\n]*\nrun game_test [^\n]*\nrun ui_layout_test">A
+pointer and a <code>std::size_t</code> have 32 bits on the web and on armv7 Android, and 64 on every
+machine the tests ran on. <code>rmp test bits32</code> builds the unit tests, the properties, the
+demo game's tests, the layout test and every fuzz target as a 32-bit program, under
+AddressSanitizer and UndefinedBehaviorSanitizer, and runs all of it, every committed fuzz input
+included. x86's 32 bits stand in for theirs, because the machine that builds can run them; the
+arithmetic is SSE's, which rounds as they do. It needs the 32-bit C and C++ libraries, says so where
+they are not, and cannot skip in CI.</p>
+
+<h2 id="proofs">Proofs</h2>
+
+<p data-fw-grep="tools/prove.py::A test asks about the inputs somebody thought of, and a fuzzer about those it came\nupon\. A proof asks about all of them">A
+test asks about the inputs somebody thought of, and a fuzzer about those it came upon.
+<code>rmp test prove</code> asks about all of them: <a href="https://github.com/esbmc/esbmc">ESBMC</a>
+turns a function of the framework into a formula, and a solver either says that no input breaks it or
+hands over the one that does. A proof is a small function of <code>tests/prove/</code> over the
+framework's own source:</p>
+
+<pre data-lang="cpp" data-harness="toplevel" data-given="template &lt;class T&gt; T any();
+template &lt;class T&gt; T any_of(T lowest, T highest);
+#define RMP_HOLDS(condition, what) (void)(condition)
+int clamp_page(int asked, int pages);">
+// PROVES src/rmp/ui/book.cpp: clamp_page
+// BREAKS src/rmp/ui/book.cpp: `if (asked &gt;= pages)` -&gt; `if (asked &gt; pages)`
+void prove_a_page_is_one_of_the_book() {
+    const int pages = any_of(1, 1000);
+    const int page = clamp_page(any&lt;int&gt;(), pages); // every int there is
+    RMP_HOLDS(page &gt;= 0 &amp;&amp; page &lt; pages, "a page of the book");
+}
+</pre>
+
+<p data-fw-grep="tests/prove/prove.h::Beside what it says itself, every proof is of all of these, in every line it reaches: no index\s+// past the end, no null or freed pointer followed, no signed overflow, no division by zero">Beside
+what it claims, each proof is that nothing it reaches is undefined: no index past an end, no freed
+pointer followed, no signed overflow, no division by zero, no number converted to a type that does
+not hold it. Each is asked on 64 and on 32 bits.</p>
+
+<p data-fw-grep="tools/prove.py::a claim that\s+holds of broken code too says nothing">A proof can also be of nothing: its
+assumptions may contradict each other, or its claim may hold whatever the code does. So each one
+names a mistake somebody could make in the code it is about, and has to fail once that mistake is
+planted. <span data-fw-grep="tools/prove.py::# A function a proof reaches and has no code of">One that goes
+through a function whose code it does not have fails too, and so does one whose loops or containers
+outgrow the model.</span></p>
+
+<p data-fw-grep="tests/prove/not_proved.txt::# The files of the framework with code in them that no proof is about, and why\. The list\n# only shrinks">What
+is proved is what computes: the readers of a pack, of an Aseprite file and of a compiled dialogue,
+the cells of a map and of the collision grid, the numbers of a save and of a script, the camera, the
+input's thresholds, the colours and the places of the interface, the texture that is unloaded once
+with its last handle. What walks a whole scene is too much for a solver, and what talks to the
+machine is not a formula: <code>tests/prove/not_proved.txt</code> lists every file with no proof and
+says why, and the list only shrinks.</p>
+
+<p data-fw-grep="tests/prove_std_test.cpp::the same random calls on both, and the same answers\.">The proofs
+run on a C++ library written for them, because a solver does not end with a real one, and a test
+holds it to the real one, call for call.</p>
+
 <h2 id="coverage">What the tests reach</h2>
 
 <p data-fw-grep="tools/coverage_check.sh::cmake --build &quot;\$BUILD&quot; --target unit_test ui_layout_test input_play">A
@@ -560,6 +617,9 @@ a mistake that could be described precisely enough for a machine to reject it:</
 <tr><td><code>style</code></td><td>a rule of the style guide that clang-tidy cannot see is broken in any branch of any <code>#if</code>: a C cast, <code>NULL</code>, a <code>TODO</code>, something newer than the oldest compiler a game is built with, a user-defined literal, <code>i++</code> where <code>++i</code> says the same</td></tr>
 <tr><td><code>ownership</code></td><td>the framework allocates or frees memory by hand, or calls a raylib <code>Load*</code> or <code>Unload*</code> outside the file that owns what it makes</td></tr>
 <tr><td><code>pointers</code></td><td>a declaration a game can name has a raw pointer or a C string in it — <a href="/guidelines/pointers-and-raii.html#instead">Pointers and RAII</a> says what goes there instead</td></tr>
+<tr><td><code>lifetimes</code></td><td>a compiler here says fewer of the mistakes in <code>tests/fixtures/lifetimes/</code> than it can — each a view, a reference or a <code>Ref</code> kept longer than what it looks into — or says anything about the same calls done well</td></tr>
+<tr><td><code>raylib-check</code></td><td>one of the rules of <a href="/manual/basics/configuration.html#check-raylib"><code>[dev] check_raylib</code></a> is broken in a small program and not said, or a correct program hears something</td></tr>
+<tr><td><code>proofs</code></td><td>a <a href="#proofs">proof</a> names a function that is gone or a mistake that no longer fits the code, or a file of the framework has neither a proof nor a reason</td></tr>
 <tr><td><code>cppcheck</code></td><td>cppcheck, a second static analyser with its own reading of the code, finds anything in <code>src/rmp</code>, or a suppression of one has no reason or no longer matches anything</td></tr>
 <tr><td><code>casts</code></td><td>a function in raylib is cast to another function type and called through it: raylib's RGFW backend did that with its key callback, and a sanitized RGFW game stopped at its first key</td></tr>
 <tr><td><code>headers</code></td><td>a public header does not compile on its own, or lacks the <code>.toml</code> values</td></tr>
@@ -581,8 +641,10 @@ summary <code>rmp help test</code> prints for each.</p>
 the two that record a golden, and the one that takes hours — in its <code>lint</code> job, or in a
 job of its own: <code>examples</code>, which builds and boots every example, <code>e2e</code>, which
 plays the ones with a script — the two halves of <code>rmp test examples</code> —
-<code>coverage</code>, which measures what the tests reach, and <code>deep</code>, the short runs
-of the deep tests:
+<code>coverage</code>, which measures what the tests reach,
+<span data-fw-grep=".github/workflows/ci.yml::  bits32:\n    needs: config\n[\s\S]*?run: \./rmp ci bits32\n[\s\S]*?  prove:\n    needs: config\n[\s\S]*?part: \[0, 1, 2, 3\]"><code>bits32</code>,
+<a href="#bits32">the tests in 32 bits</a>, <code>prove</code>, <a href="#proofs">the proofs</a>, on
+four runners,</span> and <code>deep</code>, the short runs of the deep tests:
 <span data-fw-grep="tools/rmp.py::Stage\(&quot;property&quot;, &quot;properties: RapidCheck on the C\+\+, Hypothesis on the Python&quot;,[\s\S]*?Stage\(&quot;fuzz&quot;, &quot;every fuzz target built, and every committed input replayed&quot;,">the
 properties of <code>rmp test property</code>, RapidCheck's at a fixed seed and Hypothesis's
 derandomized; <code>rmp test fuzz</code>, every input committed for a fuzz target replayed under
@@ -592,7 +654,7 @@ one that takes hours is <code>rmp test mutation</code>, Mull over the C++ and mu
 Python, each module against a floor that only rises,</span>
 <span data-fw-grep=".github/workflows/deep.yml::#   every Sunday every mutation module, one job each: Mull over the C\+\+,\n#                mutmut over the Python, against tests/mutation/floors/\.">which
 <code>.github/workflows/deep.yml</code> runs every Sunday, a job a module.</span>
-<span data-fw-grep="tests/rmp_test.py::    JOBS = \{\n        &quot;examples&quot;: &quot;examples&quot;,[^\n]*\n        &quot;coverage&quot;: &quot;coverage&quot;,[^\n]*\n(?:        #[^\n]*\n)*        &quot;sanitize&quot;: &quot;deep&quot;,\n        &quot;property&quot;: &quot;deep&quot;,\n        &quot;fuzz&quot;: &quot;deep&quot;,\n(?:        #[^\n]*\n)*        &quot;mutation&quot;: &quot;deep\.yml/mutation&quot;,\n    \}\n[\s\S]*?STEP_JOBS = \{[\s\S]*?&quot;tools/examples_build\.sh e2e&quot;: &quot;e2e&quot;,[\s\S]*?NOT_A_CHECK = \{&quot;render-update&quot;[^}]*&quot;e2e-update&quot;">A
+<span data-fw-grep="tests/rmp_test.py::    JOBS = \{\n        &quot;examples&quot;: &quot;examples&quot;,[^\n]*\n        &quot;coverage&quot;: &quot;coverage&quot;,[^\n]*\n(?:        #[^\n]*\n)*        &quot;sanitize&quot;: &quot;deep&quot;,\n        &quot;property&quot;: &quot;deep&quot;,\n        &quot;fuzz&quot;: &quot;deep&quot;,\n(?:        #[^\n]*\n)*        &quot;bits32&quot;: &quot;bits32&quot;,\n        &quot;prove&quot;: &quot;prove&quot;,\n(?:        #[^\n]*\n)*        &quot;mutation&quot;: &quot;deep\.yml/mutation&quot;,\n    \}\n[\s\S]*?STEP_JOBS = \{[\s\S]*?&quot;tools/examples_build\.sh e2e&quot;: &quot;e2e&quot;,[\s\S]*?NOT_A_CHECK = \{&quot;render-update&quot;[^}]*&quot;e2e-update&quot;">A
 test of the command checks each stage, and each half of one, against the job that runs it.</span>
 <span data-fw-grep=".github/workflows/ci.yml::  perf:\n    needs: config\n    if: needs\.config\.outputs\.framework == 'true'[\s\S]*?group: \[0, 1, 2, 3, 4, 5, 6, 7\][\s\S]*?run: \./rmp ci perf \$\{\{ matrix\.group \}\}">The
 performance budget, <code>rmp ci perf</code>, is the <code>perf</code> job's: eight runners, a
@@ -622,8 +684,8 @@ against the commit, and builds the fast lane: Linux x64, the web, Android and Wi
 release tag builds every target, and so can a run started by hand.
 <span data-fw-grep=".github/workflows/ci.yml::  release:\n    needs: \[config, lint, tidy, examples, e2e, rmp_new, coverage, deep, docs,">A
 release of the framework waits for all of it: clang-tidy, the examples and their scripts, the new
-game, the coverage, the short runs of the deep tests and the documentation as well as every
-platform.</span> The Linux jobs run
+game, the coverage, the tests in 32 bits, the proofs, the short runs of the deep tests and the
+documentation as well as every platform.</span> The Linux jobs run
 inside a build image pinned by digest, with every compiler and tool already in it, so a build does
 not depend on a download succeeding.</p>
 

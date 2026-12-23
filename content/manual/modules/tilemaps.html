@@ -166,7 +166,7 @@ private:
 };
 </pre>
 
-<p data-fw-grep="include/rmp/tilemap.h::// Views of the parsed map, each followed by a NUL: valid while it is loaded\.\s+\[\[nodiscard\]\] std::string_view level\(\) const;\s+\[\[nodiscard\]\] std::string_view neighbour_at\(Vector2 world_position\) const;">Both
+<p data-fw-grep="include/rmp/tilemap.h::// Views of the parsed map, each followed by a NUL: valid while it is loaded\.\s+\[\[nodiscard\]\] std::string_view level\(\) const RMP_LIFETIMEBOUND;\s+\[\[nodiscard\]\] std::string_view\s+neighbour_at\(Vector2 world_position\) const RMP_LIFETIMEBOUND;">Both
 answers are <code>std::string_view</code>s of the map's own text, good while the map is loaded,
 which is why the next scene is handed a <code>std::string</code> of the name: by the time it
 loads, this map is gone. <a href="ref:rmp::Tilemap::level"><code>level()</code></a> is the

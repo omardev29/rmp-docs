@@ -58,6 +58,7 @@ allow = [
   "https://www.raylib.com/",
   "https://github.com/raysan5/",
   "https://github.com/nicbarker/clay",
+  "https://github.com/esbmc/esbmc",
   "https://www.python.org/downloads/",
   "https://cmake.org/",
   "https://ldtk.io",
