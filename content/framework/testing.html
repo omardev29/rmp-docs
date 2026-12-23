@@ -750,7 +750,10 @@ loaded and a frame drawn, and exit with status 0.</dd>
 a sanitizer: with one listed, a report fails the stage the way it does in the framework. See
 <a href="/manual/basics/configuration.html#sanitizers">Configuration</a>.</p>
 
-<p>A game's CI runs the same stages in its own <code>lint</code> job, and builds its targets the
+<p>That is whether the game works. What is wrong in its code, on a path nobody has played yet, is
+<a href="/manual/help/analyze.html"><code>rmp analyze</code></a>'s to say.</p>
+
+<p>A game's CI runs the same stages, and <code>rmp analyze</code>, in its own <code>lint</code> job, and builds its targets the
 way the framework's does. The framework's own tests stay with the framework: they test the
 framework, and a game is built on one that has passed them.</p>
 

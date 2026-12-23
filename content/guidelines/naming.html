@@ -74,11 +74,12 @@ below is shown with what its tool prints about it:</p>
 </tbody>
 </table>
 
-<p data-fw-grep="tools/rmp.py::&quot;\.clang-tidy&quot;: &quot;the framework's lint rules, run by its own tidy job&quot;">A
-game made with <code>rmp new</code> gets none of the three: the framework's <code>.clang-tidy</code>
-and <code>tools/naming_check.sh</code> stay in the framework, and a game has the first two, which come with that file, only if it
-<a href="/guidelines/index.html#switching-on-clang-tidy">switches the framework's clang-tidy on</a>. The table is still the one to follow, because a game's code
-sits next to the framework's names in every line it writes. <a href="/guidelines/enforcement.html">What
+<p data-fw-grep="tools/game.clang-tidy::readability-identifier-naming          your names are yours\.">How
+a game spells its names is up to it: of the three, <a href="/manual/help/analyze.html"><code>rmp analyze</code></a>
+asks only the second, and a game that wants the first
+<a href="/guidelines/index.html#your-clang-tidy">adds it to its own <code>.clang-tidy</code></a>. The
+table is still the one to follow, because a game's code sits next to the framework's names in every
+line it writes. <a href="/guidelines/enforcement.html">What
 checks what</a> has every rule of these pages in one table.</p>
 
 <h2 id="why">The reasons, and the mistakes</h2>

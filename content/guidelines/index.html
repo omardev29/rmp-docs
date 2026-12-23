@@ -45,16 +45,16 @@ and in a game made with <code>rmp new</code>:</p>
 <table data-enforcement>
 <thead><tr><th>Rules</th><th>Checked by</th><th>Framework</th><th>Examples</th><th>A game</th></tr></thead>
 <tbody>
-<tr><td><a href="/guidelines/naming.html">Naming</a>: one spelling per kind, no prefix, no name hiding another, no constant named like a macro, no retired name</td><td><code>readability-identifier-naming</code>, <code>clang-diagnostic-shadow</code>; <code>tools/naming_check.sh</code>, rules R1 to R8, in every branch of every <code>#if</code></td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td><a href="/guidelines/naming.html">Naming</a>: one spelling per kind, no prefix, no name hiding another, no constant named like a macro, no retired name</td><td><code>readability-identifier-naming</code>, <code>clang-diagnostic-shadow</code>; <code>tools/naming_check.sh</code>, rules R1 to R8, in every branch of every <code>#if</code></td><td>yes</td><td>yes</td><td>only <code>clang-diagnostic-shadow</code></td></tr>
 <tr><td><a href="/guidelines/formatting.html">Formatting</a>: 4 spaces, 90 columns, no alignment, <code>char *p</code>, <code>{ 1, 2 }</code></td><td><code>.clang-format</code>; <code>rmp fmt</code> applies it, <code>rmp fmt check</code> and <code>rmp test fmt</code> refuse a file it would change</td><td>yes</td><td>yes</td><td>yes: <code>rmp fmt</code> formats and <code>rmp fmt check</code> refuses, when the game runs them</td></tr>
-<tr><td><a href="/guidelines/const.html"><code>const</code></a>: on every local and method that changes nothing, not on a parameter in a declaration, <code>inline constexpr</code> in a header</td><td><code>misc-const-correctness</code>, <code>readability-make-member-function-const</code>, <code>readability-avoid-const-params-in-decls</code>, <code>performance-unnecessary-value-param</code>, <code>custom-rmp-header-constant</code></td><td>yes</td><td>yes, but for <code>readability-make-member-function-const</code> and <code>readability-avoid-const-params-in-decls</code></td><td>no</td></tr>
-<tr><td><a href="/guidelines/pointers-and-raii.html">Pointers and RAII</a>: no raw pointer, no C string a game can name, an optional asked before it is read, nothing owned by hand, raylib's resources loaded only by their owners</td><td><code>custom-rmp-raw-pointer</code>, <code>cppcoreguidelines-owning-memory</code>, <code>cppcoreguidelines-no-malloc</code>, <code>bugprone-unchecked-optional-access</code>; <code>tools/pointer_check.py</code>; <code>tools/ownership_check.sh</code> <code>O1</code> <code>O2</code></td><td>yes, with what <code>tools/lint_debt.txt</code> and <code>tools/pointer_ratchet.txt</code> still owe, and <code>tools/ownership_check.sh</code> in <code>include/rmp/</code> and <code>src/rmp/</code> only</td><td>yes, but for <code>tools/pointer_check.py</code> and <code>O1</code>, which read only the framework's own code, and with what <code>tools/lint_debt.txt</code> still owes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/strings.html">Strings</a>: a view in, a <code>std::string</code> out, never a view's <code>data()</code> to raylib, nothing newer than the oldest compiler</td><td><code>tools/pointer_check.py</code>, <code>custom-rmp-raw-pointer</code>, <code>bugprone-dangling-handle</code>, <code>bugprone-suspicious-stringview-data-usage</code>; <code>tools/style_check.sh</code> <code>S4</code> <code>S5</code></td><td>yes, but for <code>S4</code> in <code>tests/</code>, which build only on CI's compilers</td><td>yes, but for <code>tools/pointer_check.py</code>, which reads only <code>include/rmp/</code></td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html">Modern C++</a>: <code>std::array</code>, <code>static_cast</code>, <code>enum class</code>, <code>nullptr</code>, no varargs, <code>int</code>, <code>explicit</code>, <code>++i</code>, designated initialisers in order, C++20 as GCC 10.5 has it</td><td><code>modernize-avoid-c-arrays</code>, <code>modernize-avoid-c-style-cast</code>, <code>cppcoreguidelines-use-enum-class</code>, <code>modernize-use-nullptr</code>, <code>modernize-avoid-variadic-functions</code>, <code>google-runtime-int</code>, <code>google-runtime-float</code>, <code>google-explicit-constructor</code>, <code>cppcoreguidelines-special-member-functions</code>, <code>modernize-use-auto</code>, <code>modernize-use-using</code>, <code>modernize-use-std-numbers</code>, <code>google-build-using-namespace</code>, <code>google-default-arguments</code>; <code>tools/style_check.sh</code> <code>S1</code> <code>S2</code> <code>S4</code> <code>S5</code> <code>S6</code>; <code>-Werror=reorder-init-list</code></td><td>yes, but for <code>S4</code> in <code>tests/</code></td><td>yes, but for <code>modernize-use-auto</code></td><td>only the order of designated initialisers, which the compiler refuses</td></tr>
-<tr><td><a href="/guidelines/macros.html">Macros</a>: only for what a function cannot do, named <code>RMP_</code></td><td><code>cppcoreguidelines-macro-usage</code>, <code>readability-identifier-naming</code>; <code>tools/naming_check.sh</code> <code>R5</code> <code>R6</code> <code>R7</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/google.html#agreement">Where Google's guide and these agree</a>: no unnamed namespace or global using-declaration in a header, no overloaded unary <code>&amp;</code>, no <code>TODO</code></td><td><code>google-build-namespaces</code>, <code>google-global-names-in-headers</code>, <code>google-runtime-operator</code>, <code>google-build-explicit-make-pair</code>; <code>tools/style_check.sh</code> <code>S3</code></td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td><a href="/guidelines/const.html"><code>const</code></a>: on every local and method that changes nothing, not on a parameter in a declaration, <code>inline constexpr</code> in a header</td><td><code>misc-const-correctness</code>, <code>readability-make-member-function-const</code>, <code>readability-avoid-const-params-in-decls</code>, <code>performance-unnecessary-value-param</code>, <code>custom-rmp-header-constant</code></td><td>yes</td><td>yes, but for <code>readability-make-member-function-const</code> and <code>readability-avoid-const-params-in-decls</code></td><td>yes, but for <code>custom-rmp-header-constant</code></td></tr>
+<tr><td><a href="/guidelines/pointers-and-raii.html">Pointers and RAII</a>: no raw pointer, no C string a game can name, an optional asked before it is read, nothing owned by hand, raylib's resources loaded only by their owners</td><td><code>custom-rmp-raw-pointer</code>, <code>cppcoreguidelines-owning-memory</code>, <code>cppcoreguidelines-no-malloc</code>, <code>bugprone-unchecked-optional-access</code>; <code>tools/pointer_check.py</code>; <code>tools/ownership_check.sh</code> <code>O1</code> <code>O2</code></td><td>yes, with what <code>tools/lint_debt.txt</code> and <code>tools/pointer_ratchet.txt</code> still owe, and <code>tools/ownership_check.sh</code> in <code>include/rmp/</code> and <code>src/rmp/</code> only</td><td>yes, but for <code>tools/pointer_check.py</code> and <code>O1</code>, which read only the framework's own code, and with what <code>tools/lint_debt.txt</code> still owes</td><td>yes, but for <code>custom-rmp-raw-pointer</code>, <code>tools/pointer_check.py</code> and <code>tools/ownership_check.sh</code></td></tr>
+<tr><td><a href="/guidelines/strings.html">Strings</a>: a view in, a <code>std::string</code> out, never a view's <code>data()</code> to raylib, nothing newer than the oldest compiler</td><td><code>tools/pointer_check.py</code>, <code>custom-rmp-raw-pointer</code>, <code>bugprone-dangling-handle</code>, <code>bugprone-suspicious-stringview-data-usage</code>; <code>tools/style_check.sh</code> <code>S4</code> <code>S5</code></td><td>yes, but for <code>S4</code> in <code>tests/</code>, which build only on CI's compilers</td><td>yes, but for <code>tools/pointer_check.py</code>, which reads only <code>include/rmp/</code></td><td>only <code>bugprone-dangling-handle</code> and <code>bugprone-suspicious-stringview-data-usage</code></td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html">Modern C++</a>: <code>std::array</code>, <code>static_cast</code>, <code>enum class</code>, <code>nullptr</code>, no varargs, <code>int</code>, <code>explicit</code>, <code>++i</code>, designated initialisers in order, C++20 as GCC 10.5 has it</td><td><code>modernize-avoid-c-arrays</code>, <code>modernize-avoid-c-style-cast</code>, <code>cppcoreguidelines-use-enum-class</code>, <code>modernize-use-nullptr</code>, <code>modernize-avoid-variadic-functions</code>, <code>google-runtime-int</code>, <code>google-runtime-float</code>, <code>google-explicit-constructor</code>, <code>cppcoreguidelines-special-member-functions</code>, <code>modernize-use-auto</code>, <code>modernize-use-using</code>, <code>modernize-use-std-numbers</code>, <code>google-build-using-namespace</code>, <code>google-default-arguments</code>; <code>tools/style_check.sh</code> <code>S1</code> <code>S2</code> <code>S4</code> <code>S5</code> <code>S6</code>; <code>-Werror=reorder-init-list</code></td><td>yes, but for <code>S4</code> in <code>tests/</code></td><td>yes, but for <code>modernize-use-auto</code></td><td>yes, but for <code>tools/style_check.sh</code></td></tr>
+<tr><td><a href="/guidelines/macros.html">Macros</a>: only for what a function cannot do, named <code>RMP_</code></td><td><code>cppcoreguidelines-macro-usage</code>, <code>readability-identifier-naming</code>; <code>tools/naming_check.sh</code> <code>R5</code> <code>R6</code> <code>R7</code></td><td>yes</td><td>yes</td><td>only <code>cppcoreguidelines-macro-usage</code></td></tr>
+<tr><td><a href="/guidelines/google.html#agreement">Where Google's guide and these agree</a>: no unnamed namespace or global using-declaration in a header, no overloaded unary <code>&amp;</code>, no <code>TODO</code></td><td><code>google-build-namespaces</code>, <code>google-global-names-in-headers</code>, <code>google-runtime-operator</code>, <code>google-build-explicit-make-pair</code>; <code>tools/style_check.sh</code> <code>S3</code></td><td>yes</td><td>yes</td><td>yes, but for <code>tools/style_check.sh</code></td></tr>
 <tr><td>No finding of a second analyser, and a reason beside every suppression</td><td><code>tools/cppcheck_check.sh</code></td><td>yes: <code>src/rmp/</code> and the demo game's own code</td><td>no</td><td>yes: its own <code>src/</code> and <code>tests/game/</code>, never the framework's copy</td></tr>
-<tr><td>No pointer, reference or view that outlives what it points at</td><td><code>clang-diagnostic-dangling*</code>, <code>clang-diagnostic-return-stack-address</code>, <code>clang-diagnostic-lifetime-safety*</code> (Clang's lifetime safety analysis, in clang-tidy; <code>clang-diagnostic-experimental-lifetime-safety*</code> in 22); <code>-Wdangling</code> and its family, <code>-Wdangling-pointer=2</code>, <code>-Wdangling-reference</code>, each where the compiler has it</td><td>yes, as errors in the framework's checks</td><td>yes</td><td>yes, as the compiler's warnings</td></tr>
+<tr><td>No pointer, reference or view that outlives what it points at</td><td><code>clang-diagnostic-dangling*</code>, <code>clang-diagnostic-return-stack-address</code>, <code>clang-diagnostic-lifetime-safety*</code> (Clang's lifetime safety analysis, in clang-tidy; <code>clang-diagnostic-experimental-lifetime-safety*</code> in 22); <code>-Wdangling</code> and its family, <code>-Wdangling-pointer=2</code>, <code>-Wdangling-reference</code>, each where the compiler has it</td><td>yes, as errors in the framework's checks</td><td>yes</td><td>yes, as the compiler's warnings, and by <code>rmp analyze</code></td></tr>
 <tr><td>Warnings on the code we write</td><td><code>-Wall</code> <code>-Wextra</code></td><td>yes, as errors in the framework's own checks</td><td>yes</td><td>yes, as warnings</td></tr>
 </tbody>
 </table>
@@ -76,7 +76,7 @@ instead:</p>
 <tr><td>A mistake in the <code>.toml</code> stops before the build</td><td><code>tools/configure.py</code>, and <code>tests/configure_test.py</code> for each refusal</td><td>yes</td><td>no: they are built with the framework's</td><td>yes</td></tr>
 <tr><td>Every vendored component has a licence the project can ship</td><td><code>tools/license_db.py</code></td><td>yes</td><td>no</td><td>yes: <code>rmp test config</code></td></tr>
 <tr><td>No memory error and no undefined behaviour in a run</td><td>AddressSanitizer and UndefinedBehaviorSanitizer in every debug build, from <code>cmake/sanitize.cmake</code>; <code>tools/sanitize_check.sh</code> for a second compiler</td><td>yes</td><td>yes</td><td>no, until its <code>[dev] sanitize</code> lists them</td></tr>
-<tr><td>Every release binary stays the size it was measured at, unless the growth is written down</td><td><code>tools/size_check.py</code>, against <code>tools/size_budget.txt</code></td><td>yes</td><td>no</td><td>yes, from the day it commits a budget of its own</td></tr>
+<tr><td>Every release binary stays the size it was measured at, unless the growth is written down</td><td><code>tools/size_check.py</code>, against <code>tools/size_budget.txt</code></td><td>yes</td><td>no</td><td>yes, from the day it commits a <code>tools/size_budget.txt</code> of its own</td></tr>
 <tr><td>No file of the framework falls below the share of its lines its tests are written down to run, and no public function arrives without a test that calls it</td><td><code>tools/coverage_report.py</code>, against <code>tools/coverage_floor.txt</code> and <code>tools/untested_api.txt</code></td><td>yes: <code>src/rmp/</code> and <code>include/rmp/</code></td><td>no</td><td>no</td></tr>
 <tr data-fw-grep="tests/campaign_test.py::  - nothing under src/rmp/ or include/rmp/ throws or includes RapidCheck"><td>Generated input looks for what no test was written for: properties against generated values, every committed fuzz input replayed, each module's mutation score held to a floor that only rises; and nothing in the framework throws</td><td><code>tools/fuzz.sh</code>, <code>tools/mutation.sh</code> against <code>tests/mutation/floors/</code>, RapidCheck and Hypothesis, all held together by <code>tests/campaign_test.py</code></td><td>yes</td><td>no</td><td>no</td></tr>
 </tbody>
@@ -99,10 +99,16 @@ shown with what the compiler said.</p>
 
 <h2 id="in-a-game">What a game gets</h2>
 
-<p data-fw-grep="tools/rmp.py::&quot;\.clang-tidy&quot;: &quot;the framework's lint rules, run by its own tidy job&quot;">A
-game made with <code>rmp new</code> gets two things from these pages, and the rest is advice:</p>
+<p>A game made with <code>rmp new</code> gets three things from these pages, and the rest is
+advice:</p>
 
 <ul>
+<li data-fw-grep="tools/rmp.py::&quot;tools/game\.clang-tidy&quot;: &quot;\.clang-tidy&quot;\}"><strong><a
+href="/manual/help/analyze.html"><code>rmp analyze</code></a></strong>, which reads the game's own
+code, and never the framework's part of it, with clang-tidy, clang's static analyzer and cppcheck. It
+runs on every push in the game's CI. What clang-tidy asks is in the game's own
+<code>.clang-tidy</code>: every check these pages name but for how things are spelled, and but for two
+queries that are about the framework's own headers.</li>
 <li><strong><code>.clang-format</code></strong>, so <code>rmp fmt</code> lays out the game's code
 the framework's way, and <code>rmp fmt check</code> refuses a file that is not. Neither runs
 unless the game runs it: its <code>rmp test</code> and its CI leave the layout alone.</li>
@@ -123,57 +129,32 @@ configure with <code>-DRMP_WERROR=ON</code> to make them errors, as the framewor
 The vendored libraries are included as system headers, so the warnings are about the game's code
 and not about theirs.</p>
 
-<p>It does not get the framework's <code>.clang-tidy</code>, its text gates or its cppcheck:
-<code>rmp lint</code> is a command of the framework's own repository, and in a game it says so and
-stops.</p>
+<p data-fw-grep="tools/rmp.py::instead=&quot;`rmp analyze` reads your game's code\.&quot;">It does not get
+the framework's text gates, the scripts in the tables of these pages. And <code>rmp lint</code> is a
+command of the framework's own repository: in a game it says so, and names <code>rmp
+analyze</code>.</p>
 
-<h3 id="switching-on-clang-tidy">Switching on the framework's clang-tidy</h3>
+<h3 id="your-clang-tidy">Asking for more, or for less</h3>
 
-<p data-fw-grep="CMakePresets.json::&quot;name&quot;: &quot;lint&quot;,[\s\S]*?&quot;binaryDir&quot;: &quot;\$\{sourceDir\}/build/lint&quot;">There
-is no setting in the <code>.toml</code> for it. A game that wants the framework's checks on its
-own code copies the framework's <code>.clang-tidy</code> into its root and runs clang-tidy itself.
-The game already has what clang-tidy needs: its <code>CMakePresets.json</code> is the framework's,
-and the <code>lint</code> preset writes the compile database without building anything.</p>
+<p data-fw-grep="tools/game.clang-tidy::Yours to change: `-` and a check's name takes it out">The
+game's <code>.clang-tidy</code> is the game's: <code>-</code> and a check's name in its list takes one
+out, and a name alone puts one in. When a newer framework changes the file,
+<a href="/manual/basics/updating.html"><code>rmp update</code></a> merges that into yours.</p>
 
-<pre data-lang="shell">
-cp ~/.local/share/rmp/.clang-tidy .
-cmake --preset lint
-clang-tidy -p build/lint --experimental-custom-checks --warnings-as-errors='*' \
-    --header-filter='.*/(include|src|tests)/.*' \
-    --exclude-header-filter='.*/(include/rmp|src/rmp|thirdparty|generated|build)/.*' \
-    $(find src tests -name '*.cpp' -not -path 'src/rmp/*')
-</pre>
+<p>What it leaves out of these pages is mostly the names. To hold a game's names to
+<a href="/guidelines/naming.html">the framework's table</a>:</p>
 
 <ul>
-<li data-fw-grep="tools/install.sh::dest=\$HOME/\.local/share/rmp">The <code>.clang-tidy</code> is
-the one of the framework <code>rmp</code> runs from: the clone <code>rmp install</code> made, in
-<code>~/.local/share/rmp</code> on Linux and macOS<span data-fw-grep="tools/install.ps1::\$dest = Join-Path \$env:LOCALAPPDATA 'rmp'">
-and in <code>%LOCALAPPDATA%\rmp</code> on Windows</span>.</li>
-<li data-fw-grep="thirdparty/FROZEN_VERSIONS.md::clang_tidy\s+23\.1\.8"><code>--experimental-custom-checks</code>
-runs the two queries of the framework's own, the raw pointer and the constant in a header; without
-it clang-tidy skips them and says nothing. The framework pins clang-tidy 23.1.8, in
-<code>thirdparty/FROZEN_VERSIONS.md</code>, and its file is written for that one.</li>
-<li data-fw-grep=".clang-tidy::WarningsAsErrors: ''"><code>--warnings-as-errors='*'</code> makes a finding fail the run, which is what a check is
-for. The framework's file says <code>WarningsAsErrors: ''</code> because <code>rmp lint</code>
-counts its warnings against a list of what the framework still owes.</li>
-<li data-fw-grep=".clang-tidy::HeaderFilterRegex: '\.\*/\(include/rmp\|src/rmp\|src/scenes\|src/objects\|tests\)/\.\*'"><code>--header-filter</code>
-reports the game's own headers in <code>include/</code>, <code>src/</code> and <code>tests/</code>.
-The framework's file names the folders it reports by the framework's layout, and a header in a
-game's <code>include/</code>, where the examples keep theirs, is not among them: without the flag,
-a C cast there passes in silence.</li>
-<li data-fw-grep="tools/lint_debt.txt::custom-rmp-raw-pointer\s+include/rmp/object\.h"><code>--exclude-header-filter</code>
-keeps the framework's copy in <code>include/rmp/</code> and <code>src/rmp/</code> out of the
-report: the framework answers for those files, and its lint still owes some of them a few raw
-pointers.</li>
-<li data-fw-grep=".clang-tidy::key: readability-identifier-naming\.MacroDefinitionPrefix\n    value: 'RMP_'">The
-copy asks every macro defined to start with <code>RMP_</code>, the framework's prefix. A game whose
-own macros take the game's name instead, as <a href="/guidelines/macros.html#prefix">Macros</a>
-advises, writes that name in its copy's <code>MacroDefinitionPrefix</code>; with <code>'RMP_'</code>
-left there, clang-tidy refuses <code>#define PONG_SHOW(value)</code> in the game's code.</li>
+<li data-fw-grep="tools/game.clang-tidy::\n  -readability-identifier-naming,">take
+<code>-readability-identifier-naming</code> out of the list, which has the rest of its family
+already;</li>
+<li data-fw-grep="tools/install.sh::dest=\$HOME/\.local/share/rmp">copy the options that start with
+<code>readability-identifier-naming.</code> from the framework's own <code>.clang-tidy</code>. It is in
+the clone <code>rmp install</code> made: <code>~/.local/share/rmp</code> on Linux and macOS<span
+data-fw-grep="tools/install.ps1::\$dest = Join-Path \$env:LOCALAPPDATA 'rmp'">,
+<code>%LOCALAPPDATA%\rmp</code> on Windows</span>;</li>
+<li data-fw-grep=".clang-tidy::key: readability-identifier-naming\.MacroDefinitionPrefix\n    value: 'RMP_'">put
+the game's own prefix in <code>MacroDefinitionPrefix</code>, as
+<a href="/guidelines/macros.html#prefix">Macros</a> advises. The framework's says <code>RMP_</code>,
+and with that left there clang-tidy refuses <code>#define PONG_SHOW(value)</code>.</li>
 </ul>
-
-<p>The last line hands it every source of the game's own — <code>src/</code> and
-<code>tests/</code>, without the framework's copy in <code>src/rmp/</code>. clang-tidy then says
-nothing about the game <code>rmp new</code> writes, its test included, and refuses a C cast added
-to its main menu, or to a header of its own in <code>include/</code>, the way the framework's lint
-would.</p>

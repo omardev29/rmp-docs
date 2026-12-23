@@ -1,0 +1,101 @@
+<!--
+title: Finding mistakes
+description: rmp analyze reads your game's code without running it, with clang-tidy, clang's static analyzer and cppcheck: what it reads, how to read what it says, how to say that a line is right, and how to change what it asks for.
+order: 15
+-->
+<h1>Finding mistakes</h1>
+
+<p class="lede"><code>rmp analyze</code> reads the code you wrote and says what is wrong in it, at
+the line, without running the game. A test finds what goes wrong when it is played; this finds what
+could, on a path nobody has taken yet.</p>
+
+<pre data-lang="shell">
+rmp analyze            # all of it
+rmp analyze tidy       # clang-tidy, with clang's static analyzer in it
+rmp analyze csa        # that analyzer alone
+rmp analyze cppcheck   # cppcheck alone, which takes seconds
+</pre>
+
+<p data-fw-grep="tools/analyze.py::if path\.startswith\(\(&quot;src/rmp/&quot;, &quot;include/rmp/&quot;\)\):\s+return False\s+return path\.startswith\(\(&quot;src/&quot;, &quot;include/&quot;, &quot;tests/game/&quot;\)\)">It
+reads <code>src/</code>, <code>include/</code> and <code>tests/game/</code>, and nothing that is not
+yours: not <code>src/rmp/</code>, <code>include/rmp/</code> or <code>thirdparty/</code>. The
+framework's code is read, tested and proved before you get it, and what is wrong there is not yours
+to fix.</p>
+
+<h2 id="reading">Reading what it says</h2>
+
+<p>Here is a function that looks careful, and is not:</p>
+
+<pre data-lang="cpp" data-harness="toplevel" data-file="src/objects/damage.cpp" data-expect="lint" data-check="clang-analyzer-core.DivideZero">
+int damage(int power, int armour) {
+    if (armour == 0) TraceLog(LOG_INFO, "no armour");
+    return power / armour;
+}
+</pre>
+
+<p>The static analyzer follows each way through it. On one of them <code>armour</code> is 0, and it
+shows the steps that lead there:</p>
+
+<pre data-lang="text">
+src/objects/damage.cpp:5:18: Division by zero [clang-analyzer-core.DivideZero]
+    5 |     return power / armour;
+      |            ~~~~~~^~~~~~~~
+src/objects/damage.cpp:4:9: note: 'armour' is equal to 0
+    4 |     if (armour == 0) TraceLog(LOG_INFO, "no armour");
+      |         ^~~~~~
+src/objects/damage.cpp:4:5: note: Taking true branch
+    4 |     if (armour == 0) TraceLog(LOG_INFO, "no armour");
+      |     ^
+</pre>
+
+<p>The first line is what is wrong and where; the notes are the way there, one step each. The name
+in brackets is the check that says it: look it up in
+<a href="https://clang.llvm.org/extra/clang-tidy/checks/list.html">clang-tidy's list</a>, which
+explains every one of them with an example.</p>
+
+<h2 id="asked">What it asks</h2>
+
+<table>
+<thead><tr><th>Who reads</th><th>What it is good at</th></tr></thead>
+<tbody>
+<tr><td>clang's static analyzer, <code>csa</code></td><td>What goes wrong along one path of a function: an empty pointer followed, a division by zero, memory never freed or used after it was, a value nobody set.</td></tr>
+<tr><td>clang-tidy, <code>tidy</code></td><td>What is wrong as it is written: a value used after <code>std::move</code>, a view kept longer than what it looks into, a copy nobody needed, an older spelling of what C++ now has a name for.</td></tr>
+<tr><td>cppcheck, <code>cppcheck</code></td><td>The same questions asked another way. It has its own idea of what a value can be, and finds some that clang does not.</td></tr>
+</tbody>
+</table>
+
+<p data-fw-grep="tools/game.clang-tidy::# These are the families the framework holds its own code to, whole">What
+clang-tidy asks is in <code>.clang-tidy</code>, at the top of your game: everything the framework
+asks of its own code, but for how things are named, which is up to you. The file is yours. Put
+<code>-</code> and a check's name in its list to stop hearing it, or add one it does not have. An
+editor that runs clangd reads the same file, and says the quick ones as you type.</p>
+
+<h2 id="right">When the line is right</h2>
+
+<p>Sometimes it is wrong, or you know something it cannot. Say so on the line, with the reason, and
+that line is not reported again:</p>
+
+<pre data-lang="cpp" data-harness="toplevel">
+int damage(int power, int armour) {
+    // cppcheck-suppress zerodiv ; armour comes from the shop, which sells none at 0
+    return power / armour; // NOLINT(clang-analyzer-core.DivideZero): the same
+}
+</pre>
+
+<p data-fw-grep="tools/cppcheck_check.sh::a cppcheck-suppress says why after a">A
+<code>cppcheck-suppress</code> with no reason after its <code>;</code> fails, and so does one that no
+longer matches anything, so none of them outlives what it was for.</p>
+
+<h2 id="where">On your machine, and in CI</h2>
+
+<p>It needs clang-tidy and cppcheck. <code>rmp doctor</code> says whether they are here and how to get
+them; with one of the two, <code>rmp analyze</code> runs what that one reads and says what it left
+out.
+<span data-fw-grep="tools/ci/lint.sh::local -x RMP_REQUIRE_CPPCHECK=1 RMP_REQUIRE_CLANG_TIDY=1\n  python3 tools/rmp\.py analyze">Your
+game's CI runs all of it on every push, with both, and a finding fails it.</span></p>
+
+<p>What only shows while the game runs has other tools, which are settings of the build and not of
+this command: the <a href="/manual/basics/configuration.html#sanitizers">sanitizers and
+valgrind</a>, for memory, threads and undefined behaviour, and
+<a href="/manual/basics/configuration.html#check-raylib"><code>check_raylib</code></a>, for a raylib
+call made at the wrong time.</p>

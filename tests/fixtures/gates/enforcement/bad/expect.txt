@@ -4,7 +4,12 @@
 `int, not in the framework` says no for the framework, and the framework's .clang-tidy runs google-runtime-int there
 S9 is not a rule of tools/style_check.sh
 does not run google-readability-todo, anywhere
-`clang-tidy in a game` says a game gets it, and rmp new copies none of modernize-avoid-c-arrays into one
+`Two checks, one off in the examples` says no for a game, and a game gets modernize-avoid-c-arrays
+`A check off in a game` says a game gets it, and rmp new copies none of google-runtime-int into one
+`Two in a game, one off` says a game gets google-runtime-int, and it does not
+`Two in a game, the one on named off`: a game gets modernize-avoid-c-arrays, and its cell does not say so
+`Only the one that is off` says a game gets google-runtime-int, and it does not
+`Only the one that is off`: a game gets modernize-avoid-c-arrays, and its cell does not say so
 `Formatted, not in a game` says no for a game, and a game gets .clang-format
 neither CMakeLists.txt nor .clang-tidy's ExtraArgs pass -Wconversion
 `clang-tidy's flag in a game` says a game gets it, and rmp new copies none of -Wshadow into one

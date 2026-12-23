@@ -275,7 +275,8 @@ file it built without running it — its format, its architecture, what it links
 
 <p>Next to the platforms, the <code>lint</code> job runs on every push. In a game it checks the
 workflows (actionlint, with shellcheck over every script in them), validates the configuration,
-compares every pinned version across the files that state it, checks the
+compares every pinned version across the files that state it, runs
+<a href="/manual/help/analyze.html"><code>rmp analyze</code></a> over the game's own code, checks the
 <a href="#size-budget">size budget</a> when the game has one, checks every licence, runs the
 game's own tests in <code>tests/game/</code> — and says it skipped them when there are none — and
 draws a frame with raylib's software renderer, in a debug build that runs under whatever

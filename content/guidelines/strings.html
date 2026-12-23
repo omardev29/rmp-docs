@@ -180,7 +180,8 @@ constexpr std::string_view TITLE = "Pong";
 </tbody>
 </table>
 
-<p>A game gets none of these tools: in a game, these rules are a recommendation, and the
-clang-tidy checks among them hold it only if it <a href="/guidelines/index.html#switching-on-clang-tidy">switches the framework's clang-tidy on</a>.
+<p>In a game, clang-tidy's own checks among them are asked by
+<a href="/manual/help/analyze.html"><code>rmp analyze</code></a>; the scripts and the framework's query are the
+framework's alone, and what they ask is advice.
 <a href="/guidelines/enforcement.html">What checks what</a> has every rule of these pages in one
 table.</p>

@@ -44,6 +44,12 @@ stage), <code>tools/style_check.sh</code> (S1 to S9, <code>style</code>),
 <code>tools/pointer_check.py</code>, which reads the public headers' declarations
 (<code>pointers</code>), and <code>tools/cppcheck_check.sh</code>, a second analyser over
 <code>src/rmp</code> (<code>cppcheck</code>).</dd>
+<dt>In a game, <code>rmp analyze</code></dt>
+<dd data-fw-grep="tools/game.clang-tidy::These are the families the framework holds its own code to, whole">clang-tidy
+with the game's own <code>.clang-tidy</code>, and cppcheck, over the game's code and never the
+framework's part of it. That file asks what the framework's does but for
+<code>readability-identifier-naming</code> and the two queries.
+<a href="/manual/help/analyze.html">Finding mistakes</a> says how to read what it finds.</dd>
 <dt><code>.clang-format</code>, which <code>rmp fmt</code> applies</dt>
 <dd>The layout of the code. The framework's CI fails on a file it would change; in a game,
 <code>rmp fmt</code> formats and <code>rmp fmt check</code> refuses a file it would change, when the
@@ -59,47 +65,47 @@ Designated initialisers out of order are an error everywhere.</dd>
 
 <h2 id="table">Rule by rule</h2>
 
-<p>"Yes" in a column says the rule is checked there; what follows it says how far. A game gets
-<code>.clang-format</code> and the compiler's flags: <code>rmp lint</code> and the text gates are
-commands of the framework's own repository, and a game chooses its own checks.</p>
+<p>"Yes" in a column says the rule is checked there; what follows it says how far. In a game,
+<code>rmp analyze</code> asks clang-tidy's checks and cppcheck, and <code>.clang-format</code> and the
+compiler's flags come with the project; the scripts are gates of the framework's own repository.</p>
 
 <table data-enforcement>
 <thead><tr><th>Rule</th><th>Checked by</th><th>Framework</th><th>Examples</th><th>A game</th></tr></thead>
 <tbody>
 <tr><td><a href="/guidelines/naming.html">Names spelled by kind</a>: types, constants, functions and variables, private members, the nine hooks</td><td><code>readability-identifier-naming</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/naming.html">A local never hides a name around it</a></td><td><code>clang-diagnostic-shadow</code>, which is <code>-Wshadow</code> given to clang-tidy</td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td><a href="/guidelines/naming.html">A local never hides a name around it</a></td><td><code>clang-diagnostic-shadow</code>, which is <code>-Wshadow</code> given to clang-tidy</td><td>yes</td><td>yes</td><td>yes</td></tr>
 <tr><td><a href="/guidelines/naming.html">No <code>g_</code> name, no <code>kName</code>, no underscore touching a dot, no trailing underscore</a>, in every branch</td><td><code>tools/naming_check.sh</code> <code>R1</code> <code>R2</code> <code>R3</code> <code>R4</code> <code>R8</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/macros.html#prefix">Every macro starts with <code>RMP_</code></a></td><td><code>readability-identifier-naming</code>; <code>tools/naming_check.sh</code> <code>R5</code> in every branch</td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/macros.html#names">No constant named like somebody else's macro</a></td><td><code>tools/naming_check.sh</code> <code>R6</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/macros.html#retired">No retired name</a></td><td><code>tools/naming_check.sh</code> <code>R7</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/formatting.html">The layout</a>: 4 spaces, 90 columns, <code>char *p</code>, no alignment, includes in the order written</td><td><code>.clang-format</code></td><td>yes, in CI</td><td>yes, in CI</td><td>yes: <code>rmp fmt</code> formats and <code>rmp fmt check</code> refuses, when the game runs them</td></tr>
-<tr><td><a href="/guidelines/const.html"><code>const</code> on every local that does not change</a>, and on what a pointer points to when nothing writes through it</td><td><code>misc-const-correctness</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/const.html"><code>const</code> on a by-value parameter in the definition, never the declaration</a></td><td><code>readability-avoid-const-params-in-decls</code>, the declaration's half</td><td>yes</td><td>no: the examples switch <code>readability</code> off</td><td>no</td></tr>
+<tr><td><a href="/guidelines/const.html"><code>const</code> on every local that does not change</a>, and on what a pointer points to when nothing writes through it</td><td><code>misc-const-correctness</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/const.html"><code>const</code> on a by-value parameter in the definition, never the declaration</a></td><td><code>readability-avoid-const-params-in-decls</code>, the declaration's half</td><td>yes</td><td>no: the examples switch <code>readability</code> off</td><td>yes</td></tr>
 <tr><td><a href="/guidelines/const.html">A constant at namespace scope in a header is <code>inline constexpr</code></a></td><td><code>custom-rmp-header-constant</code></td><td>yes</td><td>yes, in their own headers</td><td>no</td></tr>
 <tr><td><a href="/guidelines/pointers-and-raii.html">No raw pointer</a>, outside the C libraries' boundary</td><td><code>custom-rmp-raw-pointer</code></td><td>yes, with what <code>tools/lint_debt.txt</code> owes</td><td>yes, with what <code>tools/lint_debt.txt</code> owes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/pointers-and-raii.html">No raw pointer and no C string in a declaration a game can name</a></td><td><code>tools/pointer_check.py</code>, against <code>tools/pointer_ratchet.txt</code></td><td>yes: <code>include/rmp/</code></td><td>no</td><td>no</td></tr>
-<tr><td><a href="/guidelines/pointers-and-raii.html">Nothing owned by hand</a>: no <code>new</code>, <code>delete</code>, <code>malloc</code> or <code>free</code></td><td><code>cppcoreguidelines-owning-memory</code>, <code>cppcoreguidelines-no-malloc</code>; <code>tools/ownership_check.sh</code> <code>O1</code> in <code>include/rmp/</code> and <code>src/rmp/</code></td><td>yes</td><td>yes, the clang-tidy checks</td><td>no</td></tr>
+<tr><td><a href="/guidelines/pointers-and-raii.html">Nothing owned by hand</a>: no <code>new</code>, <code>delete</code>, <code>malloc</code> or <code>free</code></td><td><code>cppcoreguidelines-owning-memory</code>, <code>cppcoreguidelines-no-malloc</code>; <code>tools/ownership_check.sh</code> <code>O1</code> in <code>include/rmp/</code> and <code>src/rmp/</code></td><td>yes</td><td>yes, the clang-tidy checks</td><td>yes, but for <code>tools/ownership_check.sh</code></td></tr>
 <tr><td><a href="/guidelines/pointers-and-raii.html">raylib's <code>Load*</code> and <code>Unload*</code> only in the files that own what they make</a></td><td><code>tools/ownership_check.sh</code> <code>O2</code></td><td>yes: <code>include/rmp/</code> and <code>src/rmp/</code></td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/pointers-and-raii.html#optional">A <code>std::optional</code> is checked before it is read</a></td><td><code>bugprone-unchecked-optional-access</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/strings.html">A <code>std::string_view</code> never reaches a C function through <code>data()</code></a></td><td><code>bugprone-suspicious-stringview-data-usage</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#arrays"><code>std::array</code>, not a C array</a></td><td><code>modernize-avoid-c-arrays</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#casts"><code>static_cast</code>, never a C cast</a></td><td><code>modernize-avoid-c-style-cast</code>; <code>tools/style_check.sh</code> <code>S1</code> in every branch</td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#enum-class"><code>enum class</code></a></td><td><code>cppcoreguidelines-use-enum-class</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#nullptr"><code>nullptr</code>, never <code>NULL</code> or <code>0</code></a></td><td><code>modernize-use-nullptr</code>; <code>tools/style_check.sh</code> <code>S2</code> in every branch</td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#varargs">No C variadic function</a></td><td><code>modernize-avoid-variadic-functions</code></td><td>yes, but for the two behind the said-once warnings, each with its reason</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#integers"><code>int</code>, and a fixed width when the size matters</a></td><td><code>google-runtime-int</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#integers">No <code>long double</code></a></td><td><code>google-runtime-float</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#explicit">A one-argument constructor is <code>explicit</code></a></td><td><code>google-explicit-constructor</code></td><td>yes, but for the API's deliberate conversions</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#special-members">A class that manages something says what its copies do</a></td><td><code>cppcoreguidelines-special-member-functions</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#auto"><code>auto</code> where a cast already names the type</a></td><td><code>modernize-use-auto</code></td><td>yes</td><td>no: the examples switch <code>modernize</code> off</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#using"><code>using</code>, not <code>typedef</code></a></td><td><code>modernize-use-using</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#numbers"><code>std::numbers</code>, not a typed-in constant</a></td><td><code>modernize-use-std-numbers</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#using-namespace">No <code>using namespace</code></a></td><td><code>google-build-using-namespace</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/google.html#agreement">No unnamed namespace in a header</a></td><td><code>google-build-namespaces</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/google.html#agreement">No using-declaration at global scope in a header</a></td><td><code>google-global-names-in-headers</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/google.html#agreement">No overloaded unary <code>&amp;</code></a></td><td><code>google-runtime-operator</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/google.html#agreement"><code>std::make_pair</code> deduces its types</a></td><td><code>google-build-explicit-make-pair</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td><a href="/guidelines/modern-cpp.html#virtual-defaults">No default argument on a virtual function</a></td><td><code>google-default-arguments</code></td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td><a href="/guidelines/pointers-and-raii.html#optional">A <code>std::optional</code> is checked before it is read</a></td><td><code>bugprone-unchecked-optional-access</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/strings.html">A <code>std::string_view</code> never reaches a C function through <code>data()</code></a></td><td><code>bugprone-suspicious-stringview-data-usage</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#arrays"><code>std::array</code>, not a C array</a></td><td><code>modernize-avoid-c-arrays</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#casts"><code>static_cast</code>, never a C cast</a></td><td><code>modernize-avoid-c-style-cast</code>; <code>tools/style_check.sh</code> <code>S1</code> in every branch</td><td>yes</td><td>yes</td><td>yes, but for <code>tools/style_check.sh</code></td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#enum-class"><code>enum class</code></a></td><td><code>cppcoreguidelines-use-enum-class</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#nullptr"><code>nullptr</code>, never <code>NULL</code> or <code>0</code></a></td><td><code>modernize-use-nullptr</code>; <code>tools/style_check.sh</code> <code>S2</code> in every branch</td><td>yes</td><td>yes</td><td>yes, but for <code>tools/style_check.sh</code></td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#varargs">No C variadic function</a></td><td><code>modernize-avoid-variadic-functions</code></td><td>yes, but for the two behind the said-once warnings, each with its reason</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#integers"><code>int</code>, and a fixed width when the size matters</a></td><td><code>google-runtime-int</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#integers">No <code>long double</code></a></td><td><code>google-runtime-float</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#explicit">A one-argument constructor is <code>explicit</code></a></td><td><code>google-explicit-constructor</code></td><td>yes, but for the API's deliberate conversions</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#special-members">A class that manages something says what its copies do</a></td><td><code>cppcoreguidelines-special-member-functions</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#auto"><code>auto</code> where a cast already names the type</a></td><td><code>modernize-use-auto</code></td><td>yes</td><td>no: the examples switch <code>modernize</code> off</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#using"><code>using</code>, not <code>typedef</code></a></td><td><code>modernize-use-using</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#numbers"><code>std::numbers</code>, not a typed-in constant</a></td><td><code>modernize-use-std-numbers</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#using-namespace">No <code>using namespace</code></a></td><td><code>google-build-using-namespace</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/google.html#agreement">No unnamed namespace in a header</a></td><td><code>google-build-namespaces</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/google.html#agreement">No using-declaration at global scope in a header</a></td><td><code>google-global-names-in-headers</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/google.html#agreement">No overloaded unary <code>&amp;</code></a></td><td><code>google-runtime-operator</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/google.html#agreement"><code>std::make_pair</code> deduces its types</a></td><td><code>google-build-explicit-make-pair</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td><a href="/guidelines/modern-cpp.html#virtual-defaults">No default argument on a virtual function</a></td><td><code>google-default-arguments</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
 <tr><td><a href="/guidelines/modern-cpp.html#increment"><code>++i</code> where the old value is not read</a></td><td><code>tools/style_check.sh</code> <code>S6</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/modern-cpp.html#literals">No user-defined literal</a></td><td><code>tools/style_check.sh</code> <code>S5</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/modern-cpp.html#floor">Nothing newer than the oldest compiler a game is built with</a></td><td><code>tools/style_check.sh</code> <code>S4</code></td><td>yes, but not in <code>tests/</code>, which build only on CI's compilers</td><td>yes</td><td>no</td></tr>
@@ -108,9 +114,9 @@ commands of the framework's own repository, and a game chooses its own checks.</
 <tr><td>cute_aseprite reads only what the framework walked first</td><td><code>tools/ownership_check.sh</code> <code>O3</code>: its two loads only in <code>src/rmp/assets/animation.cpp</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/google.html#todo">No <code>TODO</code>, <code>FIXME</code> or <code>XXX</code></a></td><td><code>tools/style_check.sh</code> <code>S3</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td><a href="/guidelines/modern-cpp.html#designated">Designated initialisers in declaration order</a></td><td><code>-Werror=reorder-init-list</code> under Clang; GCC and MSVC refuse them anyway</td><td>yes</td><td>yes</td><td>yes</td></tr>
-<tr><td><a href="/guidelines/macros.html">A macro only for what a function cannot do</a></td><td><code>cppcoreguidelines-macro-usage</code>, told the framework's own by name</td><td>yes</td><td>yes</td><td>no</td></tr>
+<tr><td><a href="/guidelines/macros.html">A macro only for what a function cannot do</a></td><td><code>cppcoreguidelines-macro-usage</code>, told the framework's own by name</td><td>yes</td><td>yes</td><td>yes</td></tr>
 <tr><td>No finding of a second analyser, and a reason beside every suppression</td><td><code>tools/cppcheck_check.sh</code></td><td>yes: <code>src/rmp/</code> and the demo game's own code</td><td>no</td><td>yes: its own <code>src/</code> and <code>tests/game/</code>, never the framework's copy</td></tr>
-<tr><td>No pointer, reference or view that outlives what it points at</td><td><code>clang-diagnostic-dangling*</code>, <code>clang-diagnostic-return-stack-address</code>, <code>clang-diagnostic-lifetime-safety*</code> (Clang's lifetime safety analysis, in clang-tidy; <code>clang-diagnostic-experimental-lifetime-safety*</code> in 22); <code>-Wdangling</code> and its family, <code>-Wdangling-pointer=2</code>, <code>-Wdangling-reference</code>, each where the compiler has it</td><td>yes, as errors in the framework's checks</td><td>yes</td><td>yes, as the compiler's warnings</td></tr>
+<tr><td>No pointer, reference or view that outlives what it points at</td><td><code>clang-diagnostic-dangling*</code>, <code>clang-diagnostic-return-stack-address</code>, <code>clang-diagnostic-lifetime-safety*</code> (Clang's lifetime safety analysis, in clang-tidy; <code>clang-diagnostic-experimental-lifetime-safety*</code> in 22); <code>-Wdangling</code> and its family, <code>-Wdangling-pointer=2</code>, <code>-Wdangling-reference</code>, each where the compiler has it</td><td>yes, as errors in the framework's checks</td><td>yes</td><td>yes, as the compiler's warnings, and by <code>rmp analyze</code></td></tr>
 <tr><td>Warnings on the code we write</td><td><code>-Wall</code> <code>-Wextra</code></td><td>yes, as errors in the framework's checks</td><td>yes</td><td>yes, as warnings</td></tr>
 </tbody>
 </table>
@@ -191,9 +197,9 @@ say, each with its reason, is in <code>tools/cppcheck_check.sh</code> or on the 
 
 <h2 id="in-a-game">In a game</h2>
 
-<p>A game made with <code>rmp new</code> gets the formatter, <code>rmp fmt</code>, and the compiler's
-flags, which hold its designated initialisers to their order. None of the rest runs on its code:
-the rules are the advice the framework follows, and a game that wants to read like it can follow
-them too, and can <a href="/guidelines/index.html#switching-on-clang-tidy">switch the framework's
-clang-tidy on</a> for its own code. <a href="/guidelines/index.html#in-a-game">What a game gets</a>
-says the same from the game's side.</p>
+<p>A game made with <code>rmp new</code> gets the formatter, <code>rmp fmt</code>; the compiler's
+flags, which hold its designated initialisers to their order; and <a href="/manual/help/analyze.html"><code>rmp analyze</code></a>,
+which asks clang-tidy's checks and cppcheck of the code its author wrote, on their machine and in the
+game's CI. The names and the scripts' rules are the advice the framework follows.
+<a href="/guidelines/index.html#in-a-game">What a game gets</a> says the same from the game's side,
+and how to ask for more or for less.</p>

@@ -21,7 +21,7 @@ measured it — and where it lives. The last section says plainly what is not do
 <tr><td><a href="#release">The release, hardened</a></td><td>every desktop release: Linux and the BSDs, macOS and Windows in part</td><td>yes: it is the same <code>CMakeLists.txt</code></td></tr>
 <tr><td><a href="#debug-checks">Library checks in debug</a></td><td>every debug build on the desktop</td><td>yes</td></tr>
 <tr><td><a href="#sanitizers">AddressSanitizer and UndefinedBehaviorSanitizer</a></td><td>every debug build of the framework on the desktop</td><td>off until <code>[dev] sanitize</code> lists them</td></tr>
-<tr><td><a href="#analysis">Static analysis</a></td><td>the framework's own code: <code>rmp lint</code>, <code>rmp test</code>, the lint and tidy jobs</td><td>no: the framework's code is checked before a game gets it</td></tr>
+<tr><td><a href="#analysis">Static analysis</a></td><td>the framework's own code: <code>rmp lint</code>, <code>rmp test</code>, the lint and tidy jobs</td><td>its own code: <a href="/manual/help/analyze.html"><code>rmp analyze</code></a>, in its CI too; the framework's is checked before a game gets it</td></tr>
 <tr><td><a href="#coverage">What the tests reach</a></td><td>the framework's own code: <code>rmp test coverage</code>, the coverage job; the deep tests, the deep job</td><td>no: it measures the framework's tests</td></tr>
 <tr><td><a href="#binaries">The shipped binary, read back</a></td><td>every release job in CI</td><td>yes: the same workflows</td></tr>
 <tr><td><a href="#supply-chain">The supply chain, pinned</a></td><td>CI</td><td>yes, at the pins the game was made with</td></tr>
@@ -437,10 +437,9 @@ the guide wants a reference, a span or a handle.</dd>
 <dd>A second analyser, with its own value-flow analysis rather than clang's, over
 <code>src/rmp/</code> and the headers it includes: <code>rmp test cppcheck</code>.
 <span data-fw-grep="tools/cppcheck_check.sh::# A game's copy reads none of src/rmp, and what the framework's headers say">A
-game gets the stage too, over its own code alone — <code>src/</code> but <code>src/rmp/</code>,
-<code>tests/game/</code>, and the headers of <code>include/</code> they reach — and never the
-framework's copy or <code>thirdparty/</code>, which are not the game's to fix; its CI requires
-it.</span> The rule is
+game has it in <a href="/manual/help/analyze.html"><code>rmp analyze</code></a>, over its own code
+alone and never the framework's copy or <code>thirdparty/</code>, which are not the game's to fix;
+its CI requires it.</span> The rule is
 zero findings. One that is not a bug is suppressed on the line before it, with the reason after a
 <code>;</code>; a suppression with no reason fails, and so does one that no longer matches
 anything, so an excuse cannot outlive what it excused. A few are suppressed in the script itself,

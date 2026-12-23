@@ -4,8 +4,10 @@ what they say to the framework's own configuration.
 A page states it in a table marked `data-enforcement`, one rule a row and
 five cells: the rule, what checks it, and whether it holds in the framework
 (include/, src/, tests/), in the examples, and in a game `rmp new` makes. A
-scope cell that starts with "no" says no; anything else says yes. What the
-second cell names in <code> is read as:
+scope cell that starts with "no" says no; anything else says yes, and names in
+<code> what of the row does not hold there ("yes, but for <code>X</code>"). A
+game's may start with "only", and then names what does. What the second cell
+names in <code> is read as:
 
     modernize-avoid-c-arrays     a clang-tidy check: the framework's
                                  .clang-tidy has to run it in every scope the
@@ -19,8 +21,9 @@ second cell names in <code> is read as:
     .clang-format                a file of the framework's
 
 and a game is said to get a tool only when `rmp new` copies it into one (a
-check is the game's when its .clang-tidy is; a flag, when CMakeLists.txt
-passes it). And the other way round: every check the framework's
+check is the game's when its .clang-tidy runs it: tools/game.clang-tidy, which
+`rmp new` puts there; a flag, when CMakeLists.txt passes it). And the other way
+round: every check the framework's
 .clang-tidy files name -- switched on by name or switched off -- and each
 of its CustomChecks, appears on a Guidelines page, so that turning one on
 or off is a change the site has to answer for.
@@ -105,9 +108,18 @@ def configuration(framework: str) -> dict | None:
         examples = (root if inherit else []) + ex_globs
     named = {g.lstrip("-") for g in root + ex_globs if "*" not in g}
     customs = custom_names(root_text)
-    m = re.search(r"^ExtraArgs:\s*\[(.*?)\]", root_text, re.M)
-    extra = [a.strip().strip("'\"") for a in m.group(1).split(",")] if m else []
-    return {"root": root, "examples": examples, "named": named | set(customs), "extra_args": extra}
+    # A game's own file, or the framework's in a framework from before there was one.
+    game_file = fw / "tools" / "game.clang-tidy"
+    game_text = game_file.read_text(encoding="utf-8") if game_file.is_file() else root_text
+    return {"root": root, "examples": examples, "game": checks_globs(game_text),
+            "named": named | set(customs), "extra_args": extra_args(root_text),
+            "game_args": extra_args(game_text)}
+
+
+def extra_args(text: str) -> list[str]:
+    """The flags a .clang-tidy hands the compiler, `ExtraArgs: ['-Wshadow']`."""
+    m = re.search(r"^ExtraArgs:\s*\[(.*?)\]", text, re.M)
+    return [a.strip().strip("'\"") for a in m.group(1).split(",")] if m else []
 
 
 def script_rules(fw: Path, script: str) -> set[str] | None:
@@ -248,17 +260,39 @@ def _row(path, row, fw, conf, game, flags_text) -> list[Problem]:
             out.append(Problem("enforcement", path, row.line,
                                f"{where} says no for {scope}, and the framework's .clang-tidy runs "
                                f"{', '.join(on)} there"))
-    # A game: what rmp new copies, and what CMakeLists.txt hands its target.
-    reaching = [f for f in files if f in game] + built
-    if ".clang-tidy" in game:
-        reaching += checks + tidy_flags
+    # A game: what rmp new copies, what CMakeLists.txt hands its target, and
+    # what the .clang-tidy it gets runs.
     if not game:
         return out
+    tools = list(dict.fromkeys(checks + files + flags))
+    reaching = [f for f in files if f in game] + built
+    if ".clang-tidy" in game:
+        reaching += [c for c in checks if enabled(c, conf["game"])]
+        reaching += [f for f in flags if f in conf["game_args"] and f not in built]
+    named = [t for t in _codes(cells[4]) if t in tools]
+    said = cells[4].text().strip().lower()
+    if said.startswith("no"):
+        claimed = []
+    elif said.startswith("only"):
+        claimed = named
+    else:
+        claimed = [t for t in tools if t not in named]
     if says(cells[4]) and not reaching:
         out.append(Problem("enforcement", path, row.line,
                            f"{where} says a game gets it, and rmp new copies none of "
-                           f"{', '.join(checks + files + flags)} into one"))
+                           f"{', '.join(tools)} into one"))
+        return out
     if not says(cells[4]) and reaching:
         out.append(Problem("enforcement", path, row.line,
                            f"{where} says no for a game, and a game gets {', '.join(reaching)}"))
+        return out
+    for t in claimed:
+        if t not in reaching:
+            out.append(Problem("enforcement", path, row.line,
+                               f"{where} says a game gets {t}, and it does not: say so in the cell, "
+                               f"\"yes, but for <code>{t}</code>\""))
+    for t in reaching:
+        if t not in claimed:
+            out.append(Problem("enforcement", path, row.line,
+                               f"{where}: a game gets {t}, and its cell does not say so"))
     return out
