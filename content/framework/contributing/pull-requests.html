@@ -1,6 +1,6 @@
 <!--
 title: Pull requests
-description: How a change reaches the framework's main: a branch, the ladder, the pull request template, the checks main requires, Omar's approval for a change to the public API or the .toml, nightly-finding issues first, and plain commits.
+description: How a change reaches the framework's main: a branch, the ladder, the pull request template, the checks main requires, the owner's approval for a change to the public API or the .toml, nightly-finding issues first, and plain commits.
 order: 100
 -->
 <h1>Pull requests</h1>
@@ -8,7 +8,7 @@ order: 100
 <p class="lede"><code>main</code> is changed only by pull request. Every change, from a person or
 from an agent, goes up on a branch of its own, is checked by CI there, and is merged when every
 check <code>main</code> requires is green — and, when it changes the public API or the
-<code>.toml</code>, when Omar has approved it.</p>
+<code>.toml</code>, when the repository's owner has approved it.</p>
 
 <h2 id="the-flow">From a branch to main</h2>
 
@@ -102,12 +102,12 @@ still a job to do, on <a href="/framework/contributing/docs.html">the docs</a>, 
 release. The full matrix is not required on a pull request; it runs at the end of a larger piece of
 work and on every tag.</p>
 
-<h2 id="api-change">A change to the API needs Omar's approval</h2>
+<h2 id="api-change">A change to the API needs the owner's approval</h2>
 
 <p>The API is what the rule above every other protects: every public header is something a game's
 author has to know exists, every function in it is one more thing to read, and every key of the
 <code>.toml</code> is a promise to every game made from the framework. So a change to either is
-Omar's decision, made on the pull request.</p>
+the owner's decision, made on the pull request.</p>
 
 <p data-fw-grep=".github/workflows/ci.yml::  api:\n    needs: config\n    if: github\.event_name == 'pull_request'">The <code>api</code> job of <code>.github/workflows/ci.yml</code> holds it. It runs on pull
 requests only — on a push, a tag or a run started by hand it does nothing and passes — and it looks
@@ -124,10 +124,10 @@ the key gets — or a key of the framework's own <code>rmp.toml</code>.</li>
 
 <p>When it finds one, it puts the label <code>api-change</code> on the pull request and fails, with
 a message that says what changed and who approves it, unless the pull request also carries the
-label <code>api-approved</code>. Only Omar adds that label: the job reads the pull request's events
-to see who added it, and refuses it from anybody but the repository's owner. It is judged by the
+label <code>api-approved</code>. Only the repository's owner adds that label: the job reads the pull
+request's events to see who added it, and refuses it from anybody else. It is judged by the
 base branch's own copy of <code>tools/api_change.py</code>, so a pull request cannot change the
-judge it is judged by. Once he has, the <code>api</code> job is
+judge it is judged by. Once it is there, the <code>api</code> job is
 run again — the next push to the branch runs it, or the failed jobs are re-run — and it passes:</p>
 
 <pre data-lang="shell">
@@ -177,10 +177,15 @@ mutation</a> has each kind in detail.</p>
 
 <h2 id="commits">Commits</h2>
 
-<p data-fw-grep="CLAUDE.md::\*\*Commits are plain and in Omar's name\.\*\* No `Co-Authored-By`, no extra">A
+<p data-fw-grep="CLAUDE.md::\*\*Commits are plain and in the owner's name\.\*\* No `Co-Authored-By`, no extra">A
 commit message is plain text in English: no <code>Co-Authored-By</code> line, and no trailer of any
-other kind. An agent working for Omar commits in his name, which is the git identity his machines
-already have.</p>
+other kind. An agent working for the owner commits in the owner's name, which is the git identity
+its machine already has.</p>
+
+<p data-fw-grep="CLAUDE.md::\*\*NEVER WRITE WHO SET A RULE, OR WHEN\.\*\* No name and no date beside a rule or\s+a decision, anywhere">Neither
+a commit, nor a pull request, nor a comment in the code says who set a rule or when. What is written
+is what holds and why; git has the rest. A date belongs beside something measured or seen — a run, a
+size, a version.</p>
 
 <p>The subject says what is true after the commit, and the reason when it fits, rather than
 naming a kind of change — not <em>fix: save</em> but something of the shape <em>a save reads 0.5
@@ -191,8 +196,8 @@ so the history says why every number is what it is.</p>
 
 <h2 id="needs-a-person">What needs a person</h2>
 
-<p data-fw-grep="CLAUDE.md::\*\*Only interrupt him\*\* for a serious problem, an architectural decision, or">Everything
-else is done without asking. Omar is asked for:</p>
+<p data-fw-grep="CLAUDE.md::\*\*Only interrupt the owner\*\* for a serious problem, an architectural decision,">Everything
+else is done without asking. The owner is asked for:</p>
 
 <ul>
 <li>a change to the public API or to a key of the <code>.toml</code>, through
