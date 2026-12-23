@@ -8,11 +8,14 @@ description: A fixture.
 <tbody>
 <tr><td>auto in the examples</td><td><code>modernize-use-auto</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td>Two checks, one off in the examples</td><td><code>modernize-avoid-c-arrays</code>, <code>modernize-use-auto</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td>An exception that runs</td><td><code>modernize-avoid-c-arrays</code>, <code>modernize-use-auto</code></td><td>yes, but for <code>modernize-use-auto</code></td><td>yes, but for <code>modernize-use-auto</code></td><td>no</td></tr>
+<tr><td>An exception that runs</td><td><code>modernize-avoid-c-arrays</code>, <code>modernize-use-auto</code></td><td>yes, but for <code>modernize-use-auto</code></td><td>yes, but for <code>modernize-use-auto</code></td><td>yes, but for <code>modernize-use-auto</code></td></tr>
 <tr><td>int, not in the framework</td><td><code>google-runtime-int</code></td><td>no</td><td>yes</td><td>no</td></tr>
 <tr><td>A rule the script lacks</td><td><code>tools/style_check.sh</code> <code>S9</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td>A check nothing runs</td><td><code>google-readability-todo</code></td><td>yes</td><td>yes</td><td>no</td></tr>
-<tr><td>clang-tidy in a game</td><td><code>modernize-avoid-c-arrays</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td>A check off in a game</td><td><code>google-runtime-int</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td>Two in a game, one off</td><td><code>modernize-avoid-c-arrays</code>, <code>google-runtime-int</code></td><td>yes</td><td>yes</td><td>yes</td></tr>
+<tr><td>Two in a game, the one on named off</td><td><code>modernize-avoid-c-arrays</code>, <code>google-runtime-int</code></td><td>yes</td><td>yes</td><td>yes, but for <code>modernize-avoid-c-arrays</code> and <code>google-runtime-int</code></td></tr>
+<tr><td>Only the one that is off</td><td><code>modernize-avoid-c-arrays</code>, <code>google-runtime-int</code></td><td>yes</td><td>yes</td><td>only <code>google-runtime-int</code></td></tr>
 <tr><td>Formatted, not in a game</td><td><code>.clang-format</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td>A flag only a comment names</td><td><code>-Wconversion</code></td><td>yes</td><td>yes</td><td>no</td></tr>
 <tr><td>clang-tidy's flag in a game</td><td><code>-Wshadow</code></td><td>yes</td><td>yes</td><td>yes</td></tr>

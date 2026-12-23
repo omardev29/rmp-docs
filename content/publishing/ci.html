@@ -275,7 +275,9 @@ file it built without running it — its format, its architecture, what it links
 
 <p>Next to the platforms, the <code>lint</code> job runs on every push. In a game it checks the
 workflows (actionlint, with shellcheck over every script in them), validates the configuration,
-compares every pinned version across the files that state it, checks the
+compares every pinned version across the files that state it, runs
+<a href="/manual/help/analyze.html"><code>rmp analyze</code></a> over the game's own code, proves
+<a href="/manual/help/analyze.html#proofs">what it claims</a> when it claims something, checks the
 <a href="#size-budget">size budget</a> when the game has one, checks every licence, runs the
 game's own tests in <code>tests/game/</code> — and says it skipped them when there are none — and
 draws a frame with raylib's software renderer, in a debug build that runs under whatever
@@ -594,7 +596,7 @@ print a line starting with <code>FAIL</code> that says what they found.</p>
 <thead><tr><th>Red</th><th>What it usually means</th><th>On your machine</th></tr></thead>
 <tbody>
 <tr><td><code>config</code></td><td>The .toml is invalid, a tag build found a placeholder <code>com.example.</code> id, or the triggers of <code>ci.yml</code> are not what <code>[ci] on_push</code> writes.</td><td><code>rmp test config</code>; for the triggers, any build, then commit <code>ci.yml</code></td></tr>
-<tr><td><code>lint</code></td><td>A workflow does not lint, two pinned versions disagree, the size budget lacks a line or has a wrong one, a licence is unknown, a test in <code>tests/game/</code> failed, or the software-rendered frame failed.</td><td><code>rmp test config</code>, <code>python3 tools/size_check.py --check-file</code>, <code>rmp test unit</code>, <code>rmp test render</code></td></tr>
+<tr><td><code>lint</code></td><td>A workflow does not lint, two pinned versions disagree, the size budget lacks a line or has a wrong one, a licence is unknown, the game's own code has a mistake or a proof of <code>tests/prove/</code> does not hold, a test in <code>tests/game/</code> failed, or the software-rendered frame failed.</td><td><code>rmp test config</code>, <code>python3 tools/size_check.py --check-file</code>, <code>rmp analyze</code>, <code>rmp analyze esbmc</code>, <code>rmp test unit</code>, <code>rmp test render</code></td></tr>
 <tr><td>A step that configures or generates, on a tag</td><td>The tag is not <code>vMAJOR.MINOR.PATCH</code>.</td><td><code>rmp deploy</code> checks it before tagging.</td></tr>
 <tr><td>A build step</td><td>The code does not compile on that platform's compiler.</td><td><code>rmp build release</code></td></tr>
 <tr><td>A runtime test</td><td>The game did not boot, lost an asset — missing, or there and not decodable — drew nothing, or died before the end of its frame budget — or, in the runs that read the exit code, exited with an error, or, in a sanitized debug build, a sanitizer reported something. The captured output, or the report, is printed above the verdict.</td><td><code>rmp test smoke</code>, <code>rmp test render</code></td></tr>

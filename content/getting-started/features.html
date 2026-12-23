@@ -193,6 +193,10 @@ Android, iOS-simulator and BSD builds booted, and a frame read back.
 <a href="/publishing/ci.html">Continuous integration</a>.</li>
 <li><strong>Tests of your own</strong>: <code>tests/game/</code> holds doctest tests of your game,
 run with no window by <code>rmp test unit</code> and by CI.</li>
+<li><strong>Your code read for mistakes</strong>: <code>rmp analyze</code> asks clang-tidy, clang's
+static analyzer and cppcheck about it, and nothing else in the game, and <code>rmp analyze
+esbmc</code> proves what you claim of a function for every input there is.
+<a href="/manual/help/analyze.html">Finding mistakes</a>.</li>
 <li><strong>Release binaries that are hardened and measured</strong>: stack protection, fortified
 library calls, position-independent executables and read-only relocations, packed with UPX where CI
 starts the packed binary, and a size budget per binary, once you commit one, that a build cannot

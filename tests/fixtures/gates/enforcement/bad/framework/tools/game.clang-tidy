@@ -1,0 +1,9 @@
+# A fixture: a game's own list, without a check of the framework's, its int and its query.
+Checks: >
+  -*,
+  misc-*,
+  modernize-*,
+
+  -misc-no-recursion,
+  -modernize-use-auto,
+  -modernize-use-trailing-return-type,

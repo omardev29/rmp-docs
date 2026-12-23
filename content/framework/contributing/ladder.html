@@ -23,9 +23,9 @@ for later is the one the next change hides behind.</p>
 
 <h3 id="fmt">rmp fmt</h3>
 
-<p data-fw-grep="tools/rmp.py::FMT_ROOTS = \{&quot;framework&quot;: \(&quot;include&quot;, &quot;src&quot;, &quot;tests&quot;, &quot;examples&quot;\),">Formats
-every C and C++ file under <code>include/</code>, <code>src/</code>, <code>tests/</code> and
-<code>examples/</code> with the clang-format the framework pins. <code>rmp fmt check</code> only
+<p data-fw-grep="tools/rmp.py::FMT_ROOTS = \{&quot;framework&quot;: \(&quot;include&quot;, &quot;src&quot;, &quot;tests&quot;, &quot;examples&quot;, &quot;tools/prove_lib&quot;\),">Formats
+every C and C++ file under <code>include/</code>, <code>src/</code>, <code>tests/</code>,
+<code>examples/</code> and <code>tools/prove_lib/</code> with the clang-format the framework pins. <code>rmp fmt check</code> only
 reports the files it would change, which is what <code>rmp test</code> and CI do. Do not format by
 hand, and do not reformat a file you are not otherwise changing.</p>
 

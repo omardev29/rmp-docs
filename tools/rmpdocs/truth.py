@@ -158,6 +158,11 @@ def known_names(framework: str) -> dict:
     ref = Reference(fw, {}).read()
     rmp = {e.qualname for e in ref.entities()}
     macros = {e.name for e in ref.entities() if e.kind == "macro"}
+    # What a proof is written with (tests/prove/, `rmp analyze esbmc`): the one header
+    # of ours a game reads that is not in include/rmp/.
+    proofs = fw / "tools" / "prove_lib" / "prove.h"
+    if proofs.is_file():
+        macros |= set(re.findall(r"^#define (RMP_\w+)", proofs.read_text(encoding="utf-8"), re.M))
     defines = set()
     try:
         got = subprocess.run([sys.executable, "tools/configure.py", "--print-defines"],
@@ -219,7 +224,8 @@ def check_names(ctx: Context) -> list[Problem]:
                                        f"`{m.group(0)}` is not a macro of the framework, a value the .toml "
                                        "sets, or a switch of the build reference.toml [build_switches] lists"))
             # A raylib/rlgl/Clay-shaped call: CamelCase( or Clay_x( -- must exist.
-            m = re.fullmatch(r"((?:Clay_|rl)?[A-Z][A-Za-z0-9_]*)\(.*\)", t)
+            # Ours are the ones above.
+            m = re.fullmatch(r"((?!RMP_)(?:Clay_|rl)?[A-Z][A-Za-z0-9_]*)\(.*\)", t)
             if m and names["c"] and m.group(1) not in names["c"] and not m.group(1)[0].islower():
                 out.append(Problem("names", path, node.line,
                                    f"`{m.group(1)}()` is not a function raylib, raymath, rlgl or Clay declares"))

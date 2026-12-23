@@ -56,7 +56,8 @@ build image</a>, ccache, mold, lld and tcc, emsdk for <code>rmp web</code>, the 
 and JDK for <code>rmp android</code>, MinGW-w64, clang-cl and Wine for
 <a href="#windows-from-linux">Windows from Linux</a>, UPX, the GitHub CLI, valgrind for
 <a href="/manual/basics/configuration.html#sanitizers"><code>[dev] sanitize = ["valgrind"]</code></a>,
-rr to record a run and replay it in gdb, clangd and clang-format, rsync and ssh for
+rr to record a run and replay it in gdb, clangd and clang-format, clang-tidy and cppcheck for
+<a href="#rmp-analyze"><code>rmp analyze</code></a> and ESBMC for its proofs, rsync and ssh for
 <code>rmp deploy --ssh</code>. What is here is green, with its
 version and where it is; what is missing says what it is for and the command that installs it
 with this machine's package manager — apt, dnf, pacman, zypper, apk, Homebrew, pkg, pkgin,
@@ -111,7 +112,9 @@ game. Outside a project, only <code>rmp new</code>, <code>rmp install</code>,
 
 <p>The project is either a game or the framework itself — the framework is the one that also holds
 its own test suite. <code>rmp lint</code> and <code>rmp example</code> are the framework's maintenance
-commands and are refused in a game.</p>
+commands and are refused in a game;
+<span data-fw-grep="tools/rmp.py::cmd_analyze, game_only=True"><code>rmp analyze</code> is a game's, and is
+refused in the framework.</span></p>
 
 <h3>A game keeps its own rmp</h3>
 
@@ -314,6 +317,22 @@ exit, comes after them.</p>
 
 <p>The <code>config</code> stage runs shell scripts, so on Windows it needs a bash; the one Git for
 Windows installs is the one <code>rmp</code> looks for.</p>
+
+<h3 id="rmp-analyze">rmp analyze</h3>
+
+<p data-fw-grep="tools/rmp.py::&quot;analyze \[all\|tidy\|csa\|cppcheck\|esbmc\]&quot;"><code>rmp test</code>
+says whether the game works; <code>rmp analyze</code> says what is wrong in its code, without running
+it. It reads <code>src/</code>, <code>include/</code> and <code>tests/game/</code>, and never the
+framework's part of the game, with clang-tidy, clang's static analyzer and cppcheck;
+<code>rmp analyze tidy</code>, <code>csa</code> or <code>cppcheck</code> is one of them alone.
+<a href="/manual/help/analyze.html">Finding mistakes</a> says how to read what it finds and how to
+change what it asks for.</p>
+
+<p data-fw-grep="tools/rmp.py::&quot;esbmc is not in all: it reads nothing for you, and proves what you claim of a function &quot;"><code>rmp
+analyze esbmc</code> is asked for by its name: it proves what you claim of a function in
+<code>tests/prove/</code>, for every input there is, and
+<a href="/manual/help/analyze.html#proofs">shows a first proof</a> when there is none.
+<code>rmp analyze esbmc health</code> is those of one file.</p>
 
 <h3>rmp fmt</h3>
 
