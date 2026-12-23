@@ -84,7 +84,7 @@ bare <code>new</code>, <code>delete</code>, <code>malloc</code> or <code>free</c
 <code>tools/ownership_check.sh</code> refuses the rest, and its list of exceptions only shrinks. A
 game never has anything of the framework's to free, so it can never free it twice.</p>
 
-<p data-fw-grep="include/rmp/object.h::template &lt;class T&gt; class Ref \{">No declaration a game
+<p data-fw-grep="include/rmp/object.h::template &lt;class T&gt; class RMP_POINTER Ref \{">No declaration a game
 can name has a raw pointer or a C string in it. In its place: a value, a reference, a
 <code>std::span</code>, a <code>std::optional</code>, two overloads, or <code>rmp::Ref</code> for
 something that may be missing; <code>std::string_view</code> in and <code>std::string</code> out;

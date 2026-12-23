@@ -97,6 +97,16 @@ number too big for one cannot overflow anything. <code>as_float()</code> clamps 
 <code>as_string()</code> returns a view that is valid while the Value is alive and unchanged; copy it
 into a <code>std::string</code> to keep it.</p>
 
+<p data-fw-grep="include/rmp/save.h::// \[\] on a temporary Value -- what a function just gave back -- hands over\s+// the Value found, or NONE">What
+<code>[]</code> gives back from a Value you keep is a path into it. From one that nobody keeps —
+what a function has just returned — it is the piece itself, a Value of your own, because the rest
+is gone at the end of that line:</p>
+
+<pre data-lang="cpp" data-harness="function" data-given="void place(Vector2);">
+const auto first = rmp::assets::load_value("waves.json")["first"]; // yours to keep
+place({ first["x"].as_float(), first["y"].as_float() });
+</pre>
+
 <h3>A write that cannot land</h3>
 
 <p>Writing through a path creates what is missing, but it does not change what is there into
