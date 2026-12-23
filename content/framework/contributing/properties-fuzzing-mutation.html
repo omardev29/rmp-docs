@@ -283,7 +283,7 @@ random generator's:</p>
 <tr data-fw-grep="tests/campaign_test.py::TEST_PROGRAMS = \{&quot;unit_test&quot;, &quot;ui_layout_test&quot;, &quot;property_test&quot;\}"><td><code>tests</code></td><td>a test program and its doctest options, one a line, for the C++ — <code>unit_test</code>, <code>ui_layout_test</code> or <code>property_test</code>; the test files, or one class of a file, for the Python. A mutant killed by any of them is killed.</td></tr>
 <tr><td><code>select</code></td><td>for the Python only: which of mutmut's mutants count, by name</td></tr>
 <tr><td><code>floor</code></td><td>the score that has to hold, 0 to 100</td></tr>
-<tr><td><code>equivalent</code></td><td>a mutant no test can kill, and why, in words</td></tr>
+<tr data-fw-grep="tools/mutation_report.py::A C\+\+ mutant is named by the text of its line, and never by the line's number,"><td><code>equivalent</code></td><td>a mutant no test can kill, and why, in words. A C++ one is Mull's operator, the file, the column and the text of the line, never the line's number, which any edit above it moves.</td></tr>
 </tbody>
 </table>
 
@@ -296,9 +296,10 @@ equivalent ones, in percent. A mutant no test reaches counts against it.</p>
 floor only rises.</strong> Below it fails; and a floor below the score, rounded down to 5, fails too,
 until it is raised in the commit that earned it. <code>update</code> writes it. A lower floor is a
 hand edit a reviewer reads.</li>
-<li data-fw-grep="tools/mutation_report.py::  - An `equivalent` line whose mutant a test now kills, or that is gone \(the\n    code moved: Mull's ids carry the line\), fails until the line goes\."><strong>The
-equivalent mutants only shrink.</strong> One a test now kills, or one that is gone — Mull's ids carry
-the line, so moved code makes them new — fails until its line goes.</li>
+<li data-fw-grep="tools/mutation_report.py::  - An `equivalent` line whose mutant a test now kills, or that is gone, fails\n    until the line goes\."><strong>The
+equivalent mutants only shrink.</strong> One a test now kills, or one that is gone, fails until its
+line goes. A line of code that says something else now is another mutant, and has to be looked at
+again.</li>
 <li data-fw-grep="tests/campaign_test.py::            out\.append\(f&quot;\{source\} is in no floor file under tests/mutation/floors/: &quot;\n                       &quot;add it to its module's sources, or write the module's file&quot;\)"><strong>Every
 file of <code>src/rmp/</code> is in exactly one floor file</strong>, but the few that only compile a
 vendored library. A new file goes into its module's <code>sources</code>, or comes with its module's
@@ -313,11 +314,14 @@ whole path.</li>
 <p data-fw-grep="tools/mutation.sh::# C\+\+: Mull 0\.34\.1 for LLVM 18, in the pinned build image only -- its IR\n# plugin has to match the clang that compiles, exactly\.">Mull's
 plugin has to match the clang that compiles, exactly, so the C++ modules run inside the build image,
 which has both. One module is <code>run</code>; every module, one after another, is hours, and is
-<code>rmp test mutation</code>:</p>
+<code>rmp test mutation</code>. <span data-fw-grep="tools/mutation.sh::#   bash tools/mutation\.sh survivors MODULE   what no test killed in the last run"><code>survivors</code>
+prints what no test noticed in the last run: a C++ mutant as an <code>equivalent</code> line names it,
+a Python one with what it changes.</span></p>
 
 <pre data-lang="shell">
 bash tools/mutation.sh modules
 tools/dev_shell.sh bash tools/mutation.sh run random
+bash tools/mutation.sh survivors random
 tools/dev_shell.sh bash tools/mutation.sh update random
 </pre>
 
@@ -331,7 +335,9 @@ the tool directly, and selects the functions they reach.</p>
 
 <p data-fw-grep=".github/workflows/deep.yml::    - cron: '0 3 \* \* \*'     # nightly: fuzz, properties, valgrind and tsan\n    - cron: '30 4 \* \* 0'    # weekly, Sundays: mutation"><code>.github/workflows/deep.yml</code>
 is the search: every night at 03:00 UTC, ten minutes of fuzzing per target, the properties at a
-random seed, and the unit tests and every example's boot under valgrind's memcheck and under ThreadSanitizer; every Sunday, every mutation module, one job each. It runs only in the framework's own
+random seed, and the unit tests and every example's boot under valgrind's memcheck and under ThreadSanitizer; every Sunday, every mutation module, one job each. <span data-fw-grep="tools/ci/nightly.sh::MUTATION_LIMIT=\$\{MUTATION_LIMIT:-280\}">A
+module has 280 minutes, and one that does not finish in them is a finding like any other.</span> <span data-fw-grep=".github/workflows/deep.yml::            build/mutation/survivors\.txt">What
+no test noticed is in each module's artifact.</span> It runs only in the framework's own
 repository: a repository made from it is a copy, not a fork, and would open issues on itself. It can
 also be started by hand, for one target or module:</p>
 
