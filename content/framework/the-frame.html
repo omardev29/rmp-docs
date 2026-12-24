@@ -324,9 +324,11 @@ for the next frame like the rest.</p>
 passes, and the order of the passes is the point:</p>
 
 <ol>
-<li><strong>Rewind</strong> an object the swept test caught: one that crossed something between
-two frames without ever overlapping it is put back where it met it. Only when both are solid — a
-bullet passing through a coin is told, and keeps going.</li>
+<li><strong>Stop</strong> the fast solids where they met what they ran into. A frame in which
+something moved too far for an overlap to show it is played through, contact by contact, in the order
+they happen: a box stops at the first wall in its way, keeps what it had along it, and never gets to
+the wall behind. Only when both are solid — a bullet passing through a coin is told, and keeps
+going.</li>
 <li><strong>Separate</strong> the pairs that are both solid: each moves half the overlap, or the
 movable one moves all of it when the other is immovable. A push that would end inside a solid cell
 of the map is undone, so a moving platform cannot shove the player through a wall.</li>
@@ -345,6 +347,11 @@ second object's <code>_collision</code> and its behaviors', then the first objec
 <a href="ref:rmp::Object::on_collision"><code>on_collision</code></a> and the second's. Each side
 is told if it was alive when its pair came up, even when the other side has just died: the shot
 that kills an alien still counts as a hit.</p>
+
+<p data-fw-grep="src/rmp/scene/collision.cpp::std::ranges::stable_sort\(found\.touching, \{\}, &amp;Touch::when\);">The
+pairs come in the order their objects were spawned. In a frame in which something is fast they come in
+the order they happened instead, and what a bullet was going to meet after the hit it died of is not
+met.</p>
 
 <h3 id="camera">The camera</h3>
 
@@ -388,10 +395,11 @@ screen space. This is where a scene's <code>rmp::ui::begin()</code> and
 and standing still while the camera moves.</li>
 </ol>
 
-<p data-fw-grep="src/rmp/scene/object.cpp::draw_one\(\*object\);(?:\s+//[^\n]*)*\s+if \(Storage::behavior_slot\(\*object\) &gt;= 0\) draw_behaviors\(\*object\);\s+object-&gt;_draw\(\);">Objects
+<p data-fw-grep="src/rmp/scene/object.cpp::draw_one\(\*object\);(?:\s+//[^\n]*)*\s+if \(Storage::behavior_slot\(\*object\) &gt;= 0\) draw_behaviors\(\*object\);(?:\s+//[^\n]*)*\s+if \(object-&gt;alive\(\)\) object-&gt;_draw\(\);">Objects
 first and the scene's own drawing after is what puts a HUD over the game rather than under it,
 without either one saying so. The same layer-then-spawn order, walked backwards, is the order the
-pointer finds objects in: the last thing drawn is the first thing clicked.</p>
+pointer finds objects in: the last thing drawn is the first thing clicked. An object one of its own
+behaviors destroys as it is drawn draws no more: its <code>_end()</code> has run.</p>
 
 <p>A scene the input cannot reach is drawn exactly the same, UI included, but no widget in it can
 be hovered or pressed: the HUD under an open pause menu is visible and inert, and neither scene
@@ -592,15 +600,16 @@ loaded. The examples under <a href="/examples/ui/index.html">UI</a> are written 
 way, because a menu on its own needs nothing more.</p>
 
 <aside class="callout"><span class="callout-title">Note</span><p
-data-fw-grep="src/rmp/ui/widgets.cpp::With no app there is no one to do it, so the first\s+// begin\(\) of the frame does it and end\(\) closes it">Both
+data-fw-grep="src/rmp/app/app.cpp::rmp::ui::detail::runner_begin_frame\(\);[\s\S]*?rmp::ui::detail::runner_end_frame\(\);">Both
 input layers work in a game that owns its frame. <a href="ref:rmp::input"><code>rmp::input</code></a>
 answers from the snapshot the runner took before <code>on_frame</code>, exactly as it does under
 <code>RMP_GAME</code>. <span data-fw-grep="src/rmp/input/input.cpp::Vector2 pointer\(\) \{\n    if \(rmp::Scene::depth\(\) == 0\) return frames\.now\.pointer;\n    return rmp::Scene::current\(\)\.camera\.to_world\(frames\.now\.pointer\);">With no scene
 on the stack there is no camera to go through, so <code>rmp::input::pointer()</code> is the
 pointer's position on the screen, the same as <code>rmp::input::pointer_screen()</code>, with
-nothing said in the log.</span> <code>rmp::ui</code> needs nothing either: with no <code>frame()</code> to
-open the UI's frame, the first <code>rmp::ui::begin()</code> of a frame opens it and
-<code>rmp::ui::end()</code> closes it.</p></aside>
+nothing said in the log.</span> <code>rmp::ui</code> needs nothing either: the loop opens the UI's
+frame before <code>on_frame</code> and closes it after, as <code>frame()</code> does with scenes, and
+whether the hook draws an interface in it or not. A menu that is no longer drawn lets go of the pointer
+and of the keys.</p></aside>
 
 <aside class="callout"><span class="callout-title">Note</span><p>With your own frame, the CI capture
 happens after <code>EndDrawing()</code> instead of before it. That works under the software

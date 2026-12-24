@@ -42,7 +42,7 @@ way to write a rectangular <code>shape</code>. When both are given, <code>shape<
 <tr><td><code>size</code></td><td><code>{ 0, 0 }</code></td><td>A rectangle of this size, when <code>shape</code> is not given.</td></tr>
 <tr><td><code>shape</code></td><td>none</td><td>What it draws and collides as.</td></tr>
 <tr><td><code>velocity</code></td><td><code>{ 0, 0 }</code></td><td>World units per second.</td></tr>
-<tr><td><code>scale</code></td><td><code>{ 1, 1 }</code></td><td>Multiplies the shape, the collider and the sprite.</td></tr>
+<tr><td><code>scale</code></td><td><code>{ 1, 1 }</code></td><td>Multiplies the shape, the collider and the sprite. Below 0 it mirrors them too, over the position, as big as they were.</td></tr>
 <tr><td><code>rotation</code></td><td><code>0</code></td><td>Degrees, as raylib counts them.</td></tr>
 <tr><td><code>layer</code></td><td><code>0</code></td><td>Draw order: higher draws on top.</td></tr>
 <tr><td><code>visible</code></td><td><code>true</code></td><td><code>false</code> is not drawn and cannot be clicked, but is still updated and collided.</td></tr>
@@ -163,7 +163,7 @@ every field would be ceremony between you and the object you touch most often in
 <tbody>
 <tr><td><a href="ref:rmp::Object::position"><code>position</code></a></td><td><code>{ 0, 0 }</code></td><td>The centre of the object, in world units.</td></tr>
 <tr><td><a href="ref:rmp::Object::velocity"><code>velocity</code></a></td><td><code>{ 0, 0 }</code></td><td>World units per second. The scene moves the object by it every frame.</td></tr>
-<tr><td><a href="ref:rmp::Object::scale"><code>scale</code></a></td><td><code>{ 1, 1 }</code></td><td>Multiplies the shape, the collider and the sprite.</td></tr>
+<tr><td><a href="ref:rmp::Object::scale"><code>scale</code></a></td><td><code>{ 1, 1 }</code></td><td>Multiplies the shape, the collider and the sprite. Below 0 it mirrors them too, over the position, as big as they were.</td></tr>
 <tr><td><a href="ref:rmp::Object::rotation"><code>rotation</code></a></td><td><code>0</code></td><td data-fw-grep="src/rmp/scene/object.cpp::DrawRectanglePro\(dest, origin, object\.rotation, object\.shape\.color\);\s+\} else \{\s+DrawRectangleLinesEx\(">Degrees, as raylib counts them. It turns a sprite and a filled rectangle as they are drawn; an outlined rectangle is drawn unturned, and collision ignores it.</td></tr>
 <tr><td><a href="ref:rmp::Object::mass"><code>mass</code></a></td><td><code>1</code></td><td>Read only by <code>apply_force</code> and <code>apply_impulse</code>.</td></tr>
 </tbody>
@@ -301,7 +301,7 @@ override it and never call it.</p>
 <tr><td><a href="ref:rmp::Object::_input"><code>_input(const rmp::input::Event &amp;event)</code></a></td><td>When something is pressed or let go, before the frame's <code>_update</code>, and never when nothing is. <a href="/manual/modules/input.html#being-told">Being told</a> says who hears it first.</td></tr>
 <tr><td><a href="ref:rmp::Object::_draw"><code>_draw()</code></a></td><td>Every frame it is visible, after its sprite or shape and its behaviors have drawn, in world units: it is already inside the scene's camera.</td></tr>
 <tr><td><a href="ref:rmp::Object::_collision"><code>_collision(Object &amp;other)</code></a></td><td>Once per frame for each object it touches, on both of them, whether or not either is solid.</td></tr>
-<tr><td><a href="ref:rmp::Object::_end"><code>_end()</code></a></td><td>When it is destroyed: drop the loot, tell somebody.</td></tr>
+<tr><td><a href="ref:rmp::Object::_end"><code>_end()</code></a></td><td>When it is destroyed: drop the loot, tell somebody. When it is the whole scene that ends, what it spawns there comes back inert, like <a href="/manual/core/behaviors.html#spawner">a spawn past a <code>Spawner</code>'s cap</a>: a level that is left keeps no loot.</td></tr>
 </tbody>
 </table>
 
@@ -436,7 +436,10 @@ camera — so a click lands on what is under it even while the camera shakes. Wh
 one drawn on top is the one pressed.</p>
 
 <p>The <a href="ref:rmp::ui"><code>rmp::ui</code></a> gets first refusal: a press on a button drawn
-over the world goes to the button, never to the object under it.</p>
+over the world goes to the button, never to the object under it. With more than one scene running, the
+one in front is asked first, and the scenes under it only as far as
+<a href="ref:rmp::Scene::input_below"><code>input_below</code></a> lets the input through: one press is
+one object's, and only that one hears of the drag and of the click.</p>
 
 <p>A drag is two lines, because <code>on_drag</code> hands over the movement in world units, the
 units of <code>position</code>:</p>
@@ -449,7 +452,7 @@ card.on_drag([](rmp::Object &amp;self, Vector2 moved) {
 });
 </pre>
 
-<p data-fw-grep="src/rmp/scene/collision.cpp::const Vector2 was =\s+scene\.camera\.to_world\(\s*Vector2\{ screen\.x - pixels\.x, screen\.y - pixels\.y \}\);\s+Storage::notify_drag\(\*captured, Vector2\{ at\.x - was\.x, at\.y - was\.y \}\);">The
+<p data-fw-grep="src/rmp/scene/collision.cpp::const Vector2 was =\s+scene\.camera\.to_world\(\s*Vector2\{ screen\.x - pixels\.x, screen\.y - pixels\.y \}\);\s+Storage::notify_drag\(\*press\.captured\.get\(\), Vector2\{ at\.x - was\.x, at\.y - was\.y \}\);">The
 movement is where the pointer is in the world minus where it was, both taken through the scene's
 camera — not the pixels divided by the zoom — so the card stays under the finger at any zoom and
 under a rotated camera too.</p>

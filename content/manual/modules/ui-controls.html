@@ -230,7 +230,9 @@ it is, because the dropdown takes a <code>std::span</code> of them and the span 
 
 <p>A click on it opens the list, which floats over whatever is below instead of pushing it down the
 screen. A click on an item picks it and closes the list; a click anywhere else closes it. The return
-value is <code>true</code> when a different item was picked. While the list is open it is in front
+value is <code>true</code> in the frame the index changed: a different item was picked, or the list got
+shorter than the index and it is the last of them now. Disabled while it is open, it closes and picks
+nothing. While the list is open it is in front
 of everything else in the scene: <code>wants_pointer()</code> is true wherever the pointer is, and a
 click on the list does not reach what is behind it.</p>
 

@@ -55,7 +55,7 @@ and one of the framework's are the same kind of thing, added, read and removed t
 <tr><td><a href="ref:rmp::Object::add"><code>add&lt;B&gt;({ ... })</code></a></td><td>Attaches a <code>B</code> made from the braces, runs its <code>_ready</code> if it has one, and returns a reference to it.</td></tr>
 <tr><td><a href="ref:rmp::Object::get"><code>get&lt;B&gt;()</code></a></td><td>The object's <code>B</code>, as an <a href="ref:rmp::Ref"><code>rmp::Ref</code></a>: empty when it has none.</td></tr>
 <tr><td><a href="ref:rmp::Object::has"><code>has&lt;B&gt;()</code></a></td><td>Whether it has one.</td></tr>
-<tr><td><a href="ref:rmp::Object::remove"><code>remove&lt;B&gt;()</code></a></td><td>Takes it off, running its <code>_end</code> if it has one.</td></tr>
+<tr><td><a href="ref:rmp::Object::remove"><code>remove&lt;B&gt;()</code></a></td><td>Takes it off, running its <code>_end</code> if it has one. It is there until the frame ends, so a behavior may take itself off in the middle of what it does.</td></tr>
 <tr><td><a href="ref:rmp::Object::enable"><code>enable&lt;B&gt;(on)</code></a></td><td>Pauses it with <code>false</code> and resumes it with <code>true</code>, keeping its fields and its <code>ours</code>.</td></tr>
 <tr><td><a href="ref:rmp::Object::enabled"><code>enabled&lt;B&gt;()</code></a></td><td>Whether it has one and it is not paused.</td></tr>
 </tbody>
@@ -502,7 +502,7 @@ Each moment is told with the area and the other object:</p>
 <tr><td><code>on_enter</code></td><td>The first frame the other touches it.</td></tr>
 <tr><td><code>on_stay</code></td><td>Every frame after that it still does.</td></tr>
 <tr><td><code>on_exit</code></td><td>The frame after the first one it no longer does.</td></tr>
-<tr><td><code>on_inside</code></td><td>Its collider is wholly inside the area's, from a frame it was not.</td></tr>
+<tr><td><code>on_inside</code></td><td>Its collider is wholly inside the area's, from a frame it was not. A round area holds what is in the circle, not what is in the corners of the box around it.</td></tr>
 <tr><td><code>on_outside</code></td><td>It is no longer wholly inside: part of it is out, or it left. A jump from wholly inside to gone is <code>on_outside</code> and then <code>on_exit</code>.</td></tr>
 </tbody>
 </table>
@@ -696,13 +696,15 @@ or to a <code>goal</code> point without one, around the map's walls: it asks
 <code>rmp::find_path()</code> again every <code>repath_every</code> seconds while it walks and
 follows the way at <code>speed</code>, on both axes. With neither it leaves the velocity to whoever
 else moves the object. <code>path()</code> is the cells still ahead, the last one the goal;
-<code>arrived()</code> says it is there, or that there is no way. A <code>Chase</code> on the same
-object steers it.</p>
+<code>arrived()</code> says it is there — on the goal, or as near as it gets, with no way there or
+somebody standing on it. It stays, and when something moves it from there it sets out again. A
+<code>Chase</code> on the same object steers it.</p>
 
 <p><a href="ref:rmp::find_path"><code>rmp::find_path(map, from, to)</code></a> is the search itself,
 for a game that wants the way without walking it: A* over the map's cells, around its solid ones,
 eight directions — or four, with <code>.diagonal = false</code> — and a diagonal step never cuts a
-solid cell's corner. <code>.clearance</code> keeps that far from every wall: half the walker's
+solid cell's corner. The cells are those the walls are on: a layer that is shifted, or has cells of a
+size of its own, is walked round where it is, and so is what the level's edge leaves of a cell. <code>.clearance</code> keeps that far from every wall: half the walker's
 width. The answer is the centres of the cells to walk through, ending on <code>to</code> itself and
 without <code>from</code>; it is empty when there is no way, when either end is outside the map or
 in a wall, and for a map with no cells.</p>
@@ -732,8 +734,8 @@ sees it within <code>sight</code> units (0 is any distance), inside a cone of <c
 degrees around the way it faces, and — with <code>line_of_sight</code> — when no solid map cell
 stands between them. While it chases, a <code>Patrol</code> on the same object is paused (with
 <a href="#enable"><code>enable&lt;Patrol&gt;(false)</code></a>) and a <code>Pathfind</code>, when
-there is one, finds the way; without one it runs straight at the target, stopping within
-<code>stop_distance</code>. After <code>lose_after</code> seconds without seeing it, it gives up:
+there is one, finds the way; without one it runs straight at the target, and stops at
+<code>stop_distance</code> from it, never past it, however long the frame. After <code>lose_after</code> seconds without seeing it, it gives up:
 <code>on_lose</code>, back to where it started with <code>return_home</code>, and the patrol resumes.
 <code>chasing()</code> and <code>sees()</code> say where it is.</p>
 
@@ -768,7 +770,8 @@ in the states that do not name it. It starts in <code>initial</code> (the first 
 empty) at its first update, and every frame asks its
 <a href="ref:rmp::behavior::Transition"><code>transitions</code></a> in order: the first whose
 <code>from</code> matches (empty is any state) and whose <code>when</code> says yes is taken.
-<code>go("name")</code> moves by name at its next update, <code>state()</code> is the state it is in
+<code>go("name")</code> moves by name at its next update — so a state that asks for another as it
+begins has a frame of its own first — <code>state()</code> is the state it is in
 and <code>seconds_in_state()</code> how long it has been. A name it does not have is said once and
 changes nothing.</p>
 

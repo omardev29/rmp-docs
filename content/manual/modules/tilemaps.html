@@ -304,7 +304,8 @@ so is a tile the tileset gives a bool property <code>solid</code> set to true.</
 <li><strong>Objects.</strong> The object's class is its <code>type</code>, its name is
 <code>name</code>, and <code>rotation</code> and <code>gid</code> are Tiled's. Rectangles, ellipses,
 points and polygons are placed by their top-left corner and tile objects by their bottom-left, and
-both arrive at their centre. Objects come out in the order the layer has them.</li>
+both arrive at their centre — turned with them, since that corner is what Tiled turns an object around.
+Objects come out in the order the layer has them.</li>
 </ul>
 
 <p>Tiled maps have no world: <code>level()</code> and <code>neighbour_at()</code> answer
