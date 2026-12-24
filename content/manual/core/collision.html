@@ -86,6 +86,12 @@ already been destroyed — so a bullet that destroys itself on contact does not 
 always valid to read in a report; its <code>alive()</code> says whether it is still in the game. An
 object destroyed by an earlier pair of the same frame is told nothing more.</p>
 
+<p data-fw-grep="src/rmp/scene/collision.cpp::std::ranges::stable_sort\(found\.touching, \{\}, &amp;Touch::when\);">The
+pairs come in the order their objects were spawned. In a frame in which something is
+<a href="#fast-objects">fast</a> they come in the order they happened instead, whoever was spawned
+first: of three enemies in a line, the nearest is told first, and when the bullet dies of that hit
+the two behind it were never reached.</p>
+
 <p data-fw-grep="src/rmp/behavior/behavior.cpp::a\.ops->collision\(a\.data\.get\(\), object, other\);\s+if \(!object\.alive\(\) \|\| !other\.alive\(\)\) break;">Behaviors are the exception. An object's behaviors are walked in the order they were added, and
 the walk stops after any behavior once either of the two is no longer alive. So if the bullet was
 destroyed before the enemy's turn — by its own <code>_collision()</code>, or by a
@@ -233,7 +239,8 @@ popping, and it comes back just outside the far edge, so it slides back in the w
 <li><code>DESTROY</code> waits until the box is entirely outside — so a bullet fired from a muzzle on
 the edge of the screen is not destroyed at birth — and only destroys an object that has been inside
 at some point, so obstacles spawned ahead of the camera, outside the view, are not destroyed on their
-first frame.</li>
+first frame. One so fast that it crosses the whole of the bounds between two frames was inside, and
+is told what it met there before it goes.</li>
 </ul>
 
 <h2>The map's solid cells</h2>
@@ -258,11 +265,13 @@ fall faster than a tile per frame still lands on the floor.</li>
 <li>The step that would end inside a solid cell is narrowed down to the point of contact, and the
 velocity along that axis becomes zero: the landing, or the head on the ceiling.</li>
 <li>An object that starts inside a solid cell — placed in a wall, or pushed into one — is moved out the
-shortest way, up winning a tie, which is the right answer for something pushed into the floor. One
+shortest way, to the very edge of the last cell it was in, so a corridor exactly as wide as the object
+is a way out too. Up wins a tie, which is the right answer for something pushed into the floor. One
 buried too deep to get out within a cell plus its own size stays where it is and stops, visibly stuck
 rather than falling out of the world.</li>
 <li>Pushing two solid objects apart never moves one into a solid cell: a push that would is undone, so
-a moving platform cannot shove the player through a wall.</li>
+a moving platform cannot shove the player through a wall. Nor does a fast one end in a cell because
+something solid turned it aside: it stays where it met that.</li>
 </ul>
 
 <p>Objects that are not solid, and immovable ones, pass through the map; they are moved by your code,
@@ -276,16 +285,32 @@ a solid cell is not in it: a box standing on the floor is not in the floor.</p>
 <p>A bullet moving 900 units a second moves 15 units in a frame at 60 frames a second. Against a wall
 10 units thick there is no frame on which the two overlap, and a test of where things are would let
 it through. So an object that moved more than half its own smaller side in one step is tested against
-the path it travelled, not only where it ended.</p>
+the path it travelled, not only where it ended — and against where the others were as it passed,
+because they move in the same step. Two bullets flying side by side never met; two that crossed in the
+middle of the frame did.</p>
 
-<p>When both objects of such a contact are solid, the fast one is put back at the point of contact
-before they are pushed apart. When either is not, nothing is moved, and both are still told: a
-trigger learns that something went through it, and it goes through.</p>
+<p>When both objects of such a contact are solid, the fast one stops where it met the other, and what
+it had left to go is worked out again from there:</p>
+
+<ul>
+<li>It keeps the part of its way that runs along the face it hit, as a slow one does, so a runner on a
+floor of blocks is not stopped by every block. A corner, or a round shape, has no face to go along: it
+stays where it touched.</li>
+<li>The first thing in its way is what stops it, whichever was spawned first. What is behind that was
+never reached, and is told nothing.</li>
+<li>One that catches up with another goes on behind it, at its pace. Two that run into each other stop
+there. And an <code>immovable</code> one is stopped by nothing: a lift faster than a frame can see takes
+along whoever stands in its way.</li>
+</ul>
+
+<p>When either is not solid, nothing is moved, and both are still told: a trigger learns that something
+went through it, and it goes through.</p>
 
 <p>Only travel counts as a path. A <code>position</code> written by your code is a teleport, and is
 not swept across everything between where the object was and where you put it. Two objects that
 already overlapped when the step began are left to the ordinary test, which separates them on the
-frame they really overlap. The other half of the answer to tunnelling is
+frame they really overlap: a bullet spawned inside whoever fires it leaves without hitting them. The
+other half of the answer to tunnelling is
 <a href="/manual/core/app.html#delta"><code>[app] max_delta</code></a>, which stops a stalled frame
 from turning into one enormous step.</p>
 
@@ -316,11 +341,11 @@ hit:</p>
 </tbody>
 </table>
 
-<p data-fw-grep="src/rmp/scene/collision.cpp::if \(hit &lt; 0\) hit = along \+ half; // the origin is inside\s+if \(!\(hit &gt;= 0\) \|\| !\(hit &lt;= 1\)\) return false;">A ray that starts inside a rectangle hits it at distance 0, with the normal pointing back along
-the ray, wherever the ray ends. One that starts inside a circle hits it where it leaves, with the
-normal pointing outwards there — and misses it altogether when it ends inside the circle too. Two hits at the same distance come
-back in the order the objects were spawned, so the answer does not change from one run to the
-next.</p>
+<p data-fw-grep="tests/collision_test.cpp::&quot;a ray that starts inside a disc hits it at once, as a box&quot;">A
+ray that starts inside a shape, whichever it is, hits it at distance 0, with the normal pointing back
+along the ray, wherever the ray ends: nothing is seen from inside a bush through the bush. Name it in
+<code>ignore</code>, below, when it should not count. Two hits at the same distance come back in the
+order the objects were spawned, so the answer does not change from one run to the next.</p>
 
 <h3>The query</h3>
 

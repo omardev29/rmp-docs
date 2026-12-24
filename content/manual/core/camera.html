@@ -151,9 +151,10 @@ panning across the level — needs no arithmetic about the window to stay inside
 <p><code>zoom</code> scales the view about its centre: 2 shows half as much of the world, twice as big.
 Limits are worked out on the zoomed view, so a camera zoomed in can travel closer to the edge.</p>
 
-<p><code>rotation</code> turns the picture, in degrees clockwise. <code>view()</code> and
-<code>limits</code> ignore it: they describe the unrotated rectangle, and a rotated view can show a
-little past the limits at its corners.</p>
+<p data-fw-grep="src/rmp/scene/camera.cpp::Vector2 span_of\(const Rectangle &amp;view, const float degrees\)"><code>rotation</code>
+turns the picture, in degrees clockwise. A view that is turned reaches further out with its corners, and
+the <code>limits</code> hold for them too: near the edge of the level a turned camera stops a little
+sooner. <code>view()</code> is the rectangle before it is turned.</p>
 
 <h2>Shake</h2>
 

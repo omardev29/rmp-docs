@@ -152,9 +152,10 @@ the game.</p>
 slot is a file of its own, so a game with three save slots, settings and a best score uses five
 names. Anything else — a path above all — is refused and said once.</p>
 
-<p>A Value that could not be read back is refused too, rather than written and lost: more than
-64 lists and objects inside each other, a NUL character in a string or a key, or a number that is not
-finite — a NaN or an infinity, which JSON cannot hold. A file holding a number too large for a
+<p data-fw-grep="src/rmp/save/save.cpp::if \(bytes\.size\(\) &gt; MAX_FILE\) \{">A Value that could not be read back is refused too, rather than written and lost: more than
+64 lists and objects inside each other, a NUL character in a string or a key, a number that is not
+finite — a NaN or an infinity, which JSON cannot hold — or one that makes a file of more than 64 MB.
+<code>write()</code> says <code>false</code>, and the save that was there is still there. A file holding a number too large for a
 double, such as <code>1e400</code>, is not a save at all: <code>read()</code> says <code>UNREADABLE</code>.</p>
 
 <p>A write flushes the file to the disk, so it is a thing to do at a checkpoint, on a menu, when a

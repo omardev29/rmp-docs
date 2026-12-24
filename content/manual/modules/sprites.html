@@ -101,7 +101,8 @@ as it is.</p>
 
 <p><code>play()</code> starts a tag only when it is not already playing it. That makes the natural
 way to write it — say, every frame, which animation the object should be showing — the right one:
-the walk is not restarted sixty times a second while the player walks.</p>
+the walk is not restarted sixty times a second while the player walks. On another sheet it starts, even
+when the tag has the same name: it is another animation.</p>
 
 <pre data-lang="cpp" data-harness="toplevel">
 class Player : public rmp::Object {
@@ -157,7 +158,7 @@ frame.</p>
 
 <dl>
 <dt><a href="ref:rmp::Sprite::playing"><code>playing()</code></a></dt>
-<dd data-fw-grep="src/rmp/assets/animation.cpp::void Sprite::stop\(\) \{\s*ours\.done = true;\s*ours\.elapsed = 0;\s*\}">The name of the tag last started with <code>play()</code>, or <code>""</code> before any has
+<dd data-fw-grep="src/rmp/assets/animation.cpp::void Sprite::stop\(\) \{\s*ours\.done = true;\s*ours\.elapsed = 0;\s*\}">The name of the tag last started with <code>play()</code> on this sheet, or <code>""</code> before any has
 been. It keeps naming that tag after <code>stop()</code> and after a tag that does not loop has
 finished; <code>finished()</code> is what says the clock has stopped.
 <span data-fw-grep="src/rmp/assets/animation.cpp::std::string_view Sprite::playing\(\) const \{[^}]*return data\.tag\(ours\.tag\)\.name;">It is a

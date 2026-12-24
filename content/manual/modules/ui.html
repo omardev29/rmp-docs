@@ -179,7 +179,7 @@ you can click trails what you see by one frame.</li>
 out twice per frame would mean running your code twice, and a <code>score++</code> inside a button's
 <code>if</code> would count double.</p>
 
-<p data-fw-grep="src/rmp/ui/context.cpp::void runner_begin_frame\(\) \{\s+if \(rmp::scenes::detail::running\(\) \|\| frame\.marked\) return;\s+mark_frame\(\);">Each
+<p data-fw-grep="src/rmp/ui/context.cpp::void runner_begin_frame\(\) \{\s+if \(rmp::scenes::detail::running\(\) \|\| frame\.marked\) return;\s+begin_frame\(\);">Each
 <code>begin()</code>/<code>end()</code> pair is a <em>pass</em>, and a frame can hold several: a HUD
 and the pause menu over it, a screen and the <a href="#overlays"><code>overlay()</code></a> in front of
 it. In a game of scenes each scene's <code>_draw()</code> has its own; a frame hook of your own, with
@@ -765,11 +765,12 @@ frame it lands in, and the tap does not reach the game too; <code>wants_keyboard
 for the field that was typing, which still is. From the frame's first <code>begin()</code> on,
 both answer for what this frame draws.</p>
 
-<p data-fw-grep="src/rmp/ui/context.cpp::if \(this_pass\.index &lt; 0\) begin_capture_frame\(\);">In
-a game of scenes, a frame in which no scene calls <code>begin()</code> ends with both false — a
-pause menu that pops while the pointer is over one of its buttons does not leave the game's mouse
-dead — except that a slider being dragged keeps <code>wants_pointer()</code> true until the
-pointer comes up. A game that reads its
+<p data-fw-grep="src/rmp/ui/context.cpp::if \(rmp::scenes::detail::running\(\) \|\| frame\.marked\) return;\s+begin_frame\(\);">A
+frame in which nobody calls <code>begin()</code> ends with both false, in a game of scenes and in one
+with a frame hook of its own: a pause menu that pops while the pointer is over one of its buttons does
+not leave the game's mouse dead, and a HUD that is no longer drawn gives back the keys the player
+walked into it with. The one exception is a slider being dragged, which keeps
+<code>wants_pointer()</code> true until the pointer comes up. A game that reads its
 actions by name through <code>rmp::input</code> rarely calls them, because such a read already asks
 them — the subject of <a href="/manual/modules/input.html#who-hears-a-press">who hears a press</a>.
 Wherever the game reads raylib's input directly, they are the check:</p>
