@@ -170,7 +170,8 @@ gitlab_paid_runners = false
 <p data-fw-grep="tools/rmp.py::def cmd_ci\(ctx, args\):[\s\S]*?f&quot;tools/ci/\{job\}\.sh&quot;">The Linux, BSD, web, Android,
 Windows, macOS and iOS jobs are scripts in <code>tools/ci/</code>, and so are the checks of <code>ci.yml</code>
 — <code>lint</code>, and in the framework <code>tidy</code>, <code>examples</code>,
-<code>e2e</code>, <code>coverage</code>, <code>deep</code>, <code>bits32</code>, <code>prove</code> and <code>docs</code> — and what a
+<code>e2e</code>, <code>coverage</code>, <code>deep</code>, <code>bits32</code>,
+<code>variants</code>, <code>prove</code> and <code>docs</code> — and what a
 release publishes: its assets and their <code>SHA256SUMS</code>, and its itch.io channels, and
 Firebase Test Lab's run. The framework's own workflows are scripts too: the nightly campaign
 (<code>rmp ci nightly</code>), the canary (<code>rmp ci canary</code> and <code>future</code>) and the
@@ -292,7 +293,7 @@ measure
 <code>rmp new</code> to test it — and a copy of that game in plain C, made the way
 <code>examples/plain_c</code> says, booted and its release started from the project folder and
 from another — and check this documentation against the commit.
-<span data-fw-grep=".github/workflows/ci.yml::# tidy, examples, e2e, rmp_new, coverage, deep, docs, perf, bits32 and prove are the framework's\n  # own; a game skips them\.">A
+<span data-fw-grep=".github/workflows/ci.yml::# tidy, examples, e2e, rmp_new, coverage, deep, docs, perf, bits32, variants and prove are the\n  # framework's own; a game skips them\.">A
 release of the framework waits for every one of those jobs; in a game they are skipped, and the
 release does not wait for them.</span></p>
 

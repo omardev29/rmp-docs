@@ -55,9 +55,9 @@ framework's part of it. That file asks what the framework's does but for
 <code>rmp fmt</code> formats and <code>rmp fmt check</code> refuses a file it would change, when the
 game runs them: its <code>rmp test</code> and its CI do not.</dd>
 <dt>The compiler</dt>
-<dd data-fw-grep="CMakeLists.txt::target_compile_options\(\$\{target\} PRIVATE -Wall -Wextra -Wno-missing-field-initializers\)">Every
+<dd data-fw-grep="CMakeLists.txt::target_compile_options\(\$\{target\} PRIVATE -Wall -Wextra -Wno-missing-field-initializers\s+-Wformat=2">Every
 target CMake builds from the framework's sources and a game's is compiled with <code>-Wall
--Wextra</code> under GCC and Clang: the desktop and the web, and not Android's or iOS's own
+-Wextra</code>, <code>-Wformat=2</code> and <code>-Wimplicit-fallthrough</code> under GCC and Clang: the desktop and the web, and not Android's or iOS's own
 projects. The framework's own checks build with <code>RMP_WERROR</code>,
 which makes a warning an error; a game's warnings stay warnings unless it asks for the same.
 Designated initialisers out of order are an error everywhere.</dd>

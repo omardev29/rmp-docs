@@ -16,16 +16,19 @@ measured it — and where it lives. The last section says plainly what is not do
 <h2 id="at-a-glance">At a glance</h2>
 
 <table>
-<thead><tr><th>Measure</th><th>Where it applies</th><th>In a game made with <code>rmp new</code></th></tr></thead>
+<thead><tr><th>Measure</th><th>What it is for</th><th>Where it applies</th><th>In a game made with <code>rmp new</code></th></tr></thead>
 <tbody>
-<tr><td><a href="#release">The release, hardened</a></td><td>every desktop release: Linux and the BSDs, macOS and Windows in part</td><td>yes: it is the same <code>CMakeLists.txt</code></td></tr>
-<tr><td><a href="#debug-checks">Library checks in debug</a></td><td>every debug build on the desktop</td><td>yes</td></tr>
-<tr><td><a href="#sanitizers">AddressSanitizer and UndefinedBehaviorSanitizer</a></td><td>every debug build of the framework on the desktop</td><td>off until <code>[dev] sanitize</code> lists them</td></tr>
-<tr><td><a href="#analysis">Static analysis</a></td><td>the framework's own code: <code>rmp lint</code>, <code>rmp test</code>, the lint and tidy jobs</td><td>its own code: <a href="/manual/help/analyze.html"><code>rmp analyze</code></a>, in its CI too; the framework's is checked before a game gets it</td></tr>
-<tr><td><a href="#coverage">What the tests reach</a></td><td>the framework's own code: <code>rmp test coverage</code>, the coverage job; the deep tests, the deep job</td><td>no: it measures the framework's tests</td></tr>
-<tr><td><a href="#binaries">The shipped binary, read back</a></td><td>every release job in CI</td><td>yes: the same workflows</td></tr>
-<tr><td><a href="#supply-chain">The supply chain, pinned</a></td><td>CI</td><td>yes, at the pins the game was made with</td></tr>
-<tr><td><a href="#secrets">Secrets, signing, installing</a></td><td>the <code>.toml</code>, the Android job, the installer</td><td>yes</td></tr>
+<tr><td><a href="#release">The release, hardened</a></td><td>a bug of memory stops the game instead of handing it over</td><td>every release: <a href="#platforms">each platform in its way</a></td><td>yes: it is the same <code>CMakeLists.txt</code></td></tr>
+<tr><td><a href="#openssf">OpenSSF's guide, flag by flag</a></td><td>which of its options are here, and why the others are not</td><td>the compiler and the linker</td><td>yes</td></tr>
+<tr><td><a href="#debug-checks">Library checks in debug</a></td><td>an index past the end is said where it happens</td><td>every debug build, the phones' too</td><td>yes</td></tr>
+<tr><td><a href="#sanitizers">AddressSanitizer and UndefinedBehaviorSanitizer</a></td><td>memory freed twice, read past its end, lost; arithmetic with no meaning</td><td>every debug build of the framework on the desktop</td><td>off until <code>[dev] sanitize</code> lists them</td></tr>
+<tr><td><a href="#pointers">No arithmetic on a pointer</a></td><td>an array never forgets how long it is</td><td>the framework's own code</td><td>no: a game writes what it likes</td></tr>
+<tr><td><a href="#analysis">Static analysis</a></td><td>a mistake that can be told by reading</td><td>the framework's own code: <code>rmp lint</code>, <code>rmp test</code>, the lint and tidy jobs</td><td>its own code: <a href="/manual/help/analyze.html"><code>rmp analyze</code></a>, in its CI too; the framework's is checked before a game gets it</td></tr>
+<tr><td><a href="#coverage">What the tests reach</a>, and <a href="/framework/testing.html#at-a-glance">every kind of test</a></td><td>properties, fuzzing, proofs: an input nobody thought of</td><td>the framework's own code</td><td>no: it measures the framework's tests</td></tr>
+<tr><td><a href="#binaries">The shipped binary, read back</a></td><td>a protection the linker dropped without a word</td><td>every release job in CI</td><td>yes: the same workflows</td></tr>
+<tr><td><a href="#supply-chain">The supply chain, pinned</a></td><td>a dependency that changed under the build</td><td>CI</td><td>yes, at the pins the game was made with</td></tr>
+<tr><td><a href="#secrets">Secrets, signing, installing</a></td><td>a key in the repository, a package somebody else made</td><td>the <code>.toml</code>, the Android job, the installer</td><td>yes</td></tr>
+<tr><td><a href="#not-done">What is not done</a></td><td>the limits of all of it</td><td></td><td></td></tr>
 </tbody>
 </table>
 
@@ -58,6 +61,7 @@ packs it:</p>
 <tr data-fw-grep="CMakeLists.txt::-Wl,-z,noexecstack +\+0 KB  zig's lld writes it already"><td><code>-Wl,-z,noexecstack</code><br>The stack is not executable, so code written onto it cannot run.</td><td>nothing: zig's linker writes it already</td></tr>
 <tr data-fw-grep="CMakeLists.txt::_LIBCPP_HARDENING_MODE=FAST +\+2\.9 KB  \(\+0\.25%\)  zig's C\+\+ library is libc\+\+"><td><code>-D_GLIBCXX_ASSERTIONS</code><br><code>-U_LIBCPP_HARDENING_MODE</code> <code>-D_LIBCPP_HARDENING_MODE=_LIBCPP_HARDENING_MODE_FAST</code><br>The C++ standard library's cheap checks: an index past the end of a container, or the first element of an empty one, stops the program instead of reading what follows. One define for libc++, one for libstdc++; each library ignores the other's. zig defines libc++'s mode on its own command line, ahead of ours, so ours undefines it first: the mode is ours either way, and the compiler no longer warns, once per file, that it was defined twice.</td><td>+2.9 KB (+0.25%), with zig's libc++</td></tr>
 <tr data-fw-grep="CMakeLists.txt::all of the above together +\+22\.7 KB  \(\+2\.03%\)  1 172 400 bytes, 357 056 packed"><td>All of the above, together</td><td>+22.7 KB (+2.03%): 1,172,400 bytes, 357,056 packed</td></tr>
+<tr data-fw-grep="CMakeLists.txt::-ftrivial-auto-var-init=zero -fstrict-flex-arrays=3\n# +\+7\.4 KB  \(\+0\.49%\)  1 505 448 bytes; 0\.3 to 0\.8%\n#       more instructions a frame"><td><code>-ftrivial-auto-var-init=zero</code><br>A local variable read before anybody gave it a value is 0, on every machine and every run, and not whatever the last function left in that place.<br><code>-fstrict-flex-arrays=3</code><br>An array at the end of a struct is as long as it says. Without it the compiler takes any such array for one of unknown length, and Fortify does not check it.</td><td>+7.4 KB (+0.49%), measured later, when the game was 1,498,056 bytes; 0.3 to 0.8% more instructions a frame</td></tr>
 <tr data-fw-grep="CMakeLists.txt::-pie +\+61\.9 KB  \(\+5\.52%\)  ADOPTED over the 3% rule"><td><code>-fPIE</code> <code>-pie</code><br>The executable is position-independent, so it is loaded at a different address on every run: <a href="#pie">PIE</a>.</td><td>+61.9 KB (+5.52%)</td></tr>
 </tbody>
 </table>
@@ -79,7 +83,7 @@ already, since that gcc turns them on by default, except the C++ library's check
 flag is first tried on the toolchain at hand, and one it does not take is left out rather than
 breaking the build. A release configure says what it got; on Linux with glibc:</p>
 
-<p><samp>=== RELEASE HARDENING: stack-protector-strong, C++ library bounds checks, FORTIFY_SOURCE=3, stack-clash-protection, -Wl,-z,relro, -Wl,-z,now, -Wl,-z,noexecstack, pie ===</samp></p>
+<p><samp>=== RELEASE HARDENING: auto-var-init=zero, strict-flex-arrays, stack-protector-strong, C++ library bounds checks, FORTIFY_SOURCE=3, stack-clash-protection, -Wl,-z,relro, -Wl,-z,now, -Wl,-z,noexecstack, pie ===</samp></p>
 
 <p>What the linker made of them is not taken on trust either: CI reads it back
 <a href="#binaries">out of the binary</a>.</p>
@@ -110,6 +114,10 @@ turns it off for a build directory — to measure what it costs, not to ship.</p
 of it, and the rest is chosen to fit:</p>
 
 <dl>
+<dt>All of them</dt>
+<dd data-fw-grep="CMakeLists.txt::#   All of them   -ftrivial-auto-var-init=zero, -fstrict-flex-arrays=3 and the\n#            C\+\+ library's bounds checks\. Microsoft's compiler has neither flag\.">A
+variable nobody set is 0, an array at the end of a struct has the length it says, and the C++ library
+checks its bounds. Microsoft's compiler has neither of the first two.</dd>
 <dt>macOS</dt>
 <dd data-fw-grep="CMakeLists.txt::#   macOS    -fstack-protector-strong and the libc\+\+ check \(the measurement\n#            above, made with the same clang; there is no Mac here\)\. PIE and a\n#            non-executable stack are the platform's own and always on\.">The
 stack protector and the C++ library's checks. PIE and a stack that is not executable are the
@@ -123,23 +131,60 @@ and <code>-Wl,--high-entropy-va</code> (the random address is drawn from the who
 They are the linker's defaults already, and are asked for anyway where the linker takes them. The
 stack protector is not used there, because with MinGW it can mean shipping
 <code>libssp-0.dll</code> next to the game, and nothing checks for that.
+<span data-fw-grep="CMakeLists.txt::#            The bounds checks: _GLIBCXX_ASSERTIONS under MinGW, and\n#            _MSVC_STL_HARDENING for Microsoft's library, whichever compiler\.">The
+library's checks are libstdc++'s there, and Microsoft's own, <code>-D_MSVC_STL_HARDENING=1</code>, with its
+library.</span>
 <span data-fw-grep="CMakeLists.txt::#   Windows  MSVC: /GS, /DYNAMICBASE, /NXCOMPAT and /HIGHENTROPYVA are its\n#            defaults, and /guard:cf is not here -- it could not be measured\.">With
 MSVC, which builds <code>windows-arm64</code>: its defaults, <code>/GS</code>,
 <code>/DYNAMICBASE</code>, <code>/NXCOMPAT</code> and <code>/HIGHENTROPYVA</code>, the same
 protections. Control Flow Guard, <code>/guard:cf</code>, is not used: it could not be
 measured.</span></dd>
 <dt>Web</dt>
-<dd data-fw-grep="CMakeLists.txt::#   Web      a wasm module has no executable stack and no loader to randomise\.">Nothing:
-a WebAssembly module has no executable stack and no loader to randomise. The browser runs it in
-its sandbox.</dd>
+<dd data-fw-grep="CMakeLists.txt::#   Web      a wasm module has no executable stack and no loader to randomise\.\n#            Emscripten's libc\+\+ takes its mode from a header of its own, over any\n#            -D, so it is handed that header with ours: \+11 KB \(\+1\.8%\) of the\n#            \.wasm with the two flags">A
+WebAssembly module has no executable stack and no loader to randomise, and the browser runs it in its
+sandbox. Inside it a bug of memory still reaches the rest of the game, so the library's checks matter
+as much as anywhere. Emscripten's C++ library has them off in a header of its own, which no
+<code>-D</code> changes and nothing says so; <code>cmake/web/libcxx_checks.cmake</code> hands it that header with them on, and asks a
+small program whether they are. With the two flags, +11 KB (+1.8%).</dd>
 <dt>Android</dt>
 <dd data-fw-grep="CMakeLists.txt::#   Android  the NDK compiles with -fstack-protector-strong and\n#            -D_FORTIFY_SOURCE=2 by itself \(\$ANDROID_NDK/build/cmake/flags\.cmake\), and\n#            Android has required PIE since 5\.0\.">The
 NDK compiles with <code>-fstack-protector-strong</code> and <code>-D_FORTIFY_SOURCE=2</code> by
-itself, and Android has required PIE since 5.0.</dd>
+itself, and Android has required PIE since 5.0.
+<span data-fw-grep="raymob/app/src/main/cpp/CMakeLists.txt::if\(ANDROID_ABI STREQUAL &quot;arm64-v8a&quot;\)[\s\S]*?list\(APPEND RMP_HARDENING -mbranch-protection=standard\)">On
+arm64, <code>-mbranch-protection=standard</code> too: a function signs the address it returns to and
+checks it before it goes back (PAC), and an indirect jump lands only where one is meant to (BTI), on
+the processors that have them.</span></dd>
 <dt>iOS</dt>
-<dd data-fw-grep="CMakeLists.txt::#   iOS      PIE and the stack protector are Xcode's defaults\.">PIE
-and the stack protector are Xcode's defaults.</dd>
+<dd data-fw-grep="CMakeLists.txt::#   iOS      PIE and the stack protector are Xcode's defaults; the rest is in the\n#            project tools/configure\.py writes \(IOS_RELEASE_FLAGS\)\.">PIE
+and the stack protector are Xcode's defaults.
+<span data-fw-grep="tools/configure.py::IOS_RELEASE_FLAGS = &quot;-ftrivial-auto-var-init=zero -fstrict-flex-arrays=3&quot;">The rest is written into the project <code>tools/configure.py</code>
+makes, where a test holds it to what every other release has.</span></dd>
 </dl>
+
+<h3 id="openssf">OpenSSF's guide, flag by flag</h3>
+
+<p>The Open Source Security Foundation keeps a
+<a href="https://best.openssf.org/Compiler-Hardening-Guides/Compiler-Options-Hardening-Guide-for-C-and-C++.html">guide
+of the options that harden C and C++</a>. This is all of it that a game's compilers take, and what
+the framework does with each:</p>
+
+<table>
+<thead><tr><th>OpenSSF's option</th><th>Here</th><th>Why</th></tr></thead>
+<tbody>
+<tr><td><code>-Wall</code> <code>-Wextra</code> <code>-Wformat=2</code> <code>-Wimplicit-fallthrough</code> <code>-Werror=format-security</code></td><td data-fw-grep="CMakeLists.txt::target_compile_options\(\$\{target\} PRIVATE -Wall -Wextra -Wno-missing-field-initializers\s+-Wformat=2 -Wno-format-nonliteral -Werror=format-security -Wimplicit-fallthrough\)">yes</td><td>Every target, a game's own code too. In the framework's checks every warning is an error.</td></tr>
+<tr><td><code>-Wconversion</code></td><td data-fw-grep="CMakeLists.txt::list\(APPEND RMP_LIBRARY_WARNINGS -Wformat-nonliteral -Wconversion -Wno-sign-conversion\)">the framework</td><td>A game's <code>float x = width / 2</code> is one, and is right. What it says of a number's sign, <code>-Wsign-conversion</code>, is off in both: in this code it is an <code>int</code> that indexes a vector, every time.</td></tr>
+<tr><td><code>-D_FORTIFY_SOURCE=3</code> <code>-fstack-protector-strong</code> <code>-fstack-clash-protection</code></td><td>yes</td><td>As above.</td></tr>
+<tr><td><code>-D_GLIBCXX_ASSERTIONS</code>, libc++'s <code>FAST</code></td><td>yes</td><td>On every platform, Microsoft's library by its own name.</td></tr>
+<tr><td><code>-fstrict-flex-arrays=3</code> <code>-ftrivial-auto-var-init=zero</code></td><td>yes</td><td>As above. A debug build fills with a pattern that crashes instead: a zero would hide the bug from whoever can fix it.</td></tr>
+<tr><td><code>-fPIE -pie</code> <code>-Wl,-z,relro</code> <code>-Wl,-z,now</code> <code>-Wl,-z,noexecstack</code></td><td>yes</td><td>As above.</td></tr>
+<tr><td><code>-mbranch-protection=standard</code>, arm64's</td><td>Android</td><td>The mark that turns half of it on is the linker's, and what zig links for Linux does not carry it.</td></tr>
+<tr data-fw-grep="CMakeLists.txt::# Tried and not here: -fcf-protection=full and -fzero-call-used-regs=used-gpr,\n# OpenSSF's for x86-64, are \+15\.8 KB more and 2\.7 to 4\.7% of a frame's\n# instructions, and what zig links carries no mark for the processor to act\n# on"><td><code>-fcf-protection=full</code> <code>-fzero-call-used-regs=used-gpr</code>, x86-64's</td><td>no</td><td>2.7 to 4.7% of every frame's instructions, and the binary carries no mark for the processor to act on: a cost with nothing on the other side of it.</td></tr>
+<tr data-fw-grep="CMakeLists.txt::-fno-strict-overflow and -fno-delete-null-pointer-checks are \+10\.9 KB\n# \(\+0\.72%\) and 4 to 73% of a frame's instructions"><td><code>-fno-strict-overflow</code> <code>-fno-delete-null-pointer-checks</code></td><td>no</td><td>4 to 73% of a frame's instructions: what the optimiser may assume of a loop's counter is how it makes the loop fast. The overflow itself is found where it can be mended, by UndefinedBehaviorSanitizer, which stops every debug build of the framework at one.</td></tr>
+<tr data-fw-grep="thirdparty/raylib/cmake/CompilerFlags.cmake::add_if_flag_compiles\(-fno-strict-aliasing CMAKE_C_FLAGS\)"><td><code>-fno-strict-aliasing</code></td><td>raylib</td><td>raylib reads one type's memory as another's, and is compiled with it. The framework does not.</td></tr>
+<tr data-fw-grep="CMakeLists.txt::-Wl,-z,nodlopen, --as-needed and --no-copy-dt-needed-entries change\n# nothing in a binary that names five libraries and needs them all"><td><code>-Wl,-z,nodlopen</code> <code>-Wl,--as-needed</code> <code>-Wl,--no-copy-dt-needed-entries</code></td><td>no</td><td>They change nothing in a binary that names five libraries and needs them all.</td></tr>
+<tr><td><code>-Werror=implicit</code> and the other errors of obsolete C</td><td>no</td><td>For C alone. The framework is C++, and the C it carries is other projects', compiled as they wrote it.</td></tr>
+</tbody>
+</table>
 
 <h3 id="sizes">What a release weighs</h3>
 
@@ -321,9 +366,9 @@ its AddressSanitizer will not start with it. So every sanitized program there ge
 <h3 id="debug-checks">The library checks, in every debug build</h3>
 
 <p data-fw-grep="cmake/sanitize.cmake::#   HARDENING, every Debug build CMakeLists\.txt makes, framework and game --\n#   the desktop; Android's raymob CMake and the iOS Xcode project do not\n#   include this file\.">Independently
-of the sanitizers, every debug build on the desktop — the framework's and a game's — gets two more
-checks that need no runtime. Android's and iOS's debug builds are made by their own projects, and
-get neither.</p>
+of the sanitizers, every debug build — the framework's and a game's — gets two more checks that need
+no runtime. <span data-fw-grep="raymob/app/src/main/cpp/CMakeLists.txt::# The checks every other Debug build has \(cmake/sanitize\.cmake\), less the\n  # sanitizers">Android's
+and iOS's are made by their own projects, which ask for the same two.</span></p>
 
 <ul>
 <li><code>-D_GLIBCXX_ASSERTIONS</code> and
@@ -404,6 +449,22 @@ also refuses what a platform cannot give: <code>undefined</code> with
 <code>[dev] compiler = "msvc"</code>, any sanitizer with <code>"mingw"</code>, whose GCC ships no
 runtime, and <code>address</code> on OpenBSD, whose clang has none.</p>
 
+<h2 id="pointers">No arithmetic on a pointer</h2>
+
+<p data-fw-grep="src/rmp/internal.h::It is the one place that trusts the two numbers to be about the same thing\.">A
+pointer says where something starts and not where it ends, so <code>p[i]</code> can only be trusted.
+In the framework it is not written: its own checks compile <code>src/rmp</code> with clang's
+<code>-Wunsafe-buffer-usage</code> as an error, and <code>[i]</code> or <code>+</code> on a pointer does not
+build. The C libraries underneath — raylib, Clay, cute_tiled, cute_aseprite — hand over a pointer and
+a count, and one small function turns the two into a <code>std::span</code> on the way in. From there on
+the array knows its length, and an index past it stops the program in a release as well.
+<span data-fw-grep="src/rmp/internal.h::#pragma clang unsafe_buffer_usage begin">There is no list of exceptions: that function is
+the exception.</span></p>
+
+<p data-fw-grep="tools/pointer_ratchet.txt::.">What a game sees has fewer still. No declaration a game can
+name has a raw pointer or a C string in it, and the ones the framework keeps for itself are on a list
+that only shrinks: <a href="/guidelines/pointers-and-raii.html">Pointers and RAII</a>.</p>
+
 <h2 id="analysis">Static analysis</h2>
 
 <p>The sanitizers find what a run reaches. These read the framework's code without running it, on
@@ -444,9 +505,10 @@ zero findings. One that is not a bug is suppressed on the line before it, with t
 <code>;</code>; a suppression with no reason fails, and so does one that no longer matches
 anything, so an excuse cannot outlive what it excused. A few are suppressed in the script itself,
 by check or by file, each with its reason, and that list only shrinks.</dd>
-<dt data-fw-grep="CMakeLists.txt::target_compile_options\(\$\{target\} PRIVATE -Wall -Wextra -Wno-missing-field-initializers\)">The
+<dt data-fw-grep="CMakeLists.txt::target_compile_options\(\$\{target\} PRIVATE -Wall -Wextra -Wno-missing-field-initializers\s+-Wformat=2">The
 compiler's own warnings</dt>
-<dd><code>-Wall</code> and <code>-Wextra</code> on every target built from the framework's sources
+<dd><code>-Wall</code>, <code>-Wextra</code>, <code>-Wformat=2</code> and
+<code>-Wimplicit-fallthrough</code>, with <code>-Werror=format-security</code>, on every target built from the framework's sources
 and the game's, and never on raylib or <code>thirdparty/</code>, whose headers are included as
 system headers so that their warnings do not bury ours. MSVC keeps its own default level.
 <code>-DRMP_WERROR=ON</code> makes every
@@ -473,6 +535,12 @@ bits</dt>
 32-bit program under the sanitizers, on every push. It exists because a count read from a compiled
 dialogue, times the size of an item, overflowed there and nowhere else: a file of a few bytes made
 the reader ask for hundreds of millions of items.</dd>
+<dt data-fw-grep="tools/variants_check.sh::with every check libstdc\+\+ has \(_GLIBCXX_DEBUG">As
+a release, and strict</dt>
+<dd>The code a player runs is not the code a debug build runs: the optimiser rewrote it, and the C++
+library is another. <code>rmp test variants</code> runs every test on exactly that, and again with
+libstdc++'s debug mode, which stops on an iterator used after its container changed, on every push.
+<a href="/framework/testing.html#variants">Testing</a> says what each one catches.</dd>
 <dt data-fw-grep="tools/prove.py::A test asks about the inputs somebody thought of, and a fuzzer about those it came\nupon\. A proof asks about all of them">Proofs</dt>
 <dd>What reads a file somebody else wrote, and what computes an index, a size or a number to
 convert, is proved where it can be: <code>rmp test prove</code> hands the framework's own functions to

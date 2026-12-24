@@ -441,7 +441,7 @@ what the game keeps.
 
 <h2 id="after">After the test</h2>
 
-<ul data-fw-grep="CLAUDE.md::`rmp test fuzz` after touching a parser \(every committed input replayed under libFuzzer and the\nsanitizers\), `rmp test bits32` after a size or a count, `rmp test prove NAME` after a function a proof is\nabout, `rmp test sanitize` after touching anything that parses, casts or frees">
+<ul data-fw-grep="CLAUDE.md::`rmp test fuzz` after touching a parser \(every committed input replayed under libFuzzer and the\nsanitizers\), `rmp test bits32` after a size or a count, `rmp test variants` after a container is\nwalked while it changes or an `#if` on a release, `rmp test prove NAME` after a function a proof is\nabout, `rmp test sanitize` after touching anything that parses, casts or frees">
 <li>Framework code added or tested: <code>rmp test coverage</code>, whose floors only rise —
 <a href="/framework/contributing/coverage-and-gates.html#coverage">Coverage</a>.</li>
 <li>Anything that parses, casts or frees touched: <code>rmp test sanitize</code>, the unit and
@@ -450,6 +450,9 @@ things.</li>
 <li>A parser touched: <code>rmp test fuzz</code>, every committed input replayed.</li>
 <li>A size, a count or an index touched: <code>rmp test bits32</code>, every test where a size has 32
 bits.</li>
+<li>A container walked while something may change it, a <code>char</code> read as a number, or code
+under an <code>#if</code> of a release touched: <code>rmp test variants</code>, every test built as the
+release and again as strict as the library gets.</li>
 <li>A function a proof is about touched: <code>rmp test prove</code> and the proof's file —
 <a href="/framework/testing.html#proofs">Proofs</a>. A new one that computes gets a proof, or its file a
 line in <code>tests/prove/not_proved.txt</code>.</li>

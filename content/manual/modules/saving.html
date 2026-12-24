@@ -145,7 +145,10 @@ were added in.</p>
 write that fails leaves the previous save exactly as it was: the new file is written beside the
 old one, flushed to the disk, and only then put in its place, so at every instant there is one
 whole save on disk — the old or the new. The power going out in the middle of a save does not lose
-the game.</p>
+the game, <span data-fw-grep="src/rmp/save/save.cpp::sync_folder\(path\.parent_path\(\)\);\s*return true;">and once <code>write()</code>
+has said yes the new one is there after a power cut too: the folder, which is what holds a file's name,
+is flushed as well.</span> The framework's own tests
+<a href="/framework/testing.html#disk">refuse each step and kill the program at every one</a>.</p>
 
 <p data-fw-grep="src/rmp/save/save.cpp::slot.size\(\) > 64">A <em>slot</em> is the name of the file, without its extension: letters, digits,
 <code>_</code>, <code>-</code> and <code>.</code>, not starting with a dot, at most 64 of them. Each

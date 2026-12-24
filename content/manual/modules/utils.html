@@ -1,0 +1,144 @@
+<!--
+title: Printing
+description: Printing while you write the game: print, println and printerr with std::format's braces, checked when the game compiles, on the console or through raylib's log.
+order: 85
+-->
+<h1>Printing</h1>
+
+<p class="lede"><a href="ref:rmp::utils"><code>rmp::utils</code></a> puts a line on the console while
+you write the game: <code>println("{} coins", coins)</code>. The braces are
+<code>std::format</code>'s, and so is what comes out of them; a format that is wrong does not compile;
+and with one of raylib's levels first, the line goes to the game's log instead.</p>
+
+<pre data-lang="cpp" data-harness="file">
+#include &lt;rmp/utils.h&gt;
+
+using namespace rmp::utils;
+
+void say(int coins, float seconds, Vector2 position, const std::string &amp;name) {
+    println("{} coins, {:.1f} s left", coins, seconds); // 12 coins, 3.5 s left
+    println("{}", position);                            // (12.5, 40)
+    println(name);                                      // a value alone needs no braces
+    printerr("no level called {}", name);               // the same, on stderr
+    println(LOG_WARNING, "{} lives", 1);                // WARNING: 1 lives
+}
+</pre>
+
+<table>
+<thead><tr><th>Call</th><th>Writes</th></tr></thead>
+<tbody>
+<tr><td><a href="ref:rmp::utils::print"><code>print(…)</code></a></td><td>On stdout, and leaves the line open.</td></tr>
+<tr><td><a href="ref:rmp::utils::println"><code>println(…)</code></a></td><td>A line on stdout. With nothing in it, an empty line.</td></tr>
+<tr><td><a href="ref:rmp::utils::printerr"><code>printerr(…)</code></a></td><td>A line on stderr.</td></tr>
+<tr><td>any of them, with <code>LOG_INFO</code>, <code>LOG_WARNING</code>, <code>LOG_ERROR</code>… first</td><td data-fw-grep="src/rmp/utils/utils.cpp::void put\(TraceLogLevel level, const std::string &amp;text\) \{\s*TraceLog\(level, &quot;%s&quot;, text\.c_str\(\)\);">A line of raylib's log, through <code>TraceLog()</code>: with the level in front of it, beside the framework's own lines, and silenced by <code>SetTraceLogLevel()</code> when it is under the level.</td></tr>
+<tr><td><a href="ref:rmp::utils::format"><code>rmp::utils::format(…)</code></a></td><td>Nowhere: it gives the text back, as a <code>std::string</code>.</td></tr>
+</tbody>
+</table>
+
+<p>They are for whoever is writing the game. A text a player reads is an
+<a href="/manual/modules/localization.html"><code>rmp::Text</code></a>, which is translated.</p>
+
+<h2>What goes in the braces</h2>
+
+<pre data-lang="cpp" data-harness="function">
+using rmp::utils::println;
+println("[{:&gt;6}] [{:&lt;6}] [{:^6}]", 42, 42, 42); // [    42] [42    ] [  42  ]
+println("[{:*^9}] [{:06.2f}]", "bat", 3.14159);  // [***bat***] [003.14]
+println("{:#x} {:08b} {:+}", 255, 5, 3);         // 0xff 00000101 +3
+println("{1} before {0}", "b", "a");             // a before b
+println("[{:{}}] {{}}", 7, 4);                   // [   7] {}
+</pre>
+
+<table>
+<thead><tr><th>In the braces</th><th>Asks for</th></tr></thead>
+<tbody>
+<tr><td><code>{}</code>, <code>{0}</code></td><td>The next argument, or the one with that number.</td></tr>
+<tr><td><code>&lt;</code>, <code>^</code>, <code>&gt;</code>, with any character before it</td><td>Left, centre or right, filled with that character, or with spaces.</td></tr>
+<tr><td><code>+</code>, a space</td><td>A sign on a number that is not negative too, or the space where one would go.</td></tr>
+<tr><td><code>#</code></td><td>The <code>0x</code>, <code>0b</code> or <code>0</code> of another base; the point of a number that has no decimals.</td></tr>
+<tr><td><code>06</code>, <code>6</code>, <code>{}</code></td><td>How wide, with zeros or without; <code>{:{}}</code> takes it from another argument.</td></tr>
+<tr><td><code>.2</code></td><td>How many decimals, or how much of a text.</td></tr>
+<tr><td><code>d x X b B o c</code></td><td>A whole number in base ten, sixteen, two or eight, or as a letter.</td></tr>
+<tr><td><code>f e g</code>, and in capitals</td><td>A number with decimals, plainly, with an exponent, or whichever is shorter. With no letter, the fewest digits that read back as the same number: <code>0.1</code>, <code>1e+20</code>.</td></tr>
+<tr><td><code>?</code></td><td>A text as it would be written in code, with its quotes.</td></tr>
+</tbody>
+</table>
+
+<p>A width counts the columns a text takes on a console: <code>ñ</code> is one and <code>日</code> is two,
+however many bytes they have. The point of a number is a point in every language the computer is
+in.</p>
+
+<h2>What can be printed</h2>
+
+<p>Texts, numbers, <code>bool</code>, <code>char</code> and <code>void</code> pointers; raylib's
+<code>Vector2</code>, <code>Rectangle</code> and <code>Color</code>, where what is after the colon is for each
+of their numbers; and a <code>std::vector</code>, <code>std::array</code> or <code>std::span</code> of any of
+them, where a second colon says how each item is written:</p>
+
+<pre data-lang="cpp" data-harness="function">
+using rmp::utils::println;
+const std::vector&lt;std::string&gt; bag = { "sword", "key" };
+const std::vector&lt;float&gt; times = { 1.5f, 2.25f };
+println("{}", RED);                     // (230, 41, 55, 255)
+println("{:.1f}", Vector2{ 1, -2 });    // (1.0, -2.0)
+println("{}", bag);                     // ["sword", "key"]
+println("{::.1f} {:n}", times, bag);    // [1.5, 2.2] "sword", "key"
+</pre>
+
+<p>A type of your own is printed once there is a <code>to_string()</code> beside it, an
+<code>enum class</code> too:</p>
+
+<pre data-lang="cpp" data-harness="file">
+#include &lt;rmp/utils.h&gt;
+
+struct Enemy {
+    std::string name;
+    int hp = 0;
+};
+
+std::string to_string(const Enemy &amp;enemy) {
+    return rmp::utils::format("{} ({} hp)", enemy.name, enemy.hp);
+}
+
+void say(const Enemy &amp;enemy, const std::vector&lt;Enemy&gt; &amp;wave) {
+    rmp::utils::println("{}", enemy); // bat (3 hp)
+    rmp::utils::println("{::}", wave); // [bat (3 hp), owl (5 hp)]
+}
+</pre>
+
+<p>Write <code>rmp::utils::format()</code> whole, as there: a <code>format()</code> alone with a
+<code>std::string</code> in it can also be the standard library's, and the compiler says it does not know
+which one is meant.</p>
+
+<h2>A mistake does not compile</h2>
+
+<p data-fw-grep="include/rmp/utils.h::if \(std::is_constant_evaluated\(\)\) wrong_format\(why\);">The compiler
+reads the format. A brace with nothing for it, a letter that is not for that type, a brace nobody
+closed: each is an error on the line it is in, with what is wrong among the compiler's notes.</p>
+
+<pre data-lang="cpp" data-harness="function" data-expect="error" data-error="wrong_format">
+rmp::utils::println("{} of {} coins", 3);
+</pre>
+
+<p data-fw-grep="src/rmp/utils/utils.cpp::RMP_REPORT_ONCE_KEYED\(why, &quot;UTILS: %\.\*s&quot;">NetBSD's compiler is the
+one that cannot ask while it compiles: there the same mistake is said once in the log when the game
+runs. A value alone is never a format, so
+<code>println(name)</code> prints a name with a brace in it as it is.</p>
+
+<aside class="callout"><span class="callout-title">Why it is not <code>std::format</code></span><p
+data-fw-grep="include/rmp/utils.h::It is not std::format itself because\n// NetBSD's compiler, macOS before 13\.3 and iOS before 16\.3 have none">NetBSD's
+compiler has none, nor have macOS before 13.3 and iOS before 16.3, and the framework runs on all of
+them. So the formatter is the framework's own, and its tests give the same formats and the same
+values to <code>std::format</code> and compare. Two of its letters are not here: <code>a</code>, a fraction
+in base sixteen, and <code>L</code>, a number as the computer's language writes it.</p></aside>
+
+<h2>Where it goes</h2>
+
+<ul>
+<li>On a desktop, the terminal the game was started from. <code>rmp run</code> shows it.</li>
+<li>On the web, the browser's console.</li>
+<li data-fw-grep="src/rmp/utils/utils.cpp::__android_log_write\(place == Place::ERROR_LINE \? ANDROID_LOG_ERROR">On Android,
+logcat, under the project's name: nobody sees what an app prints.</li>
+</ul>
+
+<p>A game that prints nothing has none of this in it: the linker leaves out what nobody calls.</p>
