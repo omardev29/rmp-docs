@@ -1,0 +1,132 @@
+<!--
+title: Code without its comments
+description: rmp strip shows a file, a folder, the .toml or a pull request without its comments, and in a game it can take them out of the files and put them back.
+order: 37
+-->
+<h1>Code without its comments</h1>
+
+<p class="lede">The framework explains itself in comments, and so does the <code>rmp.toml</code> of a
+new game. That is what you want the first time, and what is in the way once you know it.
+<code>rmp strip</code> is for then: it shows the same code without them, and in a game it can take
+them out of the files and put them back whenever you like.</p>
+
+<pre data-lang="shell">
+rmp strip src/main.cpp         # look at a file without its comments
+rmp strip diff 168             # look at a pull request the same way
+rmp strip toml save            # take the framework's out of your rmp.toml
+rmp strip all back             # every comment where it was
+</pre>
+
+<h2 id="what-it-takes">What it takes</h2>
+
+<table>
+<thead><tr><th>You write</th><th>It is</th></tr></thead>
+<tbody>
+<tr><td>a file or a folder</td><td>that C or C++. A path is read from where you type it, and from the top of the game when it is not there.</td></tr>
+<tr><td><code>toml</code></td><td><code>rmp.toml</code></td></tr>
+<tr data-fw-grep="tools/strip.py::EVERYTHING = \(&quot;src/rmp&quot;, &quot;include/rmp&quot;, TOML\)"><td><code>all</code></td><td><code>src/rmp/</code>, <code>include/rmp/</code> and <code>rmp.toml</code></td></tr>
+</tbody>
+</table>
+
+<h2 id="looking">Looking, which changes nothing</h2>
+
+<p data-fw-grep="tests/strip_test.py::def test_a_file_is_printed_with_its_numbers\(self\):">A file is
+printed. Each line keeps the number it has in the file, so you can go to it in your editor or name it in
+a review, and a dot says that a comment was there:</p>
+
+<pre data-lang="text">
+  255 ·     for (int i = lowest; i &lt;= top; ++i) {
+  260 ·         rmp::input::detail::set_layer_input(reachable_by_input(i));
+  261           Scene &amp;scene = *scene_stack.items[static_cast&lt;size_t&gt;(i)];
+  263 ·         rmp::ui::detail::take_game_keys();
+</pre>
+
+<p data-fw-grep="tests/strip_test.py::def test_a_folder_is_a_copy_nobody_can_write_in\(self\):">A
+folder, or <code>all</code>, is copied to <code>build/strip/</code> without its comments, for you to open
+in your editor. The copy is read-only, so that you do not write in it what was meant for the file.</p>
+
+<h3 id="a-pull-request">A branch, or a pull request</h3>
+
+<p data-fw-grep="tests/strip_test.py::def test_a_branch_committed_or_not\(self\):"><code>rmp strip diff</code>
+is what your branch changes since it left <code>main</code>, committed or not.
+<code>rmp strip diff 168</code> is pull request 168 of <code>origin</code>, open or already merged. The
+files where no code changed are only named, at the end:</p>
+
+<pre data-lang="text">
+== src/rmp/scene/scene.cpp
+  518       while (!scene_stack.items.empty()) end_top();
+  521 +     rmp::objects::detail::collect();
+  526       scene_stack.pending.clear();
+
+only comments, empty lines or line ends changed in 1 file:
+  include/rmp/save.h
+</pre>
+
+<p>On GitHub's own page the comments are still there: this is for reading it on your machine.</p>
+
+<h3 id="what-is-still-there">What is still there</h3>
+
+<p data-fw-grep="tools/strip.py::LOUD = re\.compile\(r&quot;\\b\(CRITICAL\|WARNING\)\\b&quot;\)">A comment that
+says <code>CRITICAL</code> or <code>WARNING</code> is always shown: those are the places where a change that
+looks right breaks something. So is a comment in the middle of a line, such as the name of a parameter
+nobody uses, and any inside a macro of several lines.</p>
+
+<h2 id="save">Taking them out of a game</h2>
+
+<p>With <code>save</code> the files themselves are left without comments, and with <code>back</code> they
+have them again:</p>
+
+<pre data-lang="shell">
+rmp strip all save
+rmp strip src/scenes save
+rmp strip all src/scenes back
+</pre>
+
+<p data-fw-grep="tests/strip_test.py::def test_everything_and_everything_again\(self\):">Nothing is lost.
+Each file is kept whole, comments and all, in a folder of <code>thirdparty/rmp/</code> called
+<code>comments</code>, under its own path with <code>.txt</code> at the end, and the first line of what is
+left says so. Commit that folder with the rest: it is what <code>back</code> reads, byte for byte.</p>
+
+<p data-fw-grep="tests/strip_test.py::def test_a_line_that_changed_keeps_what_was_said_of_it\(self\):">You can
+go on working in a file that has none. When they come back, each goes beside the line it was written for,
+your changes stay, and <code>rmp strip</code> names the lines where the code is not the one the comment was
+about, so that you read those again.</p>
+
+<p>Some comments stay in the file, because they are not there to be read by you:</p>
+
+<ul>
+<li data-fw-grep="tests/strip_test.py::def test_what_a_tool_reads\(self\):">the ones a tool reads, such as
+<code>// NOLINT</code> or <code>// clang-format off</code>;</li>
+<li data-fw-grep="tests/strip_test.py::def test_a_licence_and_what_a_proof_is_about\(self\):">a licence, and
+what a proof of <a href="/manual/help/analyze.html"><code>rmp analyze esbmc</code></a> is about;</li>
+<li data-fw-grep="tests/strip_test.py::def test_only_the_frameworks_go_when_it_says_which_they_are\(self\):">in
+<code>rmp.toml</code>, the ones you wrote. The framework's are those of
+<code>thirdparty/rmp/rmp.toml.txt</code>, the file as it ships, which is also where to read what a setting
+is for once yours has none.</li>
+</ul>
+
+<p data-fw-grep="tests/strip_test.py::def test_a_file_whose_code_would_change_is_left\(self\):">Before it
+writes, <code>rmp strip</code> compares the code. A file whose code would not be the same is left alone, and
+named.</p>
+
+<h3 id="what-you-give-up">What you give up</h3>
+
+<p data-fw-grep="tests/strip_test.py::include/rmp/ is what your editor shows over a call, and what an agent reads to know how to make one">The
+comments of <code>include/rmp/</code> are what your editor shows when you point at a function, and what an AI
+agent reads to know how to call it. Without them both have only the declaration.
+<code>rmp strip include/rmp back</code> brings back those alone. And an error inside
+<code>src/rmp/</code> has the line number of your file, which is no longer the one on GitHub.</p>
+
+<h2 id="updating">Updating a game that has none</h2>
+
+<p data-fw-grep="tests/rmp_test.py::def test_what_was_stripped_moves_with_no_comments_and_they_are_the_new_ones\(self\):"><a href="/manual/basics/updating.html"><code>rmp
+update</code></a> works as always. It sees which files you took the comments from, compares them with the
+framework's without comments too, and leaves them that way, so the comments never cause a conflict. The
+copies it keeps are brought up to date with the rest, so <code>back</code> gives you the new framework's
+comments.</p>
+
+<h2 id="in-the-framework">In the framework itself</h2>
+
+<p data-fw-grep="tests/strip_test.py::def test_save_and_back_are_refused_whatever_they_are_asked_for\(self\):">Inside
+the framework's own repository <code>rmp strip</code> only shows. <code>save</code> and <code>back</code> are
+refused there, because those comments are what every game starts with.</p>
