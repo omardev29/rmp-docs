@@ -35,13 +35,14 @@ is one exception to the second row: a game made before the framework had
 
 <p data-fw-grep="tools/rmp.py::checked = subprocess\.run\(\[sys\.executable, &quot;tools/configure\.py&quot;\], cwd=root[\s\S]*?if checked\.returncode != 0:">Your
 <code>rmp.toml</code> stays as you wrote it. A setting it does not name has the framework's default,
-so a new one needs nothing from you; and the update ends by reading your file with the new
+so a new one needs nothing from you, and <code>thirdparty/rmp/rmp.toml.txt</code>, which the update does
+bring, says what it is for; and the update ends by reading your file with the new
 framework, so a setting that was renamed or dropped is an error there, with its line, and not in
 the next build.</p>
 
 <h2 id="how-it-merges">How your changes are kept</h2>
 
-<p data-fw-grep="tools/rmp.py::with made_again\(framework, \[before, after\]\) as games:\s+commit, left_out, in_way = framework_change\(root, games, game, after\)[\s\S]*?picked = git_run\(root, [^\n]*&quot;cherry-pick&quot;, &quot;--no-commit&quot;, commit\)">The
+<p data-fw-grep="tools/rmp.py::with made_again\(framework, \[before, after\]\) as games:\s+bare = stripped_alike\(root, games, game\)\s+commit, left_out, in_way = framework_change\(root, games, game, after\)[\s\S]*?picked = git_run\(root, [^\n]*&quot;cherry-pick&quot;, &quot;--no-commit&quot;, commit\)">The
 update is a merge, and git does it. In a temporary folder, <code>rmp update</code> makes the game
 <code>rmp new</code> made at the commit of the framework yours came from, and beside it the one it
 makes now. What differs between them is what the framework changed, and that is what it puts on your
@@ -56,6 +57,11 @@ without that file is compared with each commit of the framework, and the closest
 
 <p>The files of an old commit may not be on your machine yet — the installer's clone fetches them
 when they are asked for — so an update can need the network.</p>
+
+<p data-fw-grep="tools/rmp.py::still without their comments">A game whose framework has no comments,
+because <a href="/manual/basics/strip.html"><code>rmp strip</code></a> took them out, is updated like any
+other. Those files are compared without comments and stay without them, and the update says how many they
+are.</p>
 
 <h2 id="before-you-commit">Before you commit it</h2>
 

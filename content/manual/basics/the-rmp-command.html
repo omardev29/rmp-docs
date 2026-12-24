@@ -146,6 +146,7 @@ rmp test              # the .toml, the pins, the licences, a frame drawn, a boot
 rmp build release     # the release build
 rmp web               # or: rmp android
 rmp package           # the zip a release ships, made here
+rmp strip diff 168    # a pull request, or a file, without its comments
 rmp help              # every command; rmp help &lt;command&gt; explains one, with examples
 </pre>
 
@@ -344,6 +345,15 @@ clang-format is on your <code>PATH</code>. <code>rmp fmt check</code> only repor
 Neither compares that clang-format's version with the one pinned in
 <code>thirdparty/FROZEN_VERSIONS.md</code>, and a different version would reformat files that were
 already correct, so it is worth installing the pinned one.</p>
+
+<h3 id="rmp-strip">rmp strip</h3>
+
+<p data-fw-grep="tools/rmp.py::&quot;strip PATH \[save\|back\]&quot;"><code>rmp strip</code> shows a file,
+a folder, the <code>.toml</code> or a pull request without its comments. In a game,
+<code>rmp strip all save</code> takes them out of the framework's part of it and out of
+<code>rmp.toml</code>, and <code>rmp strip all back</code> puts them back.
+<a href="/manual/basics/strip.html">Code without its comments</a> explains what stays, where they are
+kept and what an update does.</p>
 
 <h3>rmp pack and rmp unpack</h3>
 

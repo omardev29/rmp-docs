@@ -32,7 +32,7 @@ character, such as a space, the refusal suggests the name with it turned into <c
 <p>The folder can be anywhere — <code>rmp new ~/games/space_rocks</code> makes
 <code>space_rocks</code> — except inside the framework itself. If it exists it has to be empty.</p>
 
-<p>Besides copying files, <code>rmp new</code> does seven things to the new game:</p>
+<p>Besides copying files, <code>rmp new</code> does eight things to the new game:</p>
 
 <ul>
 <li>Sets the store identities to placeholders built from the name:
@@ -53,6 +53,10 @@ game's.</li>
 <li data-fw-grep="tools/rmp.py::\(target / MADE_FROM\)\.write_text\(made_from_text\(framework_commit\(framework\)\)">Records the
 commit of the framework it was made from in <code>thirdparty/rmp/COMMIT</code>, which is where
 <a href="/manual/basics/updating.html"><code>rmp update</code></a> starts from.</li>
+<li data-fw-grep="tools/rmp.py::shutil\.copyfile\(framework / TOML, target / SHIPPED_TOML\)">Puts the
+<code>.toml</code> as the framework ships it, every setting explained, in
+<code>thirdparty/rmp/rmp.toml.txt</code>. Yours is yours to change and no update writes in it; an update
+brings this one up to date, with the settings that are new.</li>
 <li>Makes it a git repository on a branch called <code>main</code>, with every file added and
 nothing committed yet. The raylib-iOS submodule is recorded at the commit the framework pins, with
 its folder left empty: <code>git submodule update --init</code> is only needed to build for iOS.</li>
