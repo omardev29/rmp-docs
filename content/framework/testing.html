@@ -42,6 +42,7 @@ measures that protect the player of a release rather than find a mistake are in
 <tr><td><a href="#smoke">Booting the game</a></td><td>a game that does not open, load or draw</td><td><code>rmp test smoke</code></td><td>every target built</td></tr>
 <tr><td><a href="#examples">Examples, booted</a> and <a href="#e2e">played</a></td><td>a game that cannot be won, a menu that cannot be reached, a pixel that moved</td><td><code>rmp test examples</code></td><td>every push</td></tr>
 <tr><td><a href="#coverage">What the tests reach</a></td><td>a line no test runs, a public function no test calls</td><td><code>rmp test coverage</code></td><td>every push</td></tr>
+<tr><td><a href="#mcdc">Conditions that decide (MC/DC)</a></td><td>a part of an <code>if</code> that no test has shown to matter</td><td><code>rmp test coverage</code></td><td>every push</td></tr>
 <tr><td><a href="#nightly">Memcheck and ThreadSanitizer</a></td><td>memory read before it was written; two threads on one variable</td><td>—</td><td>every night</td></tr>
 <tr><td><a href="/framework/performance.html#measured">The performance budget</a></td><td>a frame that costs more than it did</td><td><code>rmp test perf</code></td><td>every push</td></tr>
 <tr><td><a href="#gates">The gates</a>, and <a href="/framework/security.html#analysis">static analysis</a></td><td>a mistake that can be told by reading</td><td><code>rmp test</code>, <code>rmp lint</code></td><td>every push</td></tr>
@@ -690,12 +691,12 @@ test reaches is in the report at 0% instead of missing from it.</span></p>
 <p>Two lists hold the result, and each moves one way only:</p>
 
 <dl>
-<dt data-fw-grep="tools/coverage_floor.txt::^src/rmp/ui/render\.cpp +50$">A floor per file, which only rises</dt>
+<dt data-fw-grep="tools/coverage_floor.txt::^src/rmp/ui/render\.cpp +50 \d+$">A floor per file, which only rises</dt>
 <dd><code>tools/coverage_floor.txt</code> has the share of each file's lines the tests run,
 rounded down. A file below its line fails. A file two points or more above it fails too, until the
 line is raised in the commit that earned it: a ratchet nobody has to remember to turn is one that
 does not stall. A file of <code>src/rmp/</code> with no line fails, and so does a source file the
-report does not hold, unless it has no code of its own. The floors run from 39 —
+report does not hold, unless it has no code of its own. The floors run from 50 —
 <code>src/rmp/ui/render.cpp</code>, which draws through raylib, where the headless tests do not
 look — to 100.</dd>
 <dt data-fw-grep="tools/untested_api.txt::\A(?:#[^\n]*\n)+\Z">The
@@ -727,6 +728,89 @@ any of that, the script builds, runs and reads back a program of two functions, 
 not, and fails — never skips — when clang's profile runtime is missing or its tools come from
 another release of LLVM: a coverage run that measured nothing would print every floor as a note and
 pass.</p>
+
+<h2 id="mcdc">Conditions that decide (MC/DC)</h2>
+
+<p>A line that ran says little about a decision with more than one part. This is how the framework
+tells <code>1st</code> from <code>11th</code>:</p>
+
+<pre data-lang="text" data-fw-grep="src/rmp/text/text.cpp::    if \(w\.mod10 == 1 &amp;&amp; w\.mod100 != 11\) return &quot;one&quot;;">
+if (w.mod10 == 1 &amp;&amp; w.mod100 != 11) return "one";
+</pre>
+
+<p>Ask it for 1 and for 4. The line ran, and it went both ways: every line and every branch is
+covered. Now take <code>w.mod100 != 11</code> out of it. Both answers are still right, and a game
+says <em>11st</em>. No test had asked what the second half is there for.</p>
+
+<p data-fw-grep="tools/coverage_report.py::A decision is an `a &amp;&amp; b \|\| c`, and one of its\nconditions counts when the tests have shown that it decides: two runs that\ndiffer in the outcome, and of the conditions asked in both, in that one alone\.">
+<strong>Modified condition/decision coverage</strong>, MC/DC, asks that of every condition. A
+condition counts when two of the runs differ in the outcome and, of the conditions asked in both,
+in that one alone: then it was that one that decided.</p>
+
+<table>
+<thead><tr><th>The number</th><th><code>mod10 == 1</code></th><th><code>mod100 != 11</code></th><th>Outcome</th><th>What it adds</th></tr></thead>
+<tbody>
+<tr><td>1</td><td>true</td><td>true</td><td>true</td><td>—</td></tr>
+<tr><td>4</td><td>false</td><td>not asked</td><td>false</td><td>beside 1, it shows the first condition</td></tr>
+<tr><td>11</td><td>true</td><td>false</td><td>false</td><td>beside 1, it shows the second</td></tr>
+</tbody>
+</table>
+
+<p>Three runs show both, where trying every combination would take four. With more conditions the
+difference grows: one more than there are conditions is usually enough, and every combination of
+five is thirty-two. SQLite holds its core to it, and so does the software of an aeroplane whose
+failure would lose the aeroplane.</p>
+
+<h3 id="mcdc-how">How it is measured</h3>
+
+<p data-fw-grep="CMakeLists.txt::-fprofile-instr-generate -fcoverage-mapping\n\s+-fcoverage-mcdc\)">It is
+the same run as <a href="#coverage">the coverage</a>: the same programs, built with one more flag of
+clang's, <code>-fcoverage-mcdc</code>, which writes down for each decision the combinations it saw.
+<span data-fw-grep="tools/coverage_report.py::A template's\n    instantiations are one decision, and what any of them has shown is shown\.">A template
+is one decision, whatever it was made with: what one of its instances has shown is shown.</span>
+Nothing a game ships is built that way.</p>
+
+<p data-fw-grep="tools/coverage_floor.txt::^src/rmp/save/value\.cpp +\d+ \d+$">Each
+line of <code>tools/coverage_floor.txt</code> has two numbers: the share of the file's lines the
+tests run, and the share of its conditions they have shown to decide. The second is a floor like the
+first. It only rises: a file below it fails, and one two points over it fails until the line is
+raised. A file with no <code>&amp;&amp;</code> and no <code>||</code> has no second number.</p>
+
+<p data-fw-grep="tools/coverage_report.py::It is\nno goal of 100: what is not shown is in mcdc\.txt, a line each, for whoever wants\nto write a test\.">It
+is no goal of 100. A run of <code>rmp test coverage</code> writes
+<code>build/coverage/mcdc.txt</code>, every condition nobody has shown yet with its line and its
+text, and the annotated sources beside it show the same decision by decision. Before that case was
+written, this was one of them:</p>
+
+<pre data-lang="text">
+src/rmp/text/text.cpp:583:9: 1 of 2 shown: w.mod10 == 1 &amp;&amp; w.mod100 != 11
+    not shown: w.mod100 != 11
+</pre>
+
+<p data-fw-grep="tests/text_test.cpp::TEST_CASE\(&quot;English ordinals: 1st, 2nd and 3rd, and 11th, 12th and 13th&quot;\)">The
+test that answers it asks for 11, 12 and 13, and for 111 and 1111.</p>
+
+<h3 id="mcdc-blind">What it cannot see</h3>
+
+<ul>
+<li data-fw-grep="tools/coverage_report.py::A decision clang cannot measure is said by its name and counted\nnowhere: more conditions than it takes, one inside another">
+<strong>Some decisions clang cannot measure</strong>: one of more than six conditions, or with
+another decision inside. It says so as it compiles, and the report names each of them, by its file
+and its line, instead of counting it for or against.</li>
+<li data-fw-grep="tests/coverage_report_test.py::The day a clang\n        writes the second down too, this says so, and lost\(\) can go\."><strong>One
+kind clang gets wrong</strong>, and says nothing: in <code>a &amp;&amp; b ? x : y</code>, where
+<code>x</code> and <code>y</code> are objects and not numbers, clang 18 forgets the runs, and every
+condition comes out as never shown. Its own count of the branches gives it away: a last condition
+that was true once and false once has decided. Those are named with the others, and a test asks clang
+itself, so that the day it no longer forgets is a day we hear about.</li>
+<li><strong>A test that runs and does not look.</strong> A condition is shown by the runs, and not by
+anybody checking what came out. That is what <a href="#mutation">mutation testing</a> asks: it takes
+the condition out and sees whether a test complains. It takes hours, and runs on Sundays; this takes
+the coverage job it was already in, and runs on every push.</li>
+<li data-fw-grep="tools/coverage_check.sh::cmake --build &quot;\$BUILD&quot; --target unit_test ui_layout_test input_play"><strong>The
+properties, the fuzzing and the examples played from a script</strong>, which are other programs. The
+number says less than what is tested, and never more.</li>
+</ul>
 
 <h2 id="gates">The gates</h2>
 

@@ -568,7 +568,7 @@ such a call are listed with the reason, and the list only shrinks.</dd>
 
 <h2 id="coverage">What the tests reach</h2>
 
-<p data-fw-grep="tools/coverage_check.sh::# What the tests run of the framework: clang's source-based coverage of\n# src/rmp/, held by two ratchets\.">The
+<p data-fw-grep="tools/coverage_check.sh::# What the tests run of the framework, and which conditions they show to decide:\n# clang's source-based coverage of src/rmp/, held by ratchets\.">The
 sanitizers and the analysers judge the code a run reaches and the code they read; neither says how
 much of the framework the tests run at all. <code>rmp test coverage</code> measures it, line by
 line, with clang's source-based coverage over the unit tests, the headless layout test and the
