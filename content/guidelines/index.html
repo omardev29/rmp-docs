@@ -118,8 +118,9 @@ target that links it: under Clang, designated initialisers out of declaration or
 as they already are under GCC and MSVC.</li>
 </ul>
 
-<p data-fw-grep="CMakeLists.txt::function\(rmp_apply_warnings target\)[\s\S]*?-Wall -Wextra -Wno-missing-field-initializers\)[\s\S]*?if\(RMP_WERROR\)">Its
-own code is also compiled with the warnings the framework's is: <code>-Wall -Wextra</code> under
+<p data-fw-grep="CMakeLists.txt::function\(rmp_apply_warnings target\)[\s\S]*?-Wall -Wextra -Wno-missing-field-initializers\s+-Wformat=2[\s\S]*?if\(RMP_WERROR\)">Its
+own code is also compiled with the warnings the framework's is: <code>-Wall -Wextra</code>,
+<code>-Wformat=2</code> and <code>-Wimplicit-fallthrough</code> under
 GCC and Clang, with <code>-Wno-missing-field-initializers</code>, because leaving fields of an
 options struct out — <code>{ .width = 8 }</code> — is how the API is written. That is every build
 CMake makes, the desktop's and the web's; Android's and iOS's own projects build without them.

@@ -32,7 +32,10 @@ rmp strip all back             # every comment where it was
 
 <p data-fw-grep="tests/strip_test.py::def test_a_file_is_printed_with_its_numbers\(self\):">A file is
 printed. Each line keeps the number it has in the file, so you can go to it in your editor or name it in
-a review, and a dot says that a comment was there:</p>
+a review, and a dot says that a comment was there.
+<span data-fw-grep="tools/strip.py::And one where the comment was all there was between two declarations\.">The
+empty lines stay, and where a comment was all there was between two functions or two types there is an
+empty line in its place:</span></p>
 
 <pre data-lang="text">
   255 ·     for (int i = lowest; i &lt;= top; ++i) {

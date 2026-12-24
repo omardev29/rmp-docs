@@ -1,6 +1,6 @@
 <!--
 title: Testing
-description: How the framework is tested — unit tests with no window, under the sanitizers, the UI laid out headless, a frame rendered in software and compared, every target booted, every example booted, every game, menu, scene and input example played from a script and its frames compared, what the tests reach measured — and what rmp test runs in a game.
+description: Every kind of test the framework runs and what each one finds — unit tests, properties, fuzzing, proofs, mutation testing, the sanitizers, the same tests in 32 bits and built as a release, examples played from a script and compared pixel by pixel, a disk that fails — and what rmp test runs in a game.
 order: 60
 -->
 <h1>Testing</h1>
@@ -17,6 +17,38 @@ catch.</p>
 <p>Everything below runs with <a href="/reference/commands.html#test"><code>rmp test</code></a> in
 the framework's repository, stage by stage, and in its CI on every push. The last section is what
 the same command runs in a game.</p>
+
+<h2 id="at-a-glance">At a glance</h2>
+
+<p>Every kind of test there is, what each one finds that the others do not, and when it runs. The
+measures that protect the player of a release rather than find a mistake are in
+<a href="/framework/security.html">Security</a>.</p>
+
+<table>
+<thead><tr><th>Test</th><th>What it finds</th><th>Run it with</th><th>In CI</th></tr></thead>
+<tbody>
+<tr><td><a href="#unit">Unit tests</a></td><td>a function that gives another answer than the one written down</td><td><code>rmp test unit</code></td><td>every push</td></tr>
+<tr><td><a href="#properties">Properties</a></td><td>an input nobody thought of, out of hundreds drawn</td><td><code>rmp test property</code></td><td>every push, and every night at random</td></tr>
+<tr><td><a href="#fuzzing">Fuzzing</a></td><td>a file that breaks the reader it is given to</td><td><code>rmp test fuzz</code></td><td>every push what is known, every night a search</td></tr>
+<tr><td><a href="#proofs">Proofs</a></td><td>any input at all that breaks a function</td><td><code>rmp test prove</code></td><td>every push</td></tr>
+<tr><td><a href="#mutation">Mutation testing</a></td><td>a mistake in the code that no test would notice</td><td><code>rmp test mutation</code></td><td>every Sunday</td></tr>
+<tr><td><a href="#sanitize">Sanitizers</a></td><td>memory and arithmetic with no defined meaning, in any debug build</td><td><code>rmp test sanitize</code></td><td>every push</td></tr>
+<tr><td><a href="#bits32">The tests in 32 bits</a></td><td>a size that does not fit on the web and on older phones</td><td><code>rmp test bits32</code></td><td>every push</td></tr>
+<tr><td><a href="#variants">The tests as a release, and strict</a></td><td>what the optimiser, the shipped C++ library or an ARM <code>char</code> does differently; an iterator of a container that changed</td><td><code>rmp test variants</code></td><td>every push</td></tr>
+<tr><td><a href="#disk">A disk that fails, a game that is killed</a></td><td>a save that is lost or half written</td><td><code>rmp test unit</code></td><td>every push</td></tr>
+<tr><td><a href="#layout">The UI, laid out</a></td><td>a widget in the wrong place, or deaf to the keyboard</td><td><code>rmp test layout</code></td><td>every push</td></tr>
+<tr><td><a href="#gpu">The UI on a GPU</a></td><td>a shader, a blend or an instanced draw that a real OpenGL reads otherwise</td><td><code>rmp test ui-render</code></td><td>every push</td></tr>
+<tr><td><a href="#render">A frame, in software</a></td><td>a picture that is not the one it was, on any system</td><td><code>rmp test render</code></td><td>every push, on every target</td></tr>
+<tr><td><a href="#smoke">Booting the game</a></td><td>a game that does not open, load or draw</td><td><code>rmp test smoke</code></td><td>every target built</td></tr>
+<tr><td><a href="#examples">Examples, booted</a> and <a href="#e2e">played</a></td><td>a game that cannot be won, a menu that cannot be reached, a pixel that moved</td><td><code>rmp test examples</code></td><td>every push</td></tr>
+<tr><td><a href="#coverage">What the tests reach</a></td><td>a line no test runs, a public function no test calls</td><td><code>rmp test coverage</code></td><td>every push</td></tr>
+<tr><td><a href="#nightly">Memcheck and ThreadSanitizer</a></td><td>memory read before it was written; two threads on one variable</td><td>—</td><td>every night</td></tr>
+<tr><td><a href="/framework/performance.html#measured">The performance budget</a></td><td>a frame that costs more than it did</td><td><code>rmp test perf</code></td><td>every push</td></tr>
+<tr><td><a href="#gates">The gates</a>, and <a href="/framework/security.html#analysis">static analysis</a></td><td>a mistake that can be told by reading</td><td><code>rmp test</code>, <code>rmp lint</code></td><td>every push</td></tr>
+<tr><td><a href="#binaries">The binary, read</a></td><td>a release that is not what <code>rmp.toml</code> asked for</td><td><code>rmp test binaries</code></td><td>every target built</td></tr>
+<tr><td><a href="/framework/maintaining/long-term.html">The canary</a></td><td>a compiler or a system of tomorrow that breaks the build</td><td>—</td><td>every week</td></tr>
+</tbody>
+</table>
 
 <h2 id="unit">Unit tests, with no window</h2>
 
@@ -71,6 +103,21 @@ real thing fails until its line goes. The UI's text field is not on it. What it 
 characters and Backspace — comes through the UI's own seam like the rest of its input, which is how
 the layout test types into it, and its caret blinks on the game's clock like the rest of the UI.</p>
 
+<h2 id="disk">A disk that fails, a game that is killed</h2>
+
+<p data-fw-grep="tests/save_test.cpp::TEST_CASE_FIXTURE\(Fixture,\s*&quot;each call failing alone keeps the old save, and says so once&quot;">A
+save is the one thing a player cannot make again, so its tests break the machine under it. They
+take over the system's own <code>fsync()</code> and <code>rename()</code> and refuse each in turn, and
+lower the limit on a file's size, which is a disk that is full: every time, <code>write()</code> says
+no, once, no half file is left, and the save that was there is the one read next.</p>
+
+<p data-fw-grep="tests/save_test.cpp::&quot;killed at any step, the save is the old one or the new one&quot;[\s\S]*?DiskCall::WRITE, false[\s\S]*?DiskCall::SYNC_FILE, false[\s\S]*?DiskCall::RENAME, false[\s\S]*?DiskCall::SYNC_FOLDER, true">And
+they kill the program: a second process writes over a save and dies half way through the bytes,
+before they are on the disk, before the new file takes the old one's name, and after. What the next
+run reads is the old save or the new one, whole, and it can save again over whatever was left. The
+game has nothing in it for this: the linker takes the test program's functions of those names before
+the C library's.</p>
+
 <h2 id="layout">The UI, laid out headless</h2>
 
 <p data-fw-grep="tests/ui_layout_test.cpp::the UI layout, checked without a window">The UI's layout
@@ -82,6 +129,16 @@ overlap, that the scale behaves at the extremes, and that a focused button can b
 keyboard<span data-fw-grep="tests/ui_layout_test.cpp::void run_scroll_follows_focus\(\) \{[\s\S]*?void run_pointer_lands_on_interface\(\) \{">;
 that a pointer landing on a button is the interface's before the frame's interface has run, and
 that a list scrolls to keep the focus in view</span>.</p>
+
+<h2 id="gpu">The UI on a GPU</h2>
+
+<p data-fw-grep="tools/rmp.py::Stage\(&quot;ui-render&quot;, &quot;the UI on a real GPU, and taps of no length, in a window&quot;,">What
+only OpenGL can say is asked of OpenGL. <code>rmp test ui-render</code> opens a hidden window, draws with
+the machine's own GPU, or Mesa's software one in CI, and reads the pixels back: the blur behind an
+overlay, a game's own blend mode left as it was, the shaders in the dialect a phone and a browser use,
+and <code>rmp::ecs</code>'s instanced sprites against the same ones drawn one by one. A second program
+presses and lets go of a key between two frames, which no frame sees held, and the game has to hear
+it.</p>
 
 <h2 id="render">A frame, in software</h2>
 
@@ -219,7 +276,7 @@ shows.</li>
 The macOS job reads the deployment target back out of the CMake cache, then the minimum macOS out
 of every slice of the universal binary, and fails on a slice that asks for more — allowing 11.0 for
 arm64, which the toolchain raises any lower target to.</li>
-<li data-fw-grep="tools/binary_check.py::def check_elf\(paths: list\[str\], pie: bool = False, musl: bool = False\)"><strong>How
+<li data-fw-grep="tools/binary_check.py::def check_elf\(paths: list\[str\], pie: bool = False, musl: bool = False,\s+branches: bool = False\)"><strong>How
 a Linux binary was linked.</strong> Every Linux job reads its release before UPX packs it: the
 relocated data read-only once the loader is done (RELRO), every symbol bound at start
 (BIND_NOW), a stack that is not executable, and — the release being linked position-independent —
@@ -498,6 +555,65 @@ included. x86's 32 bits stand in for theirs, because the machine that builds can
 arithmetic is SSE's, which rounds as they do. It needs the 32-bit C and C++ libraries, says so where
 they are not, and cannot skip in CI.</p>
 
+<h2 id="variants">As a release, and as strict as they get</h2>
+
+<p data-fw-grep="tools/variants_check.sh::release   as what a player downloads is built: tools/linux_build\.sh, the\n#             pinned zig's compiler and C\+\+ library, -O3, link-time optimisation,\n#             no assert, the hardening and RMP_PRODUCTION_BUILD">A
+test that only ever runs on a debug build says nothing of what the optimiser made of the code, nor of
+what an <code>#if</code> left out of a release. <code>rmp test variants</code> builds the unit tests, the
+properties, the demo game's tests and the layout test twice more. The first time, exactly as what a
+player downloads: the same compiler and C++ library, <code>-O3</code>, link-time optimisation, no
+<code>assert</code>, the <a href="/framework/security.html#release">hardening</a>.</p>
+
+<p data-fw-grep="tools/variants_check.sh::flags=&quot;-D_GLIBCXX_DEBUG -funsigned-char&quot;">The second time, with everything libstdc++
+can check: <code>-D_GLIBCXX_DEBUG</code> stops on an iterator used after its container changed, a
+comparison that is no order and a range that ends before it begins — none of which AddressSanitizer
+sees while the memory is still the program's. And with <code>-funsigned-char</code>: a plain
+<code>char</code> has a sign on a PC and none on ARM, which is every phone.
+<span data-fw-grep="tests/variant_test.cpp::if \(variant == &quot;release&quot;\) \{\s*CHECK_FALSE\(ASSERTS\);">One
+of the tests asks the program itself how it was built, so a flag that stopped arriving is a red and
+not a second run of the same thing.</span></p>
+
+<h2 id="properties">Properties</h2>
+
+<p data-fw-grep="tests/property/check.h::void check\(const std::string &amp;description, Testable &amp;&amp;property\)">A
+property says what holds for every input, and RapidCheck draws the inputs: 200 a property on every
+push, from a fixed seed so that a red is the commit's, and 5,000 every night from a random one. When one
+fails, the input is shrunk to the smallest that still does, and becomes a unit test of its own.
+Hypothesis does the same for the Python of <code>tools/</code>. They draw what a game can hand over by
+mistake: a NaN, an infinity, a number past an <code>int</code>, a NUL in a text, bytes that are not
+UTF-8.</p>
+
+<p data-fw-grep="tests/property/waivers.txt::# Every public function of include/rmp/ that no property holds yet to the\n# campaign's resilience rules">Every
+public function of <code>include/rmp/</code> is held by one, or waived by name in a list that only
+shrinks: whatever a game passes, nothing undefined happens, the answer is the one the header
+promises, no NaN stays in the state, and what was refused changed nothing.
+<span data-fw-grep="tests/property/utils_prop.cpp::RC_ASSERT\(ours\(text, value, value\) ==\s+std::vformat\(text, std::make_format_args\(value, value\)\)\);">Where
+somebody else has written the same thing, the property compares the two:
+<a href="/manual/modules/utils.html"><code>rmp::utils</code></a> against <code>std::format</code>, format by
+format.</span></p>
+
+<h2 id="fuzzing">Fuzzing</h2>
+
+<p data-fw-grep="tools/fuzz.sh::replay">A file comes from anywhere: a level somebody shared, a save somebody edited.
+Each reader of the framework — saves, JSON, LDtk and Tiled maps, Aseprite files, the resource pack,
+Yarn and its compiled form — has a target that libFuzzer hands bytes to, changing them towards the ones
+that reach new code, under AddressSanitizer and UndefinedBehaviorSanitizer. The reader may refuse;
+it may not crash, hang or leave its output half changed. <code>rmp test fuzz</code> replays every input
+kept so far, the ones that once broke something among them, and fails unless every file ran; every
+night each target is searched for ten minutes.</p>
+
+<h2 id="mutation">Mutation testing</h2>
+
+<p data-fw-grep="tools/mutation.sh::Mull">Coverage says a line ran, and not that anybody looked at what it did.
+Mutation testing changes the framework on purpose — a <code>&lt;</code> into a <code>&lt;=</code>, a
+<code>+</code> into a <code>-</code>, a call taken out — and runs the tests: a change they do not notice is
+a test that is missing. Mull does it to the C++ and mutmut to the Python, module by module, against a
+floor that only rises, and a change that makes no difference is listed with why. It takes hours, so it
+runs every Sunday.</p>
+
+<p><a href="/framework/contributing/properties-fuzzing-mutation.html">Properties, fuzzing and
+mutation</a> is how to write one of each.</p>
+
 <h2 id="proofs">Proofs</h2>
 
 <p data-fw-grep="tools/prove.py::A test asks about the inputs somebody thought of, and a fuzzer about those it came\nupon\. A proof asks about all of them">A
@@ -548,6 +664,15 @@ holds it to the real one, call for call.</p>
 game proves its own with the same tool, <a href="/manual/help/analyze.html#proofs"><code>rmp analyze
 esbmc</code></a>: its author writes what to prove, in the game's <code>tests/prove/</code>, and
 nothing of the framework's is asked again.</p>
+
+<h2 id="nightly">Memcheck and ThreadSanitizer, every night</h2>
+
+<p data-fw-grep="tools/ci/nightly.sh::valgrind">Two tools see what the sanitizers of a debug build cannot, and are
+too slow for every push. valgrind's memcheck runs the unit tests and boots every example, and says
+where a decision was taken on memory nobody had written. ThreadSanitizer runs them again and says when
+two threads use one variable with nothing between them. A finding of either, or of the night's fuzzing
+and random properties, opens an issue with the command that plays it again, and
+<a href="/framework/contributing/index.html">those issues are taken first</a>.</p>
 
 <h2 id="coverage">What the tests reach</h2>
 
@@ -647,9 +772,10 @@ the two that record a golden, and the one that takes hours — in its <code>lint
 job of its own: <code>examples</code>, which builds and boots every example, <code>e2e</code>, which
 plays the ones with a script — the two halves of <code>rmp test examples</code> —
 <code>coverage</code>, which measures what the tests reach,
-<span data-fw-grep=".github/workflows/ci.yml::  bits32:\n    needs: config\n[\s\S]*?run: \./rmp ci bits32\n[\s\S]*?  prove:\n    needs: config\n[\s\S]*?part: \[0, 1, 2, 3\]"><code>bits32</code>,
-<a href="#bits32">the tests in 32 bits</a>, <code>prove</code>, <a href="#proofs">the proofs</a>, on
-four runners,</span> and <code>deep</code>, the short runs of the deep tests:
+<span data-fw-grep=".github/workflows/ci.yml::  bits32:\n    needs: config\n[\s\S]*?run: \./rmp ci bits32\n[\s\S]*?run: \./rmp ci variants\n[\s\S]*?  prove:\n    needs: config\n[\s\S]*?part: \[0, 1, 2, 3\]"><code>bits32</code>,
+<a href="#bits32">the tests in 32 bits</a>, <code>variants</code>,
+<a href="#variants">the tests as a release and strict</a>, <code>prove</code>,
+<a href="#proofs">the proofs</a>, on four runners,</span> and <code>deep</code>, the short runs of the deep tests:
 <span data-fw-grep="tools/rmp.py::Stage\(&quot;property&quot;, &quot;properties: RapidCheck on the C\+\+, Hypothesis on the Python&quot;,[\s\S]*?Stage\(&quot;fuzz&quot;, &quot;every fuzz target built, and every committed input replayed&quot;,">the
 properties of <code>rmp test property</code>, RapidCheck's at a fixed seed and Hypothesis's
 derandomized; <code>rmp test fuzz</code>, every input committed for a fuzz target replayed under
@@ -659,7 +785,7 @@ one that takes hours is <code>rmp test mutation</code>, Mull over the C++ and mu
 Python, each module against a floor that only rises,</span>
 <span data-fw-grep=".github/workflows/deep.yml::#   every Sunday every mutation module, one job each: Mull over the C\+\+,\n#                mutmut over the Python, against tests/mutation/floors/\.">which
 <code>.github/workflows/deep.yml</code> runs every Sunday, a job a module.</span>
-<span data-fw-grep="tests/rmp_test.py::    JOBS = \{\n        &quot;examples&quot;: &quot;examples&quot;,[^\n]*\n        &quot;coverage&quot;: &quot;coverage&quot;,[^\n]*\n(?:        #[^\n]*\n)*        &quot;sanitize&quot;: &quot;deep&quot;,\n        &quot;property&quot;: &quot;deep&quot;,\n        &quot;fuzz&quot;: &quot;deep&quot;,\n(?:        #[^\n]*\n)*        &quot;bits32&quot;: &quot;bits32&quot;,\n        &quot;prove&quot;: &quot;prove&quot;,\n(?:        #[^\n]*\n)*        &quot;mutation&quot;: &quot;deep\.yml/mutation&quot;,\n    \}\n[\s\S]*?STEP_JOBS = \{[\s\S]*?&quot;tools/examples_build\.sh e2e&quot;: &quot;e2e&quot;,[\s\S]*?NOT_A_CHECK = \{&quot;render-update&quot;[^}]*&quot;e2e-update&quot;">A
+<span data-fw-grep="tests/rmp_test.py::    JOBS = \{\n        &quot;examples&quot;: &quot;examples&quot;,[^\n]*\n        &quot;coverage&quot;: &quot;coverage&quot;,[^\n]*\n(?:        #[^\n]*\n)*        &quot;sanitize&quot;: &quot;deep&quot;,\n        &quot;property&quot;: &quot;deep&quot;,\n        &quot;fuzz&quot;: &quot;deep&quot;,\n(?:        #[^\n]*\n)*        &quot;bits32&quot;: &quot;bits32&quot;,\n        &quot;variants&quot;: &quot;variants&quot;,[^\n]*\n        &quot;prove&quot;: &quot;prove&quot;,\n(?:        #[^\n]*\n)*        &quot;mutation&quot;: &quot;deep\.yml/mutation&quot;,\n    \}\n[\s\S]*?STEP_JOBS = \{[\s\S]*?&quot;tools/examples_build\.sh e2e&quot;: &quot;e2e&quot;,[\s\S]*?NOT_A_CHECK = \{&quot;render-update&quot;[^}]*&quot;e2e-update&quot;">A
 test of the command checks each stage, and each half of one, against the job that runs it.</span>
 <span data-fw-grep=".github/workflows/ci.yml::  perf:\n    needs: config\n    if: needs\.config\.outputs\.framework == 'true'[\s\S]*?group: \[0, 1, 2, 3, 4, 5, 6, 7\][\s\S]*?run: \./rmp ci perf \$\{\{ matrix\.group \}\}">The
 performance budget, <code>rmp ci perf</code>, is the <code>perf</code> job's: eight runners, a
@@ -689,7 +815,7 @@ against the commit, and builds the fast lane: Linux x64, the web, Android and Wi
 release tag builds every target, and so can a run started by hand.
 <span data-fw-grep=".github/workflows/ci.yml::  release:\n    needs: \[config, lint, tidy, examples, e2e, rmp_new, coverage, deep, docs,">A
 release of the framework waits for all of it: clang-tidy, the examples and their scripts, the new
-game, the coverage, the tests in 32 bits, the proofs, the short runs of the deep tests and the
+game, the coverage, the tests in 32 bits, as a release and strict, the proofs, the short runs of the deep tests and the
 documentation as well as every platform.</span> The Linux jobs run
 inside a build image pinned by digest, with every compiler and tool already in it, so a build does
 not depend on a download succeeding.</p>
