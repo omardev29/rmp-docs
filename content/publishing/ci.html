@@ -315,7 +315,7 @@ boot marker from the browser's console and measures the canvas itself:</p>
 
 <dl>
 <dt><code>RAY_TEST_BOOT_OK assets_failed=0</code></dt>
-<dd data-fw-grep="src/rmp/assets/assets.cpp::void decode_failed\(const char \*name\) \{\n    \+\+detail::loads\.failed;">A window opened, and every asset the game asked for was found and decoded: a file that
+<dd data-fw-grep="src/rmp/assets/assets.cpp::void decode_failed\(const char \*name, const std::string &amp;formats\) \{\n    \+\+detail::loads\.failed;">A window opened, and every asset the game asked for was found and decoded: a file that
 is there and cannot be read as an image, a sound, a song or a font counts as failed, the same as a
 missing one. Neither stops a game from starting, which is why the count is part of the
 marker.</dd>
@@ -400,7 +400,8 @@ does not hold, naming the line of the <code>.toml</code>:</p>
 <code>-drm</code> targets), known by the line each backend logs when it starts; on a desktop Linux
 built with GLFW, each display protocol of <code>[linux] protocol</code> and no other, read from
 the library GLFW opens for it; the window's title, as UTF-8; that a module of
-<code>[raylib] disabled_modules</code> left nothing of itself; and that the copy in the archive
+<code>[raylib] disabled_modules</code> left nothing of itself, nor a format that
+<code>[raylib.formats]</code> does not list, where its decoder has something to tell it by; and that the copy in the archive
 is packed by UPX exactly when <code>[upx]</code> packs that target.</li>
 <li>The web: <code>[web] backend</code> (Emscripten's GLFW shim in the <code>.js</code>, or none),
 <code>[web] memory</code> as the memory the <code>.wasm</code> declares, and <code>[web]

@@ -105,19 +105,34 @@ own <code>LoadMusicStream()</code> opens the file by itself and never sees the p
 loaded that way is missing from a release that ships one. Play music with
 <code>rmp::audio::music()</code>.</p></aside>
 
-<h2>The files it reads</h2>
+<h2 id="formats">The files it reads</h2>
+
+<p data-fw-grep="tools/configure.py::&quot;audio&quot;: \[&quot;wav&quot;, &quot;ogg&quot;\]">A game reads
+<code>.wav</code> and <code>.ogg</code>, and any other format of this table once
+<a href="/reference/configuration.html#section-raylib-formats"><code>[raylib.formats]</code></a> names it.
+Each one is a decoder in the binary, so a game carries the ones it uses:</p>
+
+<pre data-lang="toml">
+[raylib.formats]
+audio = ["wav", "ogg", "mp3"]
+</pre>
 
 <table>
-<thead><tr><th>Format</th><th>As a sound</th><th>As music</th></tr></thead>
+<thead><tr><th>Format</th><th>In the list</th><th>As a sound</th><th>As music</th></tr></thead>
 <tbody>
-<tr><td><code>.wav</code></td><td>yes, found by its logical name, first</td><td>yes</td></tr>
-<tr><td><code>.ogg</code></td><td>yes, second</td><td>yes</td></tr>
-<tr><td><code>.mp3</code></td><td>yes, third</td><td>yes</td></tr>
-<tr><td><code>.qoa</code></td><td>yes, fourth</td><td>yes</td></tr>
-<tr><td><code>.xm</code>, <code>.mod</code></td><td>no</td><td>yes, by the full name: <code>music("theme.xm")</code></td></tr>
-<tr><td><code>.flac</code></td><td>no</td><td>no: raylib is built without its decoder</td></tr>
+<tr><td><code>.wav</code></td><td>yes, unless you take it out</td><td>found by its logical name, first</td><td>yes</td></tr>
+<tr><td><code>.ogg</code></td><td>yes, unless you take it out</td><td>second</td><td>yes</td></tr>
+<tr><td><code>.mp3</code></td><td><code>"mp3"</code></td><td>third</td><td>yes</td></tr>
+<tr><td><code>.qoa</code></td><td><code>"qoa"</code></td><td>fourth</td><td>yes</td></tr>
+<tr><td><code>.flac</code></td><td><code>"flac"</code></td><td>by its full name: <code>play("door.flac")</code></td><td>by its full name</td></tr>
+<tr><td><code>.xm</code>, <code>.mod</code></td><td><code>"xm"</code>, <code>"mod"</code></td><td>no</td><td>by the full name: <code>music("theme.xm")</code></td></tr>
 </tbody>
 </table>
+
+<p data-fw-grep="tools/configure.py::will not load: \[raylib\.formats\]">A sound in <code>resources/</code> whose
+format is not in the list is named every time the project is configured, with what to add. Open only
+<code>.xm</code> and <code>.mod</code> files of your own: nothing here has searched their two decoders for
+what a broken file does to them.</p>
 
 <p>A short effect is best as <code>.wav</code>, which needs no decoding; music is best as
 <code>.ogg</code>, which is small.</p>
@@ -246,8 +261,8 @@ the two it was, once:</p>
 <ul>
 <li><samp>AUDIO: no sound called "…" in resources/ (looked for …)</samp></li>
 <li><samp>AUDIO: no music called "…" in resources/ (looked for …)</samp></li>
-<li><samp>AUDIO: "…" is in resources/ but could not be decoded (raylib here reads .wav, .ogg, .mp3 and .qoa)</samp></li>
-<li><samp>AUDIO: "…" is in resources/ but could not be streamed (raylib here reads .wav, .ogg, .mp3 and .qoa)</samp></li>
+<li><samp>AUDIO: "…" is in resources/ but could not be decoded ([raylib.formats] audio: wav, ogg)</samp></li>
+<li><samp>AUDIO: "…" is in resources/ but could not be streamed ([raylib.formats] audio: wav, ogg)</samp></li>
 </ul>
 
 <p>These are mistakes in the game, so under <code>[dev] strict</code> the first of them aborts a

@@ -232,8 +232,9 @@ the object collides as as well, so the bigger bat bites from where it is drawn.<
 
 <p data-fw-grep="src/rmp/audio/audio.cpp::constexpr int VOICES = 4;"><a href="ref:rmp::audio::play"><code>rmp::audio::play("coin")</code></a> plays a sound by name,
 without its extension: <code>coin</code> finds <code>coin.wav</code>, <code>coin.ogg</code>,
-<code>coin.mp3</code> or <code>coin.qoa</code>, the first of them that exists. The sound is loaded
-the first time it is played and kept. Playing it again while it still sounds starts another
+<code>coin.mp3</code> or <code>coin.qoa</code>, the first of them that exists. (An <code>.mp3</code> or a
+<code>.qoa</code> also has to be <a href="/manual/modules/audio.html#formats">in the game's list of
+formats</a>.) The sound is loaded the first time it is played and kept. Playing it again while it still sounds starts another
 voice instead of cutting the first one off, up to four at once; a fifth, while all four still
 sound, cuts off the one that has played longest. The bite's sound goes in <code>Health</code>'s
 <code>.on_damage</code>, which runs every time a life is lost, the last one too.</p>

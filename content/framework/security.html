@@ -520,6 +520,25 @@ framework, its tests, its tools and every example.
 vendored is left out, and so are the canaries</span>, the programs whose mistakes show that the
 sanitizers and IKOS see them. What it finds is in the log of the run, on the lines of the pull
 request and in the repository's Security tab.</dd>
+<dt data-fw-grep="tools/ci/pvs_studio.sh::^pvs-studio-analyzer analyze -f">PVS-Studio</dt>
+<dd>An analyser of C and C++ that its authors sell, with a free licence for open source: it knows the
+shapes mistakes take — the same thing on both sides of a comparison, a copied line where one name was
+not changed, a check that comes after what it checks. It reads every file of ours on every pull request.
+<span data-fw-grep="tools/ci/pvs_studio.sh::The analyzer is proprietary, so it cannot be in the image, which is public">It
+is proprietary, so it is not in the build image</span>: the job downloads one version of it, by its
+sha256, and keeps nothing.
+<span data-fw-grep=".github/workflows/pvs-studio.yml::category: PVS-Studio">Its report goes where CodeQL's
+does</span>, to the lines of the pull request and to the Security tab, with what is vendored left out.</dd>
+<dt data-fw-grep="tools/ci/sonarqube.sh::^sonar-scanner -Dsonar\.scanner\.javaExePath=">SonarQube</dt>
+<dd>SonarQube Cloud reads the C++, the Python and the scripts, for bugs and for holes, and for code that
+is hard to follow. It keeps what it found at every commit, on a page of its own, so that what gets worse
+is seen while it does.
+<span data-fw-grep="sonar-project.properties::^sonar\.cfamily\.compile-commands=build/sast/compile_commands\.json$">It
+knows how each file is compiled from the framework's own build</span>, the same list PVS-Studio is given.
+<span data-fw-grep="tools/analyzers.py::^NOT_YET = \{">Each of these two needs a secret that only the owner
+of the repository has</span>, and until it is there its job passes, saying that nothing was analysed, and
+so does its badge on the README. <a href="/framework/maintaining/analyzers.html">Maintaining</a> says how it
+is added.</dd>
 <dt data-fw-grep="CMakeLists.txt::target_compile_options\(\$\{target\} PRIVATE -Wall -Wextra -Wno-missing-field-initializers\s+-Wformat=2">The
 compiler's own warnings</dt>
 <dd><code>-Wall</code>, <code>-Wextra</code>, <code>-Wformat=2</code> and
@@ -583,6 +602,11 @@ owned by hand</dt>
 framework or in an example — the two shapes a leak and a double free take. The files that must keep
 such a call are listed with the reason, and the list only shrinks.</dd>
 </dl>
+
+<p data-fw-grep="tools/analyzers.py::`check` follows every link, in what\nis no comment, and then goes the other way">The
+README names every analyser, the ones that read the code and the ones that run it, and says what each is
+for. That list cannot go stale: <code>rmp test badges</code> follows each one from the workflow that runs
+it to its command, and fails too on an analyser that CI runs and the README does not name.</p>
 
 <h2 id="coverage">What the tests reach</h2>
 

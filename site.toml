@@ -64,6 +64,8 @@ allow = [
   "https://www.nerdfonts.com/",
   "https://best.openssf.org/",
   "https://scorecard.dev/",
+  "https://pvs-studio.com/en/",
+  "https://sonarcloud.io",
   "https://www.python.org/downloads/",
   "https://cmake.org/",
   "https://ldtk.io",
