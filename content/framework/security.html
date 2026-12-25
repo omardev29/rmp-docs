@@ -27,6 +27,7 @@ measured it — and where it lives. The last section says plainly what is not do
 <tr><td><a href="#coverage">What the tests reach</a>, and <a href="/framework/testing.html#at-a-glance">every kind of test</a></td><td>properties, fuzzing, proofs: an input nobody thought of</td><td>the framework's own code</td><td>no: it measures the framework's tests</td></tr>
 <tr><td><a href="#binaries">The shipped binary, read back</a></td><td>a protection the linker dropped without a word</td><td>every release job in CI</td><td>yes: the same workflows</td></tr>
 <tr><td><a href="#supply-chain">The supply chain, pinned</a></td><td>a dependency that changed under the build</td><td>CI</td><td>yes, at the pins the game was made with</td></tr>
+<tr><td><a href="#reporting">Reporting a vulnerability</a></td><td>somebody who finds a hole tells it in private</td><td>the framework's repository</td><td>no: a game says its own</td></tr>
 <tr><td><a href="#secrets">Secrets, signing, installing</a></td><td>a key in the repository, a package somebody else made</td><td>the <code>.toml</code>, the Android job, the installer</td><td>yes</td></tr>
 <tr><td><a href="#not-done">What is not done</a></td><td>the limits of all of it</td><td></td><td></td></tr>
 </tbody>
@@ -505,6 +506,20 @@ zero findings. One that is not a bug is suppressed on the line before it, with t
 <code>;</code>; a suppression with no reason fails, and so does one that no longer matches
 anything, so an excuse cannot outlive what it excused. A few are suppressed in the script itself,
 by check or by file, each with its reason, and that list only shrinks.</dd>
+<dt data-fw-grep=".github/workflows/codeql.yml::# CodeQL, GitHub's static analyzer: it follows a value from where it comes in to where it is used,">CodeQL</dt>
+<dd>GitHub's own analyser, over the C++, the Python and the CI's workflows, on every pull request
+and every week. It follows a value from where it comes in — a file, an argument, a pull request
+somebody opened — to where it is used, through functions and files: an index nobody checked, a size
+that overflowed, a workflow that would run a stranger's code beside a secret.
+<span data-fw-grep=".github/codeql/config.yml::  - uses: security-and-quality">It runs its widest
+suite, which looks for what is wrong and no hole as well.</span>
+<span data-fw-grep="tools/ci/codeql.sh::#   rmp ci codeql ours        the framework, its tests, its tools and every example, while it does">It
+reads the C++ by listening to the compiler, so it knows every type as the compiler does:</span> the
+framework, its tests, its tools and every example.
+<span data-fw-grep="tools/codeql_report.py::wrong on purpose, which is how the sanitizers and IKOS are seen to work\.">What is
+vendored is left out, and so are the canaries</span>, the programs whose mistakes show that the
+sanitizers and IKOS see them. What it finds is in the log of the run, on the lines of the pull
+request and in the repository's Security tab.</dd>
 <dt data-fw-grep="CMakeLists.txt::target_compile_options\(\$\{target\} PRIVATE -Wall -Wextra -Wno-missing-field-initializers\s+-Wformat=2">The
 compiler's own warnings</dt>
 <dd><code>-Wall</code>, <code>-Wextra</code>, <code>-Wformat=2</code> and
@@ -714,7 +729,27 @@ Monday the framework's repository runs the same workflows against the floating v
 newest build image, runners, Xcode and Mesa — to find what the next bump will break before anyone
 needs it. <a href="/publishing/ci.html#the-canary">The canary</a> has the detail; a game never
 runs it.</dd>
+<dt data-fw-grep=".github/workflows/scorecard.yml::# OpenSSF Scorecard: how this repository is kept, scored from 0 to 10">The
+OpenSSF Scorecard</dt>
+<dd>The Open Source Security Foundation scores how a repository is kept, from 0 to 10: what its
+workflows may do, whether what they use is pinned, whether releases are signed, whether somebody else
+reviews a change. The framework's is worked out on every push to <code>main</code> and every week, and
+published: it is a badge of the README, and
+<a href="https://scorecard.dev/viewer/?uri=github.com/omardev29/rmp">each check is there with its
+reason</a>. It does not say how good the code is, and one of its checks can never pass while one
+person keeps the project: a review by a second one.</dd>
 </dl>
+
+<h2 id="reporting">Reporting a vulnerability</h2>
+
+<p data-fw-grep="SECURITY.md::\*\*In private\*\*, never in an issue, a pull request or a discussion:">If you find a
+way to hurt somebody with the framework — a map that makes a game write outside its memory, a
+workflow that hands over a secret — tell it in private and not in an issue:
+<a href="https://github.com/omardev29/rmp/security/advisories/new"><em>Report a vulnerability</em></a>,
+in the repository's Security tab.
+<span data-fw-grep="SECURITY.md::- You have an answer within 14 days: whether it is one, and what comes next\.\n- A fix goes into `main`, or you are told why it takes longer, within 90 days\.">There
+is an answer within 14 days, and a fix, or the reason it takes longer, within 90.</span>
+<code>SECURITY.md</code> says what counts as one and what happens then.</p>
 
 <h2 id="secrets">Secrets, signing, installing</h2>
 

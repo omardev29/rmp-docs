@@ -459,8 +459,21 @@ requests</a> says how.</dd>
 <dd>Every week, the same build against the versions the framework is not pinned to — the newest
 image, Xcode, Mesa — to learn what is about to break before a pin has to move. Its failure blocks
 nothing.</dd>
+<dt data-fw-grep=".github/workflows/codeql.yml::  pull_request:\n"><code>codeql.yml</code></dt>
+<dd>On every pull request, on <code>main</code> and every week, CodeQL reads the C++, the Python and the
+workflows, a job each. What it finds that is new is on the lines of the pull request.
+<span data-fw-grep="tools/ci/codeql.sh::#   rmp ci codeql vendored    raylib and the other libraries, before it listens: not ours to read">The
+C++ is built in two halves</span>: raylib and the other libraries first, and what is ours once CodeQL
+listens to the compiler. <span data-fw-grep="tools/ci/codeql.sh::#   rmp ci codeql report      what it found">The last
+step says in the log</span> each thing it found, with its file and its line, for who cannot open the
+Security tab.</dd>
+<dt data-fw-grep=".github/workflows/scorecard.yml::  push:\n    branches: \[main\]"><code>scorecard.yml</code></dt>
+<dd>On <code>main</code> and every week, the <a href="/framework/security.html#supply-chain">OpenSSF
+Scorecard</a> of the repository, published.
+<span data-fw-grep=".github/workflows/scorecard.yml::So nothing else\n# goes in here \(ScorecardWorkflowTest\)">Nothing is added to
+that file</span>: OpenSSF refuses a score from a workflow that does anything else.</dd>
 </dl>
 
-<p>Both run only in the framework's own repository, never in a game.</p>
+<p>They run only in the framework's own repository, never in a game.</p>
 
 <p>Next: <a href="/framework/contributing/pull-requests.html">pull requests</a>.</p>
