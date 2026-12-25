@@ -1,27 +1,27 @@
 <!--
 title: A quick look at Podman
 nav: Podman, quickly
-description: Podman for someone who has never used it, applied to this framework: install it rootless, run the build image, keep a container or throw it away, leave it running, start it on its own, stop it and remove all of it.
+description: Podman for someone who has never used it, applied to this framework: install it rootless, run the image, keep a container or throw it away, leave it running, start it on its own, stop it and remove all of it.
 order: 6
 -->
 <h1>A quick look at Podman</h1>
 
 <p class="lede">Podman runs containers: a program and the whole system it needs, in a box of its
-own, with nothing installed on your machine. For this framework that system is the build image CI
-uses, with every compiler and tool <code>rmp</code> needs. This page is all the Podman a game needs,
-and nothing more.</p>
+own, with nothing installed on your machine. For this framework that system is
+<code>rmp-image-minimal</code>, with the compiler, the libraries and the editor a game is made with.
+This page is all the Podman a game needs, and nothing more.</p>
 
 <p>You do not need Podman to make a game: <a href="/getting-started/index.html#linux-packages">the
-packages of your distribution</a> do the same on the machine itself. Podman is the way to build
-exactly what CI builds, with nothing to install but Podman.
-<a href="/getting-started/install.html#in-the-build-image">In the build image, with Podman</a> has
+packages of your distribution</a> do the same on the machine itself. Podman is the way with nothing
+to install but Podman.
+<a href="/getting-started/install.html#with-podman">With Podman, and nothing else installed</a> has
 the commands; this page explains them.</p>
 
 <h2 id="words">Three words</h2>
 
 <dl>
 <dt>Image</dt>
-<dd>A read-only snapshot of a system: Ubuntu with every tool CI uses, for this framework. You
+<dd>A read-only snapshot of a system: Alpine Linux with the tools a game needs, for this framework. You
 download it once. It never changes; a new version is a new image.</dd>
 <dt>Container</dt>
 <dd>An image being used: a private, writable copy of it in which commands run. Many containers can
@@ -92,16 +92,25 @@ sudo usermod --add-subuids 100000-165535 --add-subgids 100000-165535 "$(id -un)"
 podman system migrate
 </pre>
 
-<h2 id="the-image">The framework's image</h2>
+<h2 id="the-image">The framework's images</h2>
 
-<p>Every game names the build image it was made with by its digest, a fingerprint of its exact
-contents, in <code>thirdparty/FROZEN_VERSIONS.md</code>: the image CI builds that game in. A name
-like <code>:latest</code> can point at another image tomorrow; a digest cannot. From your game's
-folder:</p>
+<p>There are two to work in, and this page uses the first:</p>
+
+<dl>
+<dt><code>ghcr.io/omardev29/rmp-image-minimal</code></dt>
+<dd>To make a game: about 310 MB to download.
+<a href="/getting-started/install.html#with-podman">What is in it</a>.</dd>
+<dt><code>ghcr.io/omardev29/rmp-image-build</code></dt>
+<dd>What CI builds every target in, about 11 GB: to change the framework, or to make the web, Windows
+and Android builds yourself. <a href="/getting-started/install.html#in-the-build-image">When to take
+it, and how</a>.</dd>
+</dl>
+
+<p>From your game's folder:</p>
 
 <pre data-lang="shell">
-IMAGE=ghcr.io/omardev29/rmp-image-build@$(sed -nE 's/^build_image_digest +//p' thirdparty/FROZEN_VERSIONS.md)
-podman pull "$IMAGE"       # once: several gigabytes
+IMAGE=ghcr.io/omardev29/rmp-image-minimal
+podman pull "$IMAGE"       # once; and again, whenever you want its newest version
 podman images              # the images you have, and their size
 </pre>
 
@@ -112,7 +121,7 @@ name out.</p>
 container is yours outside.</p>
 
 <pre data-lang="shell">
-podman run --rm -v "$PWD":/work:Z -w /work "$IMAGE" touch made-inside
+podman run --rm -v "$PWD":/work:Z "$IMAGE" touch made-inside
 ls -l made-inside        # your user, your group
 rm made-inside
 </pre>
@@ -124,17 +133,19 @@ when the command ends. Nothing you change inside it survives, but your game's fo
 disk, so what the build writes there stays:</p>
 
 <pre data-lang="shell">
-podman run --rm --init -v "$PWD":/work:Z -w /work "$IMAGE" ./rmp test
-podman run --rm --init -v "$PWD":/work:Z -w /work "$IMAGE" ./rmp build windows
+podman run --rm --init -v "$PWD":/work:Z "$IMAGE" ./rmp build
+podman run --rm --init -v "$PWD":/work:Z "$IMAGE" ./rmp build release
 </pre>
 
 <p>Or a shell, for as long as you want it, and gone when you type <code>exit</code>:</p>
 
 <pre data-lang="shell">
-podman run --rm -it --init -v "$PWD":/work:Z -w /work "$IMAGE" bash
+podman run --rm -it --init -v "$PWD":/work:Z "$IMAGE"
 </pre>
 
-<p>This is the simplest way to work: every session starts from the image as CI has it.</p>
+<p>This is the simplest way to work: every session starts from the image as you downloaded it. For
+the game's window and its sound, <a href="/getting-started/install.html#with-podman">the options are
+there</a>, the same for every command of this page.</p>
 
 <h2 id="persistent">A container you keep</h2>
 
@@ -143,7 +154,7 @@ you change inside it — a package you added, a file outside <code>/work</code>,
 — is still there next time:</p>
 
 <pre data-lang="shell">
-podman create --name my-game-dev -it --init -v "$PWD":/work:Z -w /work "$IMAGE" bash
+podman create --name my-game-dev -it --init -v "$PWD":/work:Z "$IMAGE"
 podman start -ai my-game-dev       # in, with a shell; exit to leave, and it stops
 </pre>
 
@@ -179,16 +190,15 @@ podman system df              # the disk taken by images and containers
 <p>A container that should be there whenever you log in — or whenever the machine boots — is a
 service of your user's systemd, described by a <em>Quadlet</em> file. Podman 4.4 or newer has it;
 <code>podman --version</code> says which you have. Write this as
-<code>~/.config/containers/systemd/my-game-dev.container</code>, with the digest your game's
-<code>thirdparty/FROZEN_VERSIONS.md</code> names and the path of your game:</p>
+<code>~/.config/containers/systemd/my-game-dev.container</code>, with the path of your game:</p>
 
 <pre data-lang="text">
 [Unit]
-Description=The build container of my_game
+Description=The container of my_game
 
 [Container]
 ContainerName=my-game-dev
-Image=ghcr.io/omardev29/rmp-image-build@sha256:the-digest-of-your-game
+Image=ghcr.io/omardev29/rmp-image-minimal:latest
 Volume=%h/my_game:/work:Z
 WorkingDir=/work
 RunInit=true
@@ -233,7 +243,7 @@ step to everything:</p>
 
 <pre data-lang="shell">
 podman rm -f my-game-dev                 # the container, stopped first if it is running
-podman rmi "$IMAGE"                      # the image: its gigabytes back
+podman rmi "$IMAGE"                      # the image: its space back
 podman image prune -a                    # every image no container uses
 </pre>
 
@@ -258,5 +268,5 @@ podman machine rm
 and what is left is <code>~/.config/containers</code> — the Quadlet folder and any settings you
 wrote — which you can delete.</p>
 
-<p>Next: <a href="/getting-started/install.html#in-the-build-image">the build image, with
+<p>Next: <a href="/getting-started/install.html#with-podman">a game's window, sound and editor, with
 Podman</a>, or <a href="/getting-started/index.html#make-a-game">make a game</a>.</p>
