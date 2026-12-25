@@ -938,24 +938,29 @@ number says less than what is tested, and never more.</li>
 <h2 id="badges">The numbers on the README</h2>
 
 <p data-fw-grep="tools/badges.py::Nobody writes a number of theirs by hand, and no service is asked for one\.">The README of the
-framework has a badge for how much of it is tested and how much is proved, and nobody writes their
-numbers. <code>tools/badges.py</code> does, from what the repository already holds:</p>
+framework has a badge for how much of it there is, how much is tested and how much is proved, and
+nobody writes their numbers. <code>tools/badges.py</code> does, from what the repository already
+holds:</p>
 
 <table>
-<thead><tr><th>Badge</th><th>Where its number comes from</th></tr></thead>
+<thead><tr><th>Badge</th><th>What its number is</th></tr></thead>
 <tbody>
-<tr data-fw-grep="tools/coverage_report.py::the MC/DC of all of src/rmp, and how\nmany functions there are"><td>MC/DC</td><td>the conditions of all of <code>src/rmp</code> that the tests have shown to decide, measured by the <a href="#mcdc">coverage job</a> and written in <code>tools/badges.txt</code></td></tr>
-<tr data-fw-grep="tools/badges.py::  ESBMC   the functions named by the PROVES lines of tests/prove/"><td>proved by ESBMC</td><td>the functions its <a href="#proofs">proofs</a> are about, of all the framework has</td></tr>
-<tr data-fw-grep="tools/badges.py::  IKOS    the functions of tests/prove/ikos\.txt"><td>proved by IKOS</td><td>the functions of <a href="#any-size-list">its list</a>, of all the framework has</td></tr>
+<tr data-fw-grep="tools/badges.py::among them, every proof, every game played from a script, every fuzz target\."><td>framework tests</td><td>the tests of what goes into a game: each <code>TEST_CASE</code> of <code>tests/</code>, the properties among them, each <a href="#proofs">proof</a>, each example played from a script and each <a href="#fuzzing">fuzz target</a>. The layout and the render tests are programs of their own, and are not in it</td></tr>
+<tr data-fw-grep="tools/badges.py::the tests of the Python that builds, checks and ships it"><td>tool tests</td><td>the tests of the Python that builds, checks and ships the framework and your game</td></tr>
+<tr data-fw-grep="tools/coverage_report.py::the lines and the MC/DC of all of\nsrc/rmp, and how many functions there are"><td>line coverage, MC/DC</td><td>of all of <code>src/rmp</code>, the lines the tests run and the conditions they have shown to decide, measured by <a href="#mcdc">the coverage job</a></td></tr>
+<tr data-fw-grep="tools/badges.py::the functions named by the PROVES lines of tests/prove/"><td>proved by ESBMC</td><td>the functions its <a href="#proofs">proofs</a> are about, of all the framework has</td></tr>
+<tr data-fw-grep="tools/badges.py::the functions of tests/prove/ikos\.txt"><td>proved by IKOS</td><td>the functions of <a href="#any-size-list">its list</a>, of all the framework has</td></tr>
+<tr data-fw-grep="tools/badges.py::of src/rmp and include/rmp, with something on them that is no comment"><td>lines of code</td><td>the lines of <code>src/rmp</code> and <code>include/rmp</code> with something on them that is not a comment</td></tr>
+<tr data-fw-grep="tools/badges.py::the packed size of the Linux x64 release, from tools/size_budget\.txt"><td>demo game, Linux x64</td><td>its release, packed, from <a href="/framework/security.html#size-budget">the size budget</a></td></tr>
 </tbody>
 </table>
 
-<p data-fw-grep="tools/badges.py::Every percentage is rounded down\.">Every percentage is rounded down.
+<p data-fw-grep="tools/badges.py::Every percentage and size is rounded down\.">Every percentage and size is rounded down.
 <code>rmp test badges</code> fails when the README says anything else.
-<span data-fw-grep="tools/coverage_report.py::the README would say more than there is">And the coverage job fails when
-<code>tools/badges.txt</code> says more than it has just measured</span>, so the README cannot claim what
-is no longer there. The two of the proofs are small and will be: a proof is written for what reads a
-file or computes an index, and most functions do neither.</p>
+<span data-fw-grep="tools/badges.py::What is in tools/badges\.txt may be up to 2 % behind, or a test in one pull request would touch the\nsame line of the README as a test in every other\.">What
+is measured or counted may be up to 2 % behind, so that a new test does not touch the README</span>, and it
+is never more than there is. The two of the proofs are small and will be: a proof is written for
+what reads a file or computes an index, and most functions do neither.</p>
 
 <h2 id="gates">The gates</h2>
 
