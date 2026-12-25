@@ -780,9 +780,12 @@ LLVM had mended or removed all three before IKOS looked. They are now kept where
 <h3 id="any-size-blind">What it does not look at</h3>
 
 <p data-fw-grep="tools/prove_ikos.py::WHAT IT DOES NOT LOOK AT, whatever it says">IKOS says nothing of a decimal
-turned into a whole number that does not hold it, which ESBMC asks of every proof; nor of a decimal inside
-a struct that nobody wrote; nor of two threads, of memory never given back, or of whether a loop ends. And
-it asks of 64 bits alone. So it stands beside ESBMC and takes the place of nothing: not of it, nor of the
+turned into a whole number that does not hold it, which ESBMC asks of every proof; nor of an index past an
+array that is still inside the struct the array is in, which is why the framework's containers ask of
+each index themselves; nor of a decimal inside a struct that nobody wrote; nor of two threads, of memory
+never given back, or of whether a loop ends. And it asks of 64 bits alone.
+<span data-fw-grep="tools/prove_ikos.py::where IKOS is held to not seeing them: the day it does,\nthis says so no longer">The
+first three are held too: the day IKOS sees one, the check says that this paragraph is out of date.</span> So it stands beside ESBMC and takes the place of nothing: not of it, nor of the
 <a href="#sanitize">sanitizers</a>, nor of the <a href="#fuzzing">fuzzing</a>, which plays whole files
 through the whole reader.</p>
 
