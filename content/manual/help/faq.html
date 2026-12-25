@@ -169,6 +169,8 @@ number in the project to forget to change. The desktop and web builds carry no v
 <h3>How do I make the game smaller?</h3>
 
 <p>A release build already drops what it does not call, at link time. Beyond that,
+<a href="/reference/configuration.html#section-raylib-formats"><code>[raylib.formats]</code></a> is the
+list of files the game can read, and each one it does not have is a decoder that is not there;
 <code>[raylib] disabled_modules</code> can leave out raylib's 3D models and its audio when the game
 uses neither — the shapes, textures and text cannot go, because the framework is built on them —
 and <code>[upx]</code> compresses four Linux binaries by default — <code>linux-x64-glibc</code>,

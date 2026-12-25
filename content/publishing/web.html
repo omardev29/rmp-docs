@@ -161,6 +161,10 @@ measurement of it was a quarter more <code>.wasm</code>.</li>
 <code>rmodels</code> or <code>raudio</code> out of the build — the only two it accepts. On a desktop
 the linker has removed most of what you do not call already; the web and Android are where it
 shows.</li>
+<li data-fw-grep="tools/configure.py::&quot;formats&quot;: \{&quot;images&quot;: \[&quot;png&quot;\]"><strong>Files the game does not
+read.</strong> <code>[raylib.formats]</code> lists the ones it does, and is short from the start:
+<code>png</code>, <code>wav</code>, <code>ogg</code> and <code>ttf</code>. Each one you add is one more
+decoder to download.</li>
 <li><strong>Your assets</strong> make up the <code>.data</code>, as they are in
 <code>resources/</code>.</li>
 </ul>

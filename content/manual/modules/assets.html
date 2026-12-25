@@ -412,15 +412,46 @@ font, or a song that <a href="/manual/modules/audio.html">rmp::audio</a> cannot 
 <li>a map file that does not parse, or a Tiled map whose tileset file cannot be read.</li>
 </ul>
 
-<p data-fw-grep="src/rmp/assets/assets.cpp::void decode_failed\(const char \*name\)">A file that does
-not decode — a broken PNG, a download cut short — is an empty handle, and the log names it once:
-<samp>ASSETS: '…' is in … but could not be decoded</samp>. A font is no exception. raylib answers a
+<p data-fw-grep="src/rmp/assets/assets.cpp::void decode_failed\(const char \*name, const std::string &amp;formats\)">A file that does
+not decode — a broken PNG, a download cut short, a <code>.gif</code> in a game made without
+<code>"gif"</code> — is an empty handle, and the log names it once, with the formats the game was made to
+read: <samp>ASSETS: '…' is in … but could not be decoded ([raylib.formats] images: png)</samp>. A font is
+no exception. raylib answers a
 font file it cannot read with its own built-in font, and the framework does not hand that back as
 yours, or keep it under your file's name: the handle is empty, and nothing is cached. No failed load
 is cached, so a file fixed while the game runs is found by the next load.</p>
 
 <p>A picture that decoded and could not reach the GPU, because there is no window, is not counted:
 that is every headless test, not a broken file.</p>
+
+<h3 id="formats">Which files a game reads</h3>
+
+<p data-fw-grep="tools/configure.py::&quot;formats&quot;: \{&quot;images&quot;: \[&quot;png&quot;\], &quot;audio&quot;: \[&quot;wav&quot;, &quot;ogg&quot;\], &quot;fonts&quot;: \[&quot;ttf&quot;\]">Out
+of the box, <code>.png</code> pictures, <code>.wav</code> and <code>.ogg</code> sounds, and
+<code>.ttf</code> and <code>.otf</code> fonts. Every other format is one word in the
+<code>.toml</code>, because each is a decoder in the binary, and a game has no reason to carry those it
+never uses:</p>
+
+<pre data-lang="toml">
+[raylib.formats]
+images = ["png", "jpg"]
+audio  = ["wav", "ogg", "mp3"]
+fonts  = ["ttf"]
+</pre>
+
+<table>
+<thead><tr><th>List</th><th>What it can have</th></tr></thead>
+<tbody>
+<tr><td><code>images</code></td><td><code>png</code>, always; <code>jpg</code>, <code>bmp</code>, <code>gif</code>, <code>qoi</code>, <code>tga</code>, <code>psd</code>, <code>hdr</code>, <code>pic</code>, <code>pnm</code>, <code>dds</code></td></tr>
+<tr><td><code>audio</code></td><td><code>wav</code>, <code>ogg</code>, <code>mp3</code>, <code>qoa</code>, <code>flac</code>, <code>xm</code>, <code>mod</code>: see <a href="/manual/modules/audio.html#formats">rmp::audio</a></td></tr>
+<tr><td><code>fonts</code></td><td><code>ttf</code>, <code>fnt</code>, <code>bdf</code></td></tr>
+<tr><td><code>models</code></td><td><code>obj</code>, <code>mtl</code>, <code>iqm</code>, <code>gltf</code>, <code>vox</code>, <code>m3d</code>, all there from the start: they weigh nothing until the game loads a model</td></tr>
+</tbody>
+</table>
+
+<p>A file in <code>resources/</code> of a format that is not listed is named each time the project is
+configured, with the word to add. Aseprite, LDtk and Tiled files are the framework's own to read, and are in
+no list.</p>
 
 <h3>How CI notices</h3>
 

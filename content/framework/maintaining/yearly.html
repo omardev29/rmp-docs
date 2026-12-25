@@ -22,6 +22,7 @@ breaks a job, or a publication, on a date somebody else chose.</p>
 <tr><td>Node runtimes for actions</td><td>every year or two</td><td>an action on a retired runtime stops running</td><td>Dependabot's pull requests</td></tr>
 <tr><td>BSD releases</td><td>OpenBSD about twice a year, FreeBSD and NetBSD less often</td><td>the release's package mirror goes, and that BSD job cannot install its packages</td><td><code>freebsd</code>, <code>openbsd</code>, <code>netbsd</code></td></tr>
 <tr><td>The Python on the Windows runners</td><td>when the runner image moves</td><td>no Pillow hash for that Python, so the icon step refuses the install</td><td><a href="/framework/maintaining/upgrading.html#windows">a new <code>pillow_sha256_*</code> key</a></td></tr>
+<tr><td>PVS-Studio's free licence</td><td>every year, from the day it was given</td><td>its job warns for a month, and then fails; nothing else waits for it</td><td><a href="/framework/maintaining/analyzers.html#pvs-studio">asking for it again</a></td></tr>
 <tr><td>Signing credentials</td><td>Apple's certificates and profiles every year; Android's upload key never</td><td>an Apple upload is refused; a lost Android upload key cannot be replaced without Play's help</td><td>the store's console; the repository's secrets, never the <code>.toml</code></td></tr>
 </tbody>
 </table>

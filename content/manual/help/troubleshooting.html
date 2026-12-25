@@ -235,8 +235,9 @@ your own that fails is not in the number, and leaves an empty texture all the sa
 <code>coin.wav</code>, <code>coin.ogg</code>, <code>coin.mp3</code> and <code>coin.qoa</code>, in
 that order. When there is nothing it says once <samp>AUDIO: no sound called "…" in resources/
 (looked for …)</samp>, naming the files it tried, and a file that is there and does not decode says
-<samp>AUDIO: "…" is in resources/ but could not be decoded (raylib here reads .wav, .ogg, .mp3 and
-.qoa)</samp>. On a machine with no sound device it says
+<samp>AUDIO: "…" is in resources/ but could not be decoded ([raylib.formats] audio: wav, ogg)</samp>: the
+file is broken, or its format is not one of <a href="/manual/modules/audio.html#formats">the ones the game
+was made to read</a>. On a machine with no sound device it says
 <samp>AUDIO: no sound device on this machine; sound is off and every rmp::audio call is a silent
 no-op from here on</samp>, and the game runs on, silent. In a browser, sound waits for the player's
 first click, touch or key — see <a href="/manual/platforms/web.html">Web</a>.</p>

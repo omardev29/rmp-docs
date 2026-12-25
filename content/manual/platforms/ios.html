@@ -49,7 +49,9 @@ slice and the simulator's, and the app embeds ANGLE's two frameworks next to it.
 raylib comes prebuilt, <code>[raylib] disabled_modules</code> cannot reach it, and
 <code>configure.py</code> says so when both are set:
 <samp>[raylib] disabled_modules has no effect on iOS: it links the prebuilt raylib.xcframework from
-the pinned fork, which is built without these flags.</samp></p>
+the pinned fork, which is built without these flags.</samp> It says it too of the other keys about
+raylib, and of a format of <code>[raylib.formats]</code> that this raylib was not built with, such as
+<code>jpg</code> or <code>flac</code>.</p>
 
 <h2>What the .toml decides</h2>
 

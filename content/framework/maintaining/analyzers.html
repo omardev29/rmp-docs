@@ -1,0 +1,76 @@
+<!--
+title: The two analysers with a secret
+description: How PVS-Studio and SonarQube are turned on in the framework's repository — the free licence and the token, where each is added, what to change once it is there — and what they ask of whoever maintains it afterwards.
+order: 65
+-->
+<h1>The two analysers with a secret</h1>
+
+<p class="lede">Every analyser of the framework runs with nothing more than the repository, but two.
+PVS-Studio needs a licence and SonarQube a token, and only the owner of the repository can ask for
+either. Until then their jobs pass, and say that nothing was analysed.</p>
+
+<h2 id="pvs-studio">PVS-Studio</h2>
+
+<p>Its authors give a free licence, for a year at a time, to open source projects that nobody is paid
+to write. The conditions are on <a href="https://pvs-studio.com/en/order/open-source-license/">their
+page</a>, and they decide.</p>
+
+<ol>
+<li>The line they ask for has to be in the README before the licence is asked for.
+<span data-fw-grep="tools/analyzers.py::^PVS_LINE = \(">It is, at the top of <em>SAST Tools</em>, and
+<code>rmp test badges</code> fails if a word of it changes.</span></li>
+<li>Ask for the licence in the form at the end of that page. What comes back is a name and a key like
+<code>XXXX-XXXX-XXXX-XXXX</code>.</li>
+<li><span data-fw-grep="tools/ci/pvs_studio.sh::It is a name and a key, and the secret is both,\n# with a space between them\.">In
+the repository on GitHub, <strong>Settings &gt; Secrets and variables &gt; Actions &gt; New repository
+secret</strong>: <code>PVS_STUDIO_CREDENTIALS</code>, with the name, a space and the key.</span></li>
+<li>Start it by hand: <strong>Actions &gt; PVS-Studio &gt; Run workflow</strong>. What it finds is in
+<strong>Security &gt; Code scanning</strong>, with <em>PVS-Studio</em> as the tool.</li>
+<li><span data-fw-grep="tools/analyzers.py::Take it out of NOT_YET in &quot;\n\s+&quot;tools/analyzers\.py">Take
+its line out of <code>NOT_YET</code> in <code>tools/analyzers.py</code></span> and run
+<code>python3 tools/badges.py write</code>: its badge stops saying that it waits and says how the last
+run went, and from then on a run without the licence fails.</li>
+</ol>
+
+<p>Its other condition is about words: <strong>a commit or a pull request that mends what it found has to
+name it</strong>, as in <q>Fixed issues found by PVS-Studio</q>.</p>
+
+<p data-fw-grep="tools/ci/pvs_studio.sh::2\) ci_warning &quot;PVS-Studio&quot; &quot;its licence ends in less than a month\.">In
+the last month of the licence each run warns, and once it has ended each one fails. It is asked for again
+in the same place, and the secret changes.</p>
+
+<h2 id="sonarqube">SonarQube</h2>
+
+<p>SonarQube Cloud is free for a public repository. The scanner that sends the code is in the build
+image.</p>
+
+<ol>
+<li>Sign in to <a href="https://sonarcloud.io">sonarcloud.io</a> with GitHub, import the organisation or
+the user, and then the repository.</li>
+<li>In the new project, <strong>Administration &gt; Analysis Method</strong>: turn <strong>Automatic
+Analysis</strong> off.
+<span data-fw-grep="tools/ci/sonarqube.sh::If it is about automatic analysis, the project on sonarcloud\.io has it on">With
+it on, SonarQube refuses the analysis that comes from CI, and the job fails saying so.</span></li>
+<li><span data-fw-grep="sonar-project.properties::^sonar\.organization=omardev29\nsonar\.projectKey=omardev29_rmp$">The
+project's <strong>Information</strong> page has its two keys. <code>sonar-project.properties</code> has the
+ones SonarQube gives a repository imported from GitHub, <code>omardev29</code> and
+<code>omardev29_rmp</code>; when they are others, change them there.</span></li>
+<li>Make a token in <strong>My Account &gt; Security</strong>, and add it to the repository on GitHub, as
+above, as the secret <code>SONAR_TOKEN</code>.</li>
+<li>Start it: <strong>Actions &gt; SonarQube &gt; Run workflow</strong>. Then take its line out of
+<code>NOT_YET</code>, as PVS-Studio's.</li>
+</ol>
+
+<h2 id="strangers">A pull request from a stranger</h2>
+
+<p data-fw-grep=".github/workflows/sonarqube.yml::# GitHub gives such a pull request no secret, and that is no failure of ours\.">GitHub
+gives no secret to a pull request that comes from a fork, nor to Dependabot's. Neither analyser runs
+there, and the job passes and says why. They read the change once it is in <code>main</code>.</p>
+
+<h2 id="newer">A newer PVS-Studio</h2>
+
+<p data-fw-grep="thirdparty/FROZEN_VERSIONS.md::^pvs_studio                [\d.]+\npvs_studio_sha256         [0-9a-f]{64}$"><code>pvs_studio</code>
+and <code>pvs_studio_sha256</code> in <code>thirdparty/FROZEN_VERSIONS.md</code> are the version the job
+downloads. PVS-Studio's own package repository says both for the newest one, and the job's error gives its
+address when the pinned one is no longer there. A new version sees more, so expect more to answer for.
+SonarQube's analyser of C++ is not pinned: it is whichever the server has that day.</p>

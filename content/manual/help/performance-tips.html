@@ -312,6 +312,11 @@ framework notices and caps the game at the monitor's rate itself
 <li><code>fps</code> caps the frame rate. A slow game, a card game or a puzzle does not need 144
 frames a second: <code>fps = 30</code> on a 60 Hz monitor halves the frames made, and the battery of a laptop
 or a phone notices.</li>
+<li data-fw-grep="rmp.toml::sleep  asleep to the end: a tenth of a millisecond late, and next to no\n#          processor, which on a laptop is battery\.">With
+<code>fps</code>, <code>[window] wait = "sleep"</code> saves battery too. As it comes, <code>"mixed"</code>,
+the last twentieth of each wait is spent counting, to be on time: at 60 frames a second, 4 % of one
+processor. Asleep to the end it is next to nothing, and each frame is about a tenth of a millisecond late.
+Where vsync paces the game, neither is used.</li>
 <li>To time your game, turn both off for the run: <code>vsync = false</code> and
 <code>fps = 0</code>.</li>
 </ul>
