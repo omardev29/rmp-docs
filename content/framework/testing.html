@@ -31,6 +31,7 @@ measures that protect the player of a release rather than find a mistake are in
 <tr><td><a href="#properties">Properties</a></td><td>an input nobody thought of, out of hundreds drawn</td><td><code>rmp test property</code></td><td>every push, and every night at random</td></tr>
 <tr><td><a href="#fuzzing">Fuzzing</a></td><td>a file that breaks the reader it is given to</td><td><code>rmp test fuzz</code></td><td>every push what is known, every night a search</td></tr>
 <tr><td><a href="#proofs">Proofs</a></td><td>any input at all that breaks a function</td><td><code>rmp test prove</code></td><td>every push</td></tr>
+<tr><td><a href="#any-size">Proved for any size</a></td><td>a file of any length that makes its reader read outside of it</td><td><code>rmp test ikos</code></td><td>every push</td></tr>
 <tr><td><a href="#mutation">Mutation testing</a></td><td>a mistake in the code that no test would notice</td><td><code>rmp test mutation</code></td><td>every Sunday</td></tr>
 <tr><td><a href="#sanitize">Sanitizers</a></td><td>memory and arithmetic with no defined meaning, in any debug build</td><td><code>rmp test sanitize</code></td><td>every push</td></tr>
 <tr><td><a href="#bits32">The tests in 32 bits</a></td><td>a size that does not fit on the web and on older phones</td><td><code>rmp test bits32</code></td><td>every push</td></tr>
@@ -666,6 +667,128 @@ game proves its own with the same tool, <a href="/manual/help/analyze.html#proof
 esbmc</code></a>: its author writes what to prove, in the game's <code>tests/prove/</code>, and
 nothing of the framework's is asked again.</p>
 
+<h2 id="any-size">Proved for a file of any size</h2>
+
+<p data-fw-grep="tools/prove_ikos.py::ESBMC \(tools/prove\.py\) follows every path, bit by bit, up to a size and a number of loops\nthat the proof says\. IKOS follows none">ESBMC
+follows every path of a function, bit by bit, and so it stops at a size and at a number of loops that
+each proof says: it proves the reader of an Aseprite file for twelve bytes and five reads. A file
+somebody downloaded has as many as it likes. <code>rmp test ikos</code> asks another program, NASA's
+<a href="https://github.com/NASA-SW-VnV/ikos">IKOS</a>, which has no such limit:</p>
+
+<table data-fw-grep="tools/prove_ikos.py::what numbers have to do with each other, too">
+<thead><tr><th></th><th>ESBMC, <code>rmp test prove</code></th><th>IKOS, <code>rmp test ikos</code></th></tr></thead>
+<tbody>
+<tr><th>How it works</th><td>turns the function into a formula, and a solver looks for an input that breaks it</td><td>computes, for every line, a set with every state the program can be in there, and says that no state of it does wrong</td></tr>
+<tr><th>Sizes and loops</th><td>up to a number that the proof gives</td><td>any: a file of a gigabyte costs what one of twelve bytes does</td></tr>
+<tr><th>When it cannot</th><td>it does not end</td><td>its set has in it a state there never is, and it warns of a mistake nobody can make</td></tr>
+<tr><th>What it looks at</th><td>memory, arithmetic, conversions, and what the proof claims</td><td>memory and whole-number arithmetic, and some of the claims</td></tr>
+</tbody>
+</table>
+
+<p>That way of computing with sets of states instead of states is called <em>abstract
+interpretation</em>. A set can be as simple as a lowest and a highest number, or can keep what numbers
+are to each other, which is what a reader needs: that there is room for <code>count</code> more bytes
+after <code>at</code> in a file of <code>size</code>, when nobody knows any of the three.</p>
+
+<h3 id="any-size-proof">A proof of it</h3>
+
+<p data-fw-grep="tests/prove/ikos/aseprite.cpp::void prove_any_reads_of_any_file\(\) \{\n    const File file;\n    rmp::animation::detail::Cursor c\(file\.all\(\)\);\n    while \(any&lt;bool&gt;\(\)\) \{">This
+is the one of the Aseprite reader, but for the reads left out here. The file has any size and says
+anything, and the loop goes round for as long as anybody likes:</p>
+
+<pre data-lang="cpp" data-harness="toplevel" data-given="#include &lt;cstddef&gt;
+template &lt;class T&gt; T any();
+template &lt;class T&gt; T any_of(T lowest, T highest);
+#define RMP_HOLDS(condition, what) (void)(condition)
+struct File { File(); std::size_t size; int all() const; };
+struct Cursor { explicit Cursor(int); unsigned u8(); unsigned u16(); void skip(std::size_t); std::size_t at() const; };">
+// PROVES src/rmp/assets/aseprite.cpp: Cursor, u8, u16, skip, at
+// IKOS polyhedra
+// IKOS BREAKS src/rmp/assets/aseprite.cpp: `count &gt; _bytes.size() - _at` -&gt; `count &gt; _bytes.size()`
+void prove_any_reads_of_any_file() {
+    const File file;
+    Cursor c(file.all());
+    while (any&lt;bool&gt;()) {
+        switch (any_of(0, 2)) {
+            case 0: c.u8(); break;
+            case 1: c.u16(); break;
+            default: c.skip(any&lt;std::size_t&gt;()); break;
+        }
+        RMP_HOLDS(c.at() &lt;= file.size, "it stands inside the file");
+    }
+}
+</pre>
+
+<h3 id="any-size-list">What it proves today, which never gets shorter</h3>
+
+<p data-fw-grep="tests/prove/ikos.txt::# THIS LIST NEVER GETS SHORTER\. A function that is in it stays proved"><code>tests/prove/ikos.txt</code>
+is the list, and the tool writes it: each proof, what it was asked about, the claims of it that hold, the
+planted mistakes it saw, and every function of the framework it goes through. The reader of Aseprite files
+is there whole, and with it the small functions that IKOS follows without a false warning, most of
+which ESBMC proves too — there, IKOS adds that a text can be a thousand letters long and a list have
+256 elements.</p>
+
+<ul>
+<li data-fw-grep="tools/prove_ikos.py::never gets shorter\. \{line\}"><strong>Nothing leaves it.</strong> A change that is
+right and that IKOS cannot follow fails, saying which function it lost, and is written another way.</li>
+<li data-fw-grep="src/rmp/assets/aseprite.cpp::^// PROVED BY IKOS, in the framework's tests/prove/ikos\.txt: Cursor::Cursor"><strong>Each source
+says it.</strong> A line at the top of the file names the functions of it that are proved, and a gate holds
+that line to the list.</li>
+<li data-fw-grep="src/rmp/CLAUDE.md::\*\*Breaks the proof, and is not a mistake:\*\* asking with `==` or `!=`"><strong>What
+keeps the reader proved is written down</strong>, each way of writing it tried: asked with
+<code>&gt;=</code> whether it is at the end, the reader is proved; asked with <code>==</code>, which is as
+right, it is not.</li>
+</ul>
+
+<p data-fw-grep="tests/prove/ikos.txt::one that is asked of\n#                        variables alone says little">For each proof the list
+also says <em>what</em> was asked: indices, pointers, sums, shifts, or variables alone. A function that
+only computes with decimals has nothing else IKOS looks at, so of those its "safe" says little, and the
+list does not hide it.</p>
+
+<h3 id="any-size-safe">How a "safe" is shown to be one</h3>
+
+<p data-fw-grep="tools/prove_ikos.py::&quot;SAFE&quot; IS NOT TAKEN AT ITS WORD\. IKOS says it of a program it never entered">IKOS
+also says "safe" of a program it never entered. The first time it was tried on these proofs it said so of
+26 of them, having checked nothing: it had not got out of a constructor that ran before. So every run
+asks for more than its word, and each of these is a failure when it is not so:</p>
+
+<dl>
+<dt data-fw-grep="tools/prove_ikos.py::each proof is followed by a claim that is false\. IKOS has to say so">It got to the end</dt>
+<dd>After each proof there is a claim that is false, and IKOS has to say that it is. A proof it did not
+come out of finds nothing false.</dd>
+<dt data-fw-grep="tools/prove_ikos.py::every function of the list has been gone through, each block of it">It went through all of it</dt>
+<dd>Every function the proof is about has to have been entered, and asked something. The few places IKOS
+takes to be out of reach are counted in the list, and there can never be more.</dd>
+<dt data-fw-grep="tools/prove_ikos.py::IKOS says when it had to leave something out of its sets">It ignored nothing</dt>
+<dd>IKOS can tell when it had to leave something out: a write through a pointer it knows nothing of, a
+function whose code is not there. Either fails the proof.</dd>
+<dt data-fw-grep="tools/prove_ikos.py::has no BREAKS line|IKOS says the same of every one of its BREAKS, so nobody has seen \&quot;">It sees a mistake</dt>
+<dd>Each proof names mistakes to plant in the code it is about, and one at least has to be seen. All six of
+the reader's are.</dd>
+<dt data-fw-grep="tools/prove_lib/ikos/canaries.cpp::Does IKOS see it\? A program with one mistake of each kind it is there for">It sees each kind of
+mistake</dt>
+<dd><code>tools/prove_lib/ikos/canaries.cpp</code> is a program with one mistake of each kind, on a line that says
+which. IKOS has to find every one of them, and nothing in the same program without them. It is what
+would tell if a new version, or an option that went, left it looking at less.</dd>
+</dl>
+
+<p data-fw-grep="tools/prove_ikos.py::IKOS reads the program after LLVM has turned its variables into values">That last
+program earned its place before it was finished. IKOS said nothing of a variable written on one path and
+not on the other, nor of a pointer nobody had set, nor of a read past the end whose result nobody used:
+LLVM had mended or removed all three before IKOS looked. They are now kept where it sees them.</p>
+
+<h3 id="any-size-blind">What it does not look at</h3>
+
+<p data-fw-grep="tools/prove_ikos.py::WHAT IT DOES NOT LOOK AT, whatever it says">IKOS says nothing of a decimal
+turned into a whole number that does not hold it, which ESBMC asks of every proof; nor of an index past an
+array that is still inside the struct the array is in, which is why the framework's containers ask of
+each index themselves; nor of a decimal inside a struct that nobody wrote; nor of two threads, of memory
+never given back, or of whether a loop ends. And it asks of 64 bits alone.
+<span data-fw-grep="tools/prove_ikos.py::where IKOS is held to not seeing them: the day it does,\nthis says so no longer">The
+first three are held too: the day IKOS sees one, the check says that this paragraph is out of date.</span> So it stands beside ESBMC and takes the place of nothing: not of it, nor of the
+<a href="#sanitize">sanitizers</a>, nor of the <a href="#fuzzing">fuzzing</a>, which plays whole files
+through the whole reader.</p>
+
 <h2 id="nightly">Memcheck and ThreadSanitizer, every night</h2>
 
 <p data-fw-grep="tools/ci/nightly.sh::valgrind">Two tools see what the sanitizers of a debug build cannot, and are
@@ -833,7 +956,7 @@ a mistake that could be described precisely enough for a machine to reject it:</
 <tr><td><code>pointers</code></td><td>a declaration a game can name has a raw pointer or a C string in it — <a href="/guidelines/pointers-and-raii.html#instead">Pointers and RAII</a> says what goes there instead</td></tr>
 <tr><td><code>lifetimes</code></td><td>a compiler here says fewer of the mistakes in <code>tests/fixtures/lifetimes/</code> than it can — each a view, a reference or a <code>Ref</code> kept longer than what it looks into — or says anything about the same calls done well</td></tr>
 <tr><td><code>raylib-check</code></td><td>one of the rules of <a href="/manual/basics/configuration.html#check-raylib"><code>[dev] check_raylib</code></a> is broken in a small program and not said, or a correct program hears something</td></tr>
-<tr><td><code>proofs</code></td><td>a <a href="#proofs">proof</a> names a function that is gone or a mistake that no longer fits the code, or a file of the framework has neither a proof nor a reason</td></tr>
+<tr><td><code>proofs</code></td><td>a <a href="#proofs">proof</a> names a function that is gone or a mistake that no longer fits the code, a file of the framework has neither a proof nor a reason, or <a href="#any-size-list">the list of what IKOS proves</a> does not fit the code</td></tr>
 <tr><td><code>cppcheck</code></td><td>cppcheck, a second static analyser with its own reading of the code, finds anything in <code>src/rmp</code>, or a suppression of one has no reason or no longer matches anything</td></tr>
 <tr><td><code>casts</code></td><td>a function in raylib is cast to another function type and called through it: raylib's RGFW backend did that with its key callback, and a sanitized RGFW game stopped at its first key</td></tr>
 <tr><td><code>headers</code></td><td>a public header does not compile on its own, or lacks the <code>.toml</code> values</td></tr>
@@ -856,10 +979,11 @@ the two that record a golden, and the one that takes hours — in its <code>lint
 job of its own: <code>examples</code>, which builds and boots every example, <code>e2e</code>, which
 plays the ones with a script — the two halves of <code>rmp test examples</code> —
 <code>coverage</code>, which measures what the tests reach,
-<span data-fw-grep=".github/workflows/ci.yml::  bits32:\n    needs: config\n[\s\S]*?run: \./rmp ci bits32\n[\s\S]*?run: \./rmp ci variants\n[\s\S]*?  prove:\n    needs: config\n[\s\S]*?part: \[0, 1, 2, 3\]"><code>bits32</code>,
+<span data-fw-grep=".github/workflows/ci.yml::  bits32:\n    needs: config\n[\s\S]*?run: \./rmp ci bits32\n[\s\S]*?run: \./rmp ci variants\n[\s\S]*?  prove:\n    needs: config\n[\s\S]*?part: \[0, 1, 2, 3\][\s\S]*?run: \./rmp ci ikos"><code>bits32</code>,
 <a href="#bits32">the tests in 32 bits</a>, <code>variants</code>,
 <a href="#variants">the tests as a release and strict</a>, <code>prove</code>,
-<a href="#proofs">the proofs</a>, on four runners,</span> and <code>deep</code>, the short runs of the deep tests:
+<a href="#proofs">the proofs</a>, on four runners, <code>ikos</code>,
+<a href="#any-size">what is proved for any size</a>,</span> and <code>deep</code>, the short runs of the deep tests:
 <span data-fw-grep="tools/rmp.py::Stage\(&quot;property&quot;, &quot;properties: RapidCheck on the C\+\+, Hypothesis on the Python&quot;,[\s\S]*?Stage\(&quot;fuzz&quot;, &quot;every fuzz target built, and every committed input replayed&quot;,">the
 properties of <code>rmp test property</code>, RapidCheck's at a fixed seed and Hypothesis's
 derandomized; <code>rmp test fuzz</code>, every input committed for a fuzz target replayed under
@@ -869,7 +993,7 @@ one that takes hours is <code>rmp test mutation</code>, Mull over the C++ and mu
 Python, each module against a floor that only rises,</span>
 <span data-fw-grep=".github/workflows/deep.yml::#   every Sunday every mutation module, one job each: Mull over the C\+\+,\n#                mutmut over the Python, against tests/mutation/floors/\.">which
 <code>.github/workflows/deep.yml</code> runs every Sunday, a job a module.</span>
-<span data-fw-grep="tests/rmp_test.py::    JOBS = \{\n        &quot;examples&quot;: &quot;examples&quot;,[^\n]*\n        &quot;coverage&quot;: &quot;coverage&quot;,[^\n]*\n(?:        #[^\n]*\n)*        &quot;sanitize&quot;: &quot;deep&quot;,\n        &quot;property&quot;: &quot;deep&quot;,\n        &quot;fuzz&quot;: &quot;deep&quot;,\n(?:        #[^\n]*\n)*        &quot;bits32&quot;: &quot;bits32&quot;,\n        &quot;variants&quot;: &quot;variants&quot;,[^\n]*\n        &quot;prove&quot;: &quot;prove&quot;,\n(?:        #[^\n]*\n)*        &quot;mutation&quot;: &quot;deep\.yml/mutation&quot;,\n    \}\n[\s\S]*?STEP_JOBS = \{[\s\S]*?&quot;tools/examples_build\.sh e2e&quot;: &quot;e2e&quot;,[\s\S]*?NOT_A_CHECK = \{&quot;render-update&quot;[^}]*&quot;e2e-update&quot;">A
+<span data-fw-grep="tests/rmp_test.py::    JOBS = \{\n        &quot;examples&quot;: &quot;examples&quot;,[^\n]*\n        &quot;coverage&quot;: &quot;coverage&quot;,[^\n]*\n(?:        #[^\n]*\n)*        &quot;sanitize&quot;: &quot;deep&quot;,\n        &quot;property&quot;: &quot;deep&quot;,\n        &quot;fuzz&quot;: &quot;deep&quot;,\n(?:        #[^\n]*\n)*        &quot;bits32&quot;: &quot;bits32&quot;,\n        &quot;variants&quot;: &quot;variants&quot;,[^\n]*\n        &quot;prove&quot;: &quot;prove&quot;,\n        &quot;ikos&quot;: &quot;ikos&quot;,[^\n]*\n(?:        #[^\n]*\n)*        &quot;mutation&quot;: &quot;deep\.yml/mutation&quot;,\n    \}\n[\s\S]*?STEP_JOBS = \{[\s\S]*?&quot;tools/examples_build\.sh e2e&quot;: &quot;e2e&quot;,[\s\S]*?NOT_A_CHECK = \{&quot;render-update&quot;[^}]*&quot;e2e-update&quot;">A
 test of the command checks each stage, and each half of one, against the job that runs it.</span>
 <span data-fw-grep=".github/workflows/ci.yml::  perf:\n    needs: config\n    if: needs\.config\.outputs\.framework == 'true'[\s\S]*?group: \[0, 1, 2, 3, 4, 5, 6, 7\][\s\S]*?run: \./rmp ci perf \$\{\{ matrix\.group \}\}">The
 performance budget, <code>rmp ci perf</code>, is the <code>perf</code> job's: eight runners, a
@@ -899,7 +1023,7 @@ against the commit, and builds the fast lane: Linux x64, the web, Android and Wi
 release tag builds every target, and so can a run started by hand.
 <span data-fw-grep=".github/workflows/ci.yml::  release:\n    needs: \[config, lint, tidy, examples, e2e, rmp_new, coverage, deep, docs,">A
 release of the framework waits for all of it: clang-tidy, the examples and their scripts, the new
-game, the coverage, the tests in 32 bits, as a release and strict, the proofs, the short runs of the deep tests and the
+game, the coverage, the tests in 32 bits, as a release and strict, the proofs, what IKOS proves, the short runs of the deep tests and the
 documentation as well as every platform.</span> The Linux jobs run
 inside a build image pinned by digest, with every compiler and tool already in it, so a build does
 not depend on a download succeeding.</p>

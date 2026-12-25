@@ -59,6 +59,7 @@ allow = [
   "https://github.com/raysan5/",
   "https://github.com/nicbarker/clay",
   "https://github.com/esbmc/esbmc",
+  "https://github.com/NASA-SW-VnV/ikos",
   "https://best.openssf.org/",
   "https://www.python.org/downloads/",
   "https://cmake.org/",
