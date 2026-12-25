@@ -700,7 +700,7 @@ anything, and the loop goes round for as long as anybody likes:</p>
 template &lt;class T&gt; T any();
 template &lt;class T&gt; T any_of(T lowest, T highest);
 #define RMP_HOLDS(condition, what) (void)(condition)
-struct File { std::size_t size; int all() const; };
+struct File { File(); std::size_t size; int all() const; };
 struct Cursor { explicit Cursor(int); unsigned u8(); unsigned u16(); void skip(std::size_t); std::size_t at() const; };">
 // PROVES src/rmp/assets/aseprite.cpp: Cursor, u8, u16, skip, at
 // IKOS polyhedra
