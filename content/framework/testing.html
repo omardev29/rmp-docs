@@ -935,6 +935,28 @@ properties, the fuzzing and the examples played from a script</strong>, which ar
 number says less than what is tested, and never more.</li>
 </ul>
 
+<h2 id="badges">The numbers on the README</h2>
+
+<p data-fw-grep="tools/badges.py::Nobody writes a number of theirs by hand, and no service is asked for one\.">The README of the
+framework has a badge for how much of it is tested and how much is proved, and nobody writes their
+numbers. <code>tools/badges.py</code> does, from what the repository already holds:</p>
+
+<table>
+<thead><tr><th>Badge</th><th>Where its number comes from</th></tr></thead>
+<tbody>
+<tr data-fw-grep="tools/coverage_report.py::the MC/DC of all of src/rmp, and how\nmany functions there are"><td>MC/DC</td><td>the conditions of all of <code>src/rmp</code> that the tests have shown to decide, measured by the <a href="#mcdc">coverage job</a> and written in <code>tools/badges.txt</code></td></tr>
+<tr data-fw-grep="tools/badges.py::  ESBMC   the functions named by the PROVES lines of tests/prove/"><td>proved by ESBMC</td><td>the functions its <a href="#proofs">proofs</a> are about, of all the framework has</td></tr>
+<tr data-fw-grep="tools/badges.py::  IKOS    the functions of tests/prove/ikos\.txt"><td>proved by IKOS</td><td>the functions of <a href="#any-size-list">its list</a>, of all the framework has</td></tr>
+</tbody>
+</table>
+
+<p data-fw-grep="tools/badges.py::Every percentage is rounded down\.">Every percentage is rounded down.
+<code>rmp test badges</code> fails when the README says anything else.
+<span data-fw-grep="tools/coverage_report.py::the README would say more than there is">And the coverage job fails when
+<code>tools/badges.txt</code> says more than it has just measured</span>, so the README cannot claim what
+is no longer there. The two of the proofs are small and will be: a proof is written for what reads a
+file or computes an index, and most functions do neither.</p>
+
 <h2 id="gates">The gates</h2>
 
 <p>The rest of <code>rmp test</code> is checks on the repository itself — each one written after

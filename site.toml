@@ -61,6 +61,7 @@ allow = [
   "https://github.com/esbmc/esbmc",
   "https://github.com/NASA-SW-VnV/ikos",
   "https://best.openssf.org/",
+  "https://scorecard.dev/",
   "https://www.python.org/downloads/",
   "https://cmake.org/",
   "https://ldtk.io",
