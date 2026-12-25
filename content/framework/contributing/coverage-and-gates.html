@@ -12,12 +12,12 @@ in a script cannot be forgotten the way a rule in a note is.</p>
 
 <h2 id="coverage">Coverage, measured in the image</h2>
 
-<p data-fw-grep="tools/coverage_check.sh::# Builds the unit tests, the headless UI layout test and tests/input_play\.cpp\n# \(the one program that drives src/rmp/app/app\.cpp, through the real runner\) with\n# -fprofile-instr-generate -fcoverage-mapping">A
+<p data-fw-grep="tools/coverage_check.sh::# Builds the unit tests, the headless UI layout test and tests/input_play\.cpp\n# \(the one program that drives src/rmp/app/app\.cpp, through the real runner\) with\n# -fprofile-instr-generate -fcoverage-mapping -fcoverage-mcdc">A
 test that never runs a line cannot find what is wrong with it. <code>rmp test coverage</code> builds
 the unit tests, the headless layout test and <code>tests/input_play.cpp</code> — the one program
 that drives the real desktop runner — with clang's source-based coverage, runs them, and reads which
 lines of <code>src/rmp/</code> ran.
-<span data-fw-grep="tools/coverage_check.sh::# -fprofile-instr-generate -fcoverage-mapping -- RMP_COVERAGE in\n# CMakeLists\.txt, which also links librmp\.a WHOLE, so a file no test reaches is\n# in the report at 0% instead of missing from it\.">The
+<span data-fw-grep="tools/coverage_check.sh::# -fprofile-instr-generate -fcoverage-mapping -fcoverage-mcdc -- RMP_COVERAGE in\n# CMakeLists\.txt, which also links librmp\.a WHOLE, so a file no test reaches is\n# in the report at 0% instead of missing from it\.">The
 tests link the whole framework library for it, so a file no test reaches is in the report at 0%
 instead of missing from it.</span>
 <span data-fw-grep="tools/coverage_check.sh::# Its own build directory, so it never disturbs build/debug; a Debug build\n# without the sanitizers">It
@@ -42,10 +42,11 @@ build folder again from another source directory. A folder the image configured 
 <code>build/coverage</code>, <code>build/fuzz</code> — is removed before the same script runs on your
 machine, and the other way round: <code>rm -rf build/coverage</code>.</p></aside>
 
-<p data-fw-grep="tools/coverage_check.sh::# Writes build/coverage/: coverage\.lcov \(what the report reads\),\n# coverage\.json, summary\.md, untested_api\.txt \(this run's list\) and html/,\n# llvm-cov's annotated sources\.">The
+<p data-fw-grep="tools/coverage_check.sh::# Writes build/coverage/: coverage\.lcov and mcdc\.json \(what the report reads\),\n# coverage\.json, summary\.md, mcdc\.txt \(each decision with a condition nobody has\n# shown to decide, and which\), untested_api\.txt \(this run's list\) and html/,\n# llvm-cov's annotated sources\.">The
 run writes <code>build/coverage/</code>: the report it read, a summary, this run's list of untested
-functions, and <code>build/coverage/html/</code>, every source file with the count of each line
-beside it — where to look for the lines a new test should reach.</p>
+functions, <code>build/coverage/mcdc.txt</code>, every condition no test has shown to decide, and
+<code>build/coverage/html/</code>, every source file with the count of each line
+beside it — where to look for what a new test should reach.</p>
 
 <p data-fw-grep="tools/coverage_check.sh::# Never a skip: a coverage run that quietly measured nothing would print the\n# floors as notes and pass\.">Before
 anything else the script builds, runs and reads back a program of two functions, one called and one
@@ -56,7 +57,11 @@ release of LLVM: a coverage run that measured nothing would print every floor as
 
 <p data-fw-grep="tools/coverage_report.py::LINES, per file of src/rmp/, against tools/coverage_floor\.txt: `path percent`,\nthe line coverage measured inside the pinned build image, rounded down\. The\nfloor only rises\.">
 <code>tools/coverage_floor.txt</code> has one line per file of <code>src/rmp/</code>: its path and
-the share of its lines the tests run, in percent, rounded down.</p>
+the share of its lines the tests run, in percent, rounded down.
+<span data-fw-grep="tools/coverage_report.py::CONDITIONS, per file too: MC/DC, modified condition/decision coverage, the\nsecond number of the file's line\.">After
+it, where the file has an <code>&amp;&amp;</code> or an <code>||</code>, comes the share of its
+conditions that the tests have shown to decide, which is <a href="/framework/testing.html#mcdc">MC/DC</a>.
+Each number is held on its own, the same way.</span></p>
 
 <ul>
 <li data-fw-grep="tools/coverage_report.py::STALE = 2  # points over the floor that make it stale"><strong>A
@@ -135,7 +140,7 @@ rejection in <code>tools/configure.py</code>, a test, or a script. The scripts a
 <tr data-fw-grep="tools/variants_check.sh::# The framework's tests again, built two ways the debug build is not\."><td><code>tools/variants_check.sh</code></td><td>any test failing in a program built as a release, or with libstdc++'s debug mode and an unsigned <code>char</code>; a release that was not hardened</td><td><code>rmp test variants</code>; the <code>variants</code> job</td></tr>
 <tr data-fw-grep="tools/lifetime_check.py::tests/fixtures/lifetimes/mistakes\.cpp"><td><code>tools/lifetime_check.py</code></td><td>a compiler here that says fewer of the mistakes a game makes with a view than it can, or anything about the same calls done well</td><td><code>rmp test lifetimes</code></td></tr>
 <tr data-fw-grep="tools/prove.py::Every function named in PROVES is one that its file defines, and every text a BREAKS\nline changes is there once"><td><code>tools/prove.py</code></td><td>a claim about the framework that some input breaks; one that holds of broken code too; one about code that is gone; a file with no proof and no reason in <code>tests/prove/not_proved.txt</code></td><td><code>rmp test proofs</code> for the last two, <code>rmp test prove</code> for all; the <code>prove</code> job</td></tr>
-<tr data-fw-grep="tools/coverage_check.sh::# What the tests run of the framework: clang's source-based coverage of\n# src/rmp/, held by two ratchets\."><td><code>tools/coverage_check.sh</code></td><td>a file below its floor or above it, an untested public function — <a href="#coverage">above</a></td><td><code>rmp test coverage</code>; the <code>coverage</code> job</td></tr>
+<tr data-fw-grep="tools/coverage_check.sh::# What the tests run of the framework, and which conditions they show to decide:\n# clang's source-based coverage of src/rmp/, held by ratchets\."><td><code>tools/coverage_check.sh</code></td><td>a file below its floor or above it, an untested public function — <a href="#coverage">above</a></td><td><code>rmp test coverage</code>; the <code>coverage</code> job</td></tr>
 <tr data-fw-grep="tools/shipped_check.sh::# A release, laid out the way the archive ships it, started from SOMEWHERE ELSE\."><td><code>tools/shipped_check.sh</code></td><td>a release that does not find its files when it is started from another folder</td><td>the macOS and BSD jobs, and the plain C one</td></tr>
 <tr data-fw-grep="tools/glibc_check.sh::# The binary must not need a glibc newer than \[linux\] glibc says it may\."><td><code>tools/glibc_check.sh</code></td><td>a Linux release that needs a newer glibc than <code>[linux] glibc</code> allows</td><td>the Linux release jobs</td></tr>
 </tbody>
