@@ -604,6 +604,16 @@ it may not crash, hang or leave its output half changed. <code>rmp test fuzz</co
 kept so far, the ones that once broke something among them, and fails unless every file ran; every
 night each target is searched for ten minutes.</p>
 
+<p data-fw-grep="tests/fuzz/image.cpp::over\n// stb_image, qoi\.h and raylib's DDS reader">So have the decoders raylib brings, which open
+every picture, font and sound of a game: <code>image</code> is stb_image, qoi and the DDS reader,
+<span data-fw-grep="tests/fuzz/font.cpp::stb_truetype"><code>font</code> is stb_truetype and the picture its
+letters go in</span>, and <span data-fw-grep="tests/fuzz/sound.cpp::over dr_wav, stb_vorbis, dr_mp3 and qoa\.h"><code>sound</code>
+is dr_wav, stb_vorbis, dr_mp3 and qoa</span>, played as an effect and as the music. Several of them say in
+their own source that they trust the file, and a wrong one could read or write outside of its memory. Our
+copy of raylib is patched where it did, each place with what was wrong in
+<code>thirdparty/raylib/PATCHES.md</code>. Not searched yet: the <code>.xm</code> and <code>.mod</code>
+music, and the 3D models.</p>
+
 <h2 id="mutation">Mutation testing</h2>
 
 <p data-fw-grep="tools/mutation.sh::Mull">Coverage says a line ran, and not that anybody looked at what it did.
@@ -945,8 +955,7 @@ holds:</p>
 <table>
 <thead><tr><th>Badge</th><th>What its number is</th></tr></thead>
 <tbody>
-<tr data-fw-grep="tools/badges.py::among them, every proof, every game played from a script, every fuzz target\."><td>framework tests</td><td>the tests of what goes into a game: each <code>TEST_CASE</code> of <code>tests/</code>, the properties among them, each <a href="#proofs">proof</a>, each example played from a script and each <a href="#fuzzing">fuzz target</a>. The layout and the render tests are programs of their own, and are not in it</td></tr>
-<tr data-fw-grep="tools/badges.py::the tests of the Python that builds, checks and ships it"><td>tool tests</td><td>the tests of the Python that builds, checks and ships the framework and your game</td></tr>
+<tr data-fw-grep="tools/badges.py::among them, every proof, every game played from a script, every fuzz target\."><td>framework tests</td><td>the tests of what goes into a game: each <code>TEST_CASE</code> of <code>tests/</code>, the properties among them, each <a href="#proofs">proof</a>, each example played from a script and each <a href="#fuzzing">fuzz target</a>. The layout and the render tests are programs of their own, and are not in it, and neither are the ones of the Python that builds and checks it</td></tr>
 <tr data-fw-grep="tools/coverage_report.py::the lines and the MC/DC of all of\nsrc/rmp, and how many functions there are"><td>line coverage, MC/DC</td><td>of all of <code>src/rmp</code>, the lines the tests run and the conditions they have shown to decide, measured by <a href="#mcdc">the coverage job</a></td></tr>
 <tr data-fw-grep="tools/badges.py::the functions named by the PROVES lines of tests/prove/"><td>proved by ESBMC</td><td>the functions its <a href="#proofs">proofs</a> are about, of all the framework has</td></tr>
 <tr data-fw-grep="tools/badges.py::the functions of tests/prove/ikos\.txt"><td>proved by IKOS</td><td>the functions of <a href="#any-size-list">its list</a>, of all the framework has</td></tr>

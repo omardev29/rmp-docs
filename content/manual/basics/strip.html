@@ -110,7 +110,9 @@ is for once yours has none.</li>
 
 <p data-fw-grep="tests/strip_test.py::def test_a_file_whose_code_would_change_is_left\(self\):">Before it
 writes, <code>rmp strip</code> compares the code. A file whose code would not be the same is left alone, and
-named.</p>
+named. <span data-fw-grep="tests/strip_test.py::def test_a_file_that_reads_its_own_lines_is_left\(self\):">So is
+one that reads the number of its own lines</span>, with <code>__LINE__</code> or
+<code>std::source_location::current()</code>: without the comments above it, that number is another.</p>
 
 <h3 id="what-you-give-up">What you give up</h3>
 
