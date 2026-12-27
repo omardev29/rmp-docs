@@ -535,6 +535,7 @@ is hard to follow. It keeps what it found at every commit, on a page of its own,
 is seen while it does.
 <span data-fw-grep="sonar-project.properties::^sonar\.cfamily\.compile-commands=build/sast/compile_commands\.json$">It
 knows how each file is compiled from the framework's own build</span>, the same list PVS-Studio is given.
+It runs no test, so it is <a href="/framework/testing.html#coverage">told which lines ours run</a>.
 <span data-fw-grep="tools/analyzers.py::^NOT_YET = \{">Each of these two needs a secret that only the owner
 of the repository has</span>, and until it is there its job passes, saying that nothing was analysed, and
 so does its badge on the README. <a href="/framework/maintaining/analyzers.html">Maintaining</a> says how it
