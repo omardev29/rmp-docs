@@ -17,7 +17,7 @@ pipeline is that a game which compiles and draws nothing is a red run.</p>
 <table>
 <thead><tr><th>Event</th><th>What runs</th></tr></thead>
 <tbody>
-<tr><td>A push to <code>main</code>, a pull request</td><td>The fast lane: <code>linux-x64-glibc</code>, <code>web</code>, <code>windows-x64</code> and <code>android</code>, and the <code>lint</code> job. Nothing at all with <a href="#on-push"><code>[ci] on_push = false</code></a>.</td></tr>
+<tr><td>A push to <code>main</code>, a pull request</td><td>The fast lane: <code>linux-x64-glibc</code>, <code>web</code>, <code>windows-x64</code> and <code>android</code>, <code>macos</code> and <code>ios</code> <a href="#macs">in a public repository</a>, and the <code>lint</code> job. A push to <code>main</code> starts the game on a phone too, when <a href="/publishing/google-play.html#firebase-test-lab">Firebase Test Lab</a> is set up. Nothing at all with <a href="#on-push"><code>[ci] on_push = false</code></a>.</td></tr>
 <tr><td>A tag starting with <code>v</code></td><td>The full matrix — every target <code>[targets]</code> enables — then the GitHub release, then itch.io.</td></tr>
 <tr><td>Started by hand</td><td>The fast lane, or the full matrix with <code>full</code>, or exactly the groups and targets <code>targets</code> lists, separated by commas.</td></tr>
 </tbody>
@@ -54,6 +54,17 @@ anyway.</p>
 <p data-fw-grep="tools/rmp.py::if shutil\.which\(&quot;gh&quot;\) is None:\n        print\(&quot;  note: gh is not installed, so a running CI could not be checked&quot;\)\n        return \[\]">The check needs <code>gh</code>, installed and signed in. Without it, or when <code>gh</code>
 cannot list the runs, <code>rmp push</code> says so in one line and pushes without checking — and
 a run in flight is cancelled all the same.</p>
+
+<h3 id="macs">macOS and iOS on every push</h3>
+
+<p data-fw-grep=".github/workflows/ci.yml::if: \(needs\.config\.outputs\.full == 'true' \|\| !github\.event\.repository\.private\) &amp;&amp;">GitHub
+gives a public repository its Macs for nothing, so there every push builds and starts the game on macOS and in
+the iOS simulator. In a private one a minute of theirs is
+<a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">charged as ten</a>, and they
+build on a tag, on a <code>full</code> run, or when <code>targets</code> names them.</p>
+
+<p>Some days GitHub has no Mac to give. A job that waits too long for one is cancelled, and says <em>The job was
+not acquired by Runner</em>: nothing is wrong with your game, and running the job again is all there is to do.</p>
 
 <h3 id="on-push">Only when you ask: [ci] on_push</h3>
 
@@ -214,7 +225,8 @@ held to its size budget and to <code>rmp.toml</code>. <code>arm64</code> cross-c
 macOS and iOS jobs run on a Mac with Xcode: <code>rmp ci apple macos</code> is
 <code>apple / macos</code> — the universal release, the macOS it declares, a start with no GPU from
 another folder, and the archive held to its size budget and to <code>rmp.toml</code> — and
-<code>rmp ci apple ios</code> builds raylib's xcframework and the app for the simulator. Ninja and
+<code>rmp ci apple ios</code> builds raylib's xcframework and the app, and starts it in the simulator —
+<code>rmp ci apple simulator my_game.app</code> does only that. Ninja and
 XcodeGen are downloaded at their pins into <code>build/ci/tools/</code>. In CI the job takes the
 Xcode the pins name; on your Mac it takes the one you have selected, and says which the pins name.
 Either way it is chosen for the job alone, never for the machine.</p>
@@ -266,10 +278,10 @@ file it built without running it — its format, its architecture, what it links
 <tr><td><code>linux-arm64-glibc-drm</code></td><td>full</td><td>Checked statically: aarch64, <code>libdrm</code>, no X11 or Wayland, linked hardened. Not run: a virtual display would not answer the question a Raspberry Pi's own display pipeline does.</td></tr>
 <tr><td><code>windows-x64</code></td><td>every push</td><td>Checked: a PE whose imports are all part of Windows 10, carrying its icon when <code>[icon] source</code> exists. Booted on a real Windows runner, started from a folder that is not its own, with Mesa's software OpenGL next to the <code>.exe</code> and the compiler off <code>PATH</code>, with the player's data folder set to a path that is not ASCII and a save written there and read back. The three Mesa DLLs are deleted before packaging, and the zip is checked to carry neither <code>opengl32.dll</code> nor <code>libgallium_wgl.dll</code>.</td></tr>
 <tr><td><code>windows-arm64</code></td><td>full</td><td>Cross-compiled; checked statically — an ARM64 PE, its imports all part of Windows 10, its icon — and never run.</td></tr>
-<tr><td><code>macos</code></td><td>full</td><td>Checked: a universal Mach-O with both slices, neither asking for a newer macOS than the deployment target — 10.15, and 11 for arm64. A software-rendered build of the game is booted on the runner, and a software-rendered release is started from the project folder where it was built and then, laid out as the archive ships it, from another folder.</td></tr>
-<tr><td><code>ios</code></td><td>full</td><td>Engine and simulator app built; the bundle checked for its identifier and its <code>resources/</code>. The simulator boot is off unless <code>IOS_SIMULATOR_TEST</code> is <code>true</code>.</td></tr>
+<tr><td><code>macos</code></td><td>every push, in a public repository</td><td>Checked: a universal Mach-O with both slices, neither asking for a newer macOS than the deployment target — 10.15, and 11 for arm64. A software-rendered build of the game is booted on the runner, and a software-rendered release is started from the project folder where it was built and then, laid out as the archive ships it, from another folder.</td></tr>
+<tr data-fw-grep="tools/ci/apple.sh::as_apple_reads_it\(\) \{"><td><code>ios</code></td><td>every push, in a public repository</td><td>Engine and simulator app built; the bundle checked for its identifier, as Apple's own code reads it, and for its <code>resources/</code>. Booted in the simulator, on the newest iPhone the runner has; its log and its picture are the artifact <code>ios-simulator</code>.</td></tr>
 <tr><td><code>web</code></td><td>every push</td><td>Booted in headless Chromium: a screenshot of the canvas is measured, and a save is written to IndexedDB and read back.</td></tr>
-<tr><td><code>android</code></td><td>every push</td><td>Debug APK and signed App Bundle built, by Gradle working offline from the build image (<a href="#gradle-offline">below</a>). Checked: the manifest and native library in the APK, the bundle's signature and signer, and that the bundle was compiled as a release. Not run, unless <a href="/publishing/google-play.html#firebase-test-lab">Firebase Test Lab</a> is configured — then on full runs, on a real phone, or on a virtual device when there is none to be had, where its log and its pictures are checked.</td></tr>
+<tr><td><code>android</code></td><td>every push</td><td>Debug APK and signed App Bundle built, by Gradle working offline from the build image (<a href="#gradle-offline">below</a>). Checked: the manifest and native library in the APK, the bundle's signature and signer, and that the bundle was compiled as a release. Not run, unless <a href="/publishing/google-play.html#firebase-test-lab">Firebase Test Lab</a> is configured — then on every push to <code>main</code> and on full runs, on a real phone, or on a virtual device when there is none to be had, where its log and its pictures are checked.</td></tr>
 <tr><td><code>freebsd-x64</code>, <code>freebsd-arm64</code>, <code>openbsd-x64</code>, <code>openbsd-arm64</code>, <code>netbsd-x64</code></td><td>full</td><td>Built inside a virtual machine of each system. Checked: an ELF. A software-rendered build of the game is booted in the same machine, and a software-rendered release is started from the project folder where it was built and then, laid out as the archive ships it, from another folder. OpenBSD and NetBSD cannot say where an executable is, so there the shipped release is started from its own folder and has to log that it reads the working directory's <code>resources/</code>.</td></tr>
 </tbody>
 </table>
@@ -309,8 +321,8 @@ every launch that opens a window, a player's included; the
 frame read-back and the frame count happen only under <code>RAY_TEST_MAX_FRAMES</code>, and in a
 normal run, with the variable unset, they do not exist. Every booted target requires the first
 marker with <code>assets_failed=0</code> —
-the Linux runs, musl and DRM among them, Windows, macOS, the BSDs, the web, and the iOS simulator
-when it is on — and the runs on Linux, Windows, macOS and the BSDs require all three; the web test reads the
+the Linux runs, musl and DRM among them, Windows, macOS, the BSDs, the web, and the iOS simulator —
+and the runs on Linux, Windows, macOS, the BSDs and iOS require all three; the web test reads the
 boot marker from the browser's console and measures the canvas itself:</p>
 
 <dl>
@@ -360,7 +372,7 @@ binary compressed with UPX is started only on <code>linux-x64-glibc</code>,
 <code>linux-arm64-glibc</code>, <code>linux-x64-musl</code> and <code>linux-x64-glibc-drm</code>,
 whose jobs start the archive they ship — the four <code>[upx]</code> compresses by default. On a target added to <code>[upx] enabled</code> beyond
 those, it is only verified with <code>upx -t</code>.</li>
-<li>iOS is not started unless you turn the simulator test on, and Android is not started unless
+<li>iOS is started in a simulator, which is not an iPhone, and Android is not started unless
 Firebase Test Lab is configured.</li>
 <li>Nothing here plays your game. A game that boots and draws and is broken from its second screen
 on passes every gate. Test your game on the platforms you ship.</li>
@@ -580,7 +592,6 @@ another way — the App Bundle signed with a throwaway key — and the run stays
 <tr><td><code>GCP_SA_KEY</code></td><td>secret</td><td>the Firebase Test Lab job</td></tr>
 <tr><td><code>FIREBASE_PROJECT</code>, <code>FIREBASE_DEVICE</code></td><td>variables</td><td>the Firebase Test Lab job, ahead of <code>[deploy.firebase]</code></td></tr>
 <tr><td><code>FIREBASE_RESULTS_BUCKET</code></td><td>variable</td><td>the Firebase Test Lab job, for where its results go</td></tr>
-<tr><td><code>IOS_SIMULATOR_TEST</code></td><td>variable</td><td>the iOS job: <code>true</code> turns the simulator boot on</td></tr>
 </tbody>
 </table>
 

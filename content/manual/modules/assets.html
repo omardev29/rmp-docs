@@ -486,9 +486,8 @@ and reads its log — the desktops, the BSDs, the web, the release started from 
 the boot of every example. A game that asks for a file it does not ship, or ships one that does not
 decode, fails the build instead of reaching a player as a blank sprite.</p>
 
-<p data-fw-grep="tools/ci/apple.sh::if \[ &quot;\$\{IOS_SIMULATOR_TEST:-\}&quot; != true \]">iOS
-is not counted. It is not booted: the hosted simulator does not come up, so that step
-runs only when the repository variable <code>IOS_SIMULATOR_TEST</code> is <code>true</code>.
+<p data-fw-grep="tools/ci/apple.sh::ci_boot_check &quot;\$out/game\.log&quot;">iOS
+is counted in its simulator, where CI starts the game.
 Android is counted when <a href="/publishing/google-play.html#firebase-test-lab">Firebase Test Lab</a> is
 configured, on the device it is started on.</p>
 

@@ -260,7 +260,7 @@ run says the merge works, not only the branch. A change to nothing but Markdown 
 <code>LICENSE</code> runs nothing.</p>
 
 <p data-fw-grep=".github/workflows/ci.yml::#   push / pull_request  -&gt;  fast lane: Linux x64, Web, Android, Windows x64">The
-fast lane builds Linux x64, Windows x64, the web and Android, and starts the framework's own jobs
+fast lane builds Linux x64, Windows x64, the web, Android, macOS and iOS, and starts the framework's own jobs
 beside them, all at once, so the run takes as long as its longest job:</p>
 
 <table>
@@ -279,13 +279,18 @@ beside them, all at once, so the run takes as long as its longest job:</p>
 <tr data-fw-grep=".github/workflows/ci.yml::  ikos:\n    needs: config\n[\s\S]*?run: \./rmp ci ikos"><td><code>ikos</code></td><td>what is proved for a file of any size, <code>tests/prove/ikos.txt</code>, and that each of it is a proof</td><td><code>rmp test ikos</code>, in the image</td></tr>
 <tr><td><code>docs</code></td><td>this site's <code>main</code>, checked against the commit</td><td><a href="/framework/contributing/docs.html">Keeping the docs true</a></td></tr>
 <tr><td><code>rmp_new</code></td><td>a game made with <code>rmp new</code> from the commit, and that game's own checks: <a href="/manual/help/analyze.html"><code>rmp analyze</code></a> among them, first with nothing to say and then with a mistake planted, and a proof that fails over a mistake and holds once it is gone</td><td><code>./rmp new</code>, then <code>rmp test</code> and <code>rmp analyze</code> in the game</td></tr>
-<tr><td><code>linux</code>, <code>windows</code>, <code>web</code>, <code>android</code></td><td>the fast lane's platforms: built, packaged, started where a runner can start them, and held to their size budget</td><td><code>rmp build release</code>, <code>rmp web</code>, <code>rmp android</code></td></tr>
+<tr><td><code>linux</code>, <code>windows</code>, <code>web</code>, <code>android</code>, <code>apple</code></td><td>the fast lane's platforms: built, packaged, started where a runner can start them, and held to their size budget</td><td><code>rmp build release</code>, <code>rmp web</code>, <code>rmp android</code></td></tr>
 </tbody>
 </table>
 
 <p data-fw-grep=".github/workflows/ci.yml::  release:\n    needs: \[config, lint, tidy, examples, e2e, rmp_new, coverage, deep, docs,">A
 release of the framework waits for every one of them. In a game the same file skips the framework's
 own jobs, which test files a game does not have.</p>
+
+<p data-fw-grep=".github/workflows/ci.yml::\(github\.event_name == 'push' &amp;&amp;">A push to <code>main</code>, which is a
+merge, also starts the game on a real phone, in
+<a href="/publishing/google-play.html#firebase-test-lab">Firebase Test Lab</a>. A push to a pull request does not:
+there are five phones a day, and it would spend them before the merge.</p>
 
 <h2 id="more">Asking for more: the debug lane and the full matrix</h2>
 
