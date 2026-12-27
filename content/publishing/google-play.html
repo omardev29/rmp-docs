@@ -230,7 +230,7 @@ game adds it.</p>
 <p data-fw-grep="tools/ci/firebase.sh::--timeout 5m">CI never starts the Android build itself: an emulator inside a runner with no acceleration is
 slow, and fails for reasons that have nothing to do with the game. Firebase Test Lab installs the
 APK on one of Google's devices — by default MediumPhone.arm, one of Test Lab's Arm virtual devices (an emulator Google runs, with the GPU accelerated), or the physical model <code>[deploy.firebase] device</code> names — lets its robot explore the game for up to five minutes, and
-reports whether it started and kept running.</p>
+hands back what it saw. The job reads that, and says whether the game works there.</p>
 
 <p>It is optional, and off until it is configured:</p>
 
@@ -297,9 +297,49 @@ missing and passes.</p>
 after the Android build. It sends the <strong>debug</strong> APK and refuses anything else,
 because the robot taps whatever it finds, ads included, and only the debug build is safe to tap:
 whatever ids the .toml carries, it shows Google's test ads, so the robot's taps never reach your
-real ad units, where AdMob would count them as invalid traffic. The results are kept with the run
-for seven days as <code>firebase-testlab-results</code>. A failure there fails its own job and does
+real ad units, where AdMob would count them as invalid traffic. A failure there fails its own job and does
 not hold back the release.</p>
+
+<h3 id="test-lab-verdict">What it checks, and what you get</h3>
+
+<p>Test Lab passes any game that does not close by itself, even one with a black screen. So the job brings back
+the phone's log and its pictures, and is red when</p>
+
+<ul data-fw-grep="tools/testlab_report.py::the game draws nothing: its pictures are of one colour">
+<li>the game closed by itself;</li>
+<li>it never got to its first frame;</li>
+<li>a file it asked for did not load, and it names the first;</li>
+<li>there is nothing on the screen.</li>
+</ul>
+
+<p>The run's page has the verdict and a link to <code>report.html</code>: one file that opens in the browser, with
+what is wrong first, then the pictures, the video and what the game said. Beside it,
+<code>android-device</code> has the same as files, for a tool or an assistant to read:</p>
+
+<pre data-lang="text">
+README.md         the verdict, the GPU, what the game warned of
+picture-1.png     the screen, in order, since the game was started
+video.mp4
+game.log          the game's own lines, without the phone's
+crash.log         why it closed, when it did
+raw/logcat.txt    the phone's whole log, tens of thousands of lines
+</pre>
+
+<p>Both are kept for seven days. <code>gh run download RUN -n android-device</code> brings the files to a folder.</p>
+
+<h3 id="real-phone">On a real phone</h3>
+
+<p>A virtual device does not have a phone's graphics driver. To use a real one, name its model in the variable
+<code>FIREBASE_DEVICE</code>. This is a Galaxy S25:</p>
+
+<pre data-lang="text">
+model=pa1q,version=36,locale=en,orientation=portrait
+</pre>
+
+<p data-fw-grep="tools/ci/firebase.sh::# What is used when DEVICE says nothing, and when it gives no result: the\n# default of \[deploy\.firebase\] device\.">Without
+billing there are five runs a day on them. When the day's are used, or Google retires the model, Test Lab gives no
+result, and the job starts the game on the virtual device instead: it warns, and the report says so. When the game
+fails on the phone, that is the result, and it is not tried again on the virtual one.</p>
 
 <p>Google has set a date for the end of Test Lab: September 30, 2027, in
 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/firebase/test/android/run">gcloud's own reference</a> of

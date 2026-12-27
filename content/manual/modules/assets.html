@@ -487,10 +487,10 @@ the boot of every example. A game that asks for a file it does not ship, or ship
 decode, fails the build instead of reaching a player as a blank sprite.</p>
 
 <p data-fw-grep="tools/ci/apple.sh::if \[ &quot;\$\{IOS_SIMULATOR_TEST:-\}&quot; != true \]">iOS
-and Android are not counted. iOS is not booted: the hosted simulator does not come up, so that step
+is not counted. It is not booted: the hosted simulator does not come up, so that step
 runs only when the repository variable <code>IOS_SIMULATOR_TEST</code> is <code>true</code>.
-Android's test runs in Firebase Test Lab and has no log to read, so it shows that the game starts, not
-this count.</p>
+Android is counted when <a href="/publishing/google-play.html#firebase-test-lab">Firebase Test Lab</a> is
+configured, on the device it is started on.</p>
 
 <p>The count covers what is loaded by then: the first scene's <code>_ready()</code>, or a game's
 own <code>on_ready</code>. A file loaded later, by a level the boot never reaches, is outside it.</p>
