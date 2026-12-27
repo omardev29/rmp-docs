@@ -269,8 +269,7 @@ ABI's native library to its line of the <a href="/publishing/ci.html#size-budget
 once the game has one; checks from the compiler's own records that the release was compiled as a
 release; and checks that Gradle put back every source it rewrote. It does not run the game: an Android emulator on a CI runner is slow and
 fails for reasons that have nothing to do with the game. A release can also send the debug APK to
-Firebase Test Lab, to be started on one of its devices — by default MediumPhone.arm, an Arm virtual
-device — and crawled by its Robo test, which taps whatever
+Firebase Test Lab, to be started on a real phone and crawled by its Robo test, which taps whatever
 is on the screen, and whose pictures and log <a href="/publishing/google-play.html#test-lab-verdict">the job checks</a> — the debug APK and never the release, because the debug build shows only Google's
 test ads. See <a href="/publishing/index.html">Publishing</a>.</p>
 
