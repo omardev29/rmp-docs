@@ -158,7 +158,7 @@ the enabled targets into a matrix per family, then calls one reusable workflow p
 <code>_apple.yml</code>, <code>_bsd.yml</code> — beside the framework's own jobs: lint, tidy, the
 examples, the e2e scripts, the new game, coverage, the deterministic deep tests, the docs and the
 API gate. A tag adds the release, which gathers what every family packed, and the itch.io job
-after it; a full run with Android enabled adds Firebase Test Lab.
+after it; that, and every push to <code>main</code>, adds Firebase Test Lab when Android is enabled.
 <a href="/framework/contributing/ci.html">CI</a> says what each push runs.</p>
 
 <p>Three more run on their own, on the framework's repository only:</p>
