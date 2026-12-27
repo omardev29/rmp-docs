@@ -251,22 +251,42 @@ that the one you name still exists with
 project_id = "My Game"
 </pre>
 
-<p>Setting it up, once:</p>
+<p>Setting it up, once, takes a few minutes in the browser. There is nothing to install: <code>gcloud</code>, the
+program that gives Test Lab its orders, is already on the machine GitHub runs the job on.</p>
 
 <ol>
-<li>Create or pick a Google Cloud project, and give it Blaze billing: Test Lab has no free
-quota.</li>
-<li>Enable its APIs: <code>gcloud services enable testing.googleapis.com toolresults.googleapis.com</code>.</li>
-<li>Create a service account with the roles <code>roles/cloudtesting.testAdmin</code> and
-<code>roles/cloudtoolresults.testAdmin</code>.</li>
-<li>Create a JSON key for it, and store the whole file as the secret <code>GCP_SA_KEY</code>.</li>
-<li>Optionally, set the repository variable <code>FIREBASE_RESULTS_BUCKET</code> to a Cloud
-Storage bucket, and give the service account <code>roles/storage.objectAdmin</code> on it: the
-results are written there and fetched back into the run.</li>
+<li><strong>Create a project</strong> in the <a href="https://console.firebase.google.com">Firebase console</a>, for this
+alone. Google Analytics can stay off. Write down its <em>project id</em>, which is not always its name.</li>
+<li><strong>Enable its two APIs</strong>, with that project chosen at the top of the page:
+<a href="https://console.cloud.google.com/apis/library/testing.googleapis.com">Cloud Testing</a> and
+<a href="https://console.cloud.google.com/apis/library/toolresults.googleapis.com">Cloud Tool Results</a>.</li>
+<li><strong>Create an account for CI</strong>, in
+<a href="https://console.cloud.google.com/iam-admin/serviceaccounts">Service accounts</a>, with the role
+<strong>Editor</strong>. Test Lab asks for that role of whoever writes in the bucket where it keeps the results. It
+can change anything in the project, which is why the project holds nothing else.</li>
+<li><strong>Download a key</strong> for that account: Keys, Add key, Create new key, JSON.</li>
+<li><strong>Give both to GitHub</strong>, in the repository's Settings, Secrets and variables, Actions: the whole
+JSON file as the secret <code>GCP_SA_KEY</code>, and the project id as the variable
+<code>FIREBASE_PROJECT</code>. Then delete the file you downloaded.</li>
 </ol>
 
-<p>The repository variables <code>FIREBASE_PROJECT</code> and <code>FIREBASE_DEVICE</code> are read
-too, and when set they win over the .toml.</p>
+<h3 id="test-lab-cost">What it costs</h3>
+
+<p>Nothing, for what a game needs, and it asks for no card. A project without billing is on Firebase's Spark plan,
+which has <a href="https://firebase.google.com/docs/test-lab/usage-quotas-pricing">10 runs a day on virtual devices and
+5 on physical ones</a>. A run of this job is one of them.</p>
+
+<p>A project with billing is on the Blaze plan. It has 60 minutes a day on virtual devices and 30 on physical ones, and
+past that Google charges by the minute. Google Cloud's free trial is such an account:
+<a href="https://docs.cloud.google.com/free/docs/free-cloud-features">it charges nothing</a> unless you upgrade it to a
+paid one, and when it ends its projects are stopped. A project without billing does not end with it.</p>
+
+<p>The job can write its results to a bucket of yours too, and fetch them back into the run: name it in the
+variable <code>FIREBASE_RESULTS_BUCKET</code>. That does need billing.</p>
+
+<p>The variable <code>FIREBASE_PROJECT</code>, and <code>FIREBASE_DEVICE</code> beside it, win over the .toml, so
+with them there is nothing to write in it. With no secret, or no project in either place, the job says what is
+missing and passes.</p>
 
 <p data-fw-grep="raymob/app/build.gradle::debug \{\n            debuggable true\n            jniDebuggable true\n[\s\S]*?buildConfigField\(&quot;String&quot;, &quot;ADMOB_INTERSTITIAL_ID&quot;, &quot;\\&quot;\$\{googleTestAds\.interstitial_id\}\\&quot;&quot;\)\n            buildConfigField\(&quot;String&quot;, &quot;ADMOB_REWARDED_ID&quot;, &quot;\\&quot;\$\{googleTestAds\.rewarded_id\}\\&quot;&quot;\)\n            manifestPlaceholders\['ADMOB_APP_ID'\] = googleTestAds\.app_id\n        \}\n        release \{">Test Lab runs on full runs only — a tag, or a run started by hand with <code>full</code> —
 after the Android build. It sends the <strong>debug</strong> APK and refuses anything else,
@@ -275,6 +295,10 @@ whatever ids the .toml carries, it shows Google's test ads, so the robot's taps 
 real ad units, where AdMob would count them as invalid traffic. The results are kept with the run
 for seven days as <code>firebase-testlab-results</code>. A failure there fails its own job and does
 not hold back the release.</p>
+
+<p>Google has set a date for the end of Test Lab: September 30, 2027, in
+<a href="https://docs.cloud.google.com/sdk/gcloud/reference/firebase/test/android/run">gcloud's own reference</a> of
+the command this job runs. What comes after it is in preview.</p>
 
 <p>There is no iOS equivalent here: Test Lab needs a signed <code>.ipa</code> for iOS, and that
 needs an Apple developer account.</p>
