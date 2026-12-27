@@ -226,11 +226,14 @@ player does not cannot be found. macOS and the BSDs run the render stage under t
 is loaded in a headless browser that checks the canvas really has pixels on it. iOS is built for
 the simulator, where booting it and reading the markers is a step a repository switches on.</p>
 
-<p data-fw-grep="tools/ci/firebase.sh::--type robo">Android is the exception: no CI job
-reads its markers. When a project is configured for it, the debug APK is started in Firebase Test Lab, by
-default on MediumPhone.arm, an Arm virtual device, under a Robo test, which explores the app with no test code of its own and has
-no log to read the markers from. It proves the game starts on that device without crashing, and
-no more. <span data-fw-grep="raymob/app/build.gradle::// Google's TEST ads in every debug build, whatever ids the \.toml\n            // carries\. It is the build you tap through yourself, and the one\n            // Firebase Test Lab's Robo crawler taps at random">The robot taps whatever is on the screen,
+<p data-fw-grep="tools/ci/firebase.sh::--type robo">Android is started on a device of
+Google's, when a project is configured for it: the debug APK, in Firebase Test Lab, under a Robo test, which
+taps here and there with no test code of its own. Test Lab passes any game that does not close by itself, so
+the phone's log and its pictures are brought back and
+<span data-fw-grep="tools/testlab_report.py::files the game asked for did not load">read by the framework</span>: the
+markers have to be there, every file has to have loaded, and there has to be something on the screen. The first
+two real phones it ran on are why. Both said that the game passed, and no file of
+<code>resources/</code> had loaded on either. <span data-fw-grep="raymob/app/build.gradle::// Google's TEST ads in every debug build, whatever ids the \.toml\n            // carries\. It is the build you tap through yourself, and the one\n            // Firebase Test Lab's Robo crawler taps at random">The robot taps whatever is on the screen,
 and the debug build shows Google's test ads whatever ids the <code>.toml</code> carries, so none
 of its taps lands on a real ad.</span></p>
 

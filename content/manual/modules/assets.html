@@ -36,7 +36,7 @@ the texture — unless something else still holds the same one.</p>
 <tbody>
 <tr><td><a href="ref:rmp::assets::load_texture"><code>load_texture(name)</code></a></td><td><a href="ref:rmp::Texture"><code>rmp::Texture</code></a></td><td>A picture on the GPU, to draw.</td></tr>
 <tr><td><a href="ref:rmp::assets::load_image"><code>load_image(name)</code></a></td><td><a href="ref:rmp::Image"><code>rmp::Image</code></a></td><td>A picture in memory, to read pixels from or make a texture out of.</td></tr>
-<tr><td><a href="ref:rmp::assets::load_font"><code>load_font(name, size)</code></a></td><td><a href="ref:rmp::Font"><code>rmp::Font</code></a></td><td>A <code>.ttf</code> or <code>.otf</code>, baked at one size, from 1 to 1024.</td></tr>
+<tr><td><a href="ref:rmp::assets::load_font"><code>load_font(name, size)</code></a></td><td><a href="ref:rmp::Font"><code>rmp::Font</code></a></td><td>A <code>.ttf</code> or <code>.otf</code>, baked at one size, from 1 to 1024; or a <a href="#drawn-fonts">font of drawn letters</a>.</td></tr>
 <tr><td><a href="ref:rmp::assets::load_sound"><code>load_sound(name)</code></a></td><td><a href="ref:rmp::Sound"><code>rmp::Sound</code></a></td><td>A short sound, decoded into memory. Most games play sounds by name with <a href="/manual/modules/audio.html">rmp::audio</a> instead.</td></tr>
 <tr><td><a href="ref:rmp::assets::load_sheet"><code>load_sheet(name)</code></a></td><td><a href="ref:rmp::SpriteSheet"><code>rmp::SpriteSheet</code></a></td><td>An Aseprite file, with its frames and tags. See <a href="/manual/modules/sprites.html">Sprites</a>.</td></tr>
 <tr><td><a href="ref:rmp::assets::load_map"><code>load_map(name)</code></a></td><td><a href="ref:rmp::Tilemap"><code>rmp::Tilemap</code></a></td><td>A level made in LDtk or Tiled. See <a href="/manual/modules/tilemaps.html">Tilemaps</a>.</td></tr>
@@ -94,6 +94,26 @@ and the dashes, curly quotes, bullet, ellipsis, euro and trademark sign a transl
 letter outside that set is drawn as <code>?</code> by raylib's text functions. The interface does
 not have that limit: it bakes every letter its text uses, on demand — see
 <a href="/manual/modules/ui-style.html#every-letter-on-demand">every letter, on demand</a>.</p>
+
+<h3 id="drawn-fonts">Fonts of drawn letters</h3>
+
+<p>A <code>.fnt</code> holds letters somebody drew, in one <code>.png</code> or several that it names: a
+pixel font, or one with an outline and a gradient. Programs such as BMFont write them, in its text format. Keep
+its pictures in the same folder, add the format to the game's, and load it like any other:</p>
+
+<pre data-lang="toml" data-title="rmp.toml">
+[raylib.formats]
+fonts = ["ttf", "fnt"]
+</pre>
+
+<pre data-lang="cpp" data-harness="function">
+rmp::Font title = rmp::assets::load_font("fonts/title.fnt", 32);
+</pre>
+
+<p data-fw-grep="include/rmp/assets.h::A \.fnt and a \.bdf hold letters\n// already drawn, and stay at the size they were drawn at\.">It
+is not baked, so the size you ask for changes nothing: its letters stay at the size they were drawn at, and
+text at another size is that picture, scaled. It has the letters its author drew, and no others. The same is
+true of a <code>.bdf</code>.</p>
 
 <h2>The handles</h2>
 
@@ -467,10 +487,10 @@ the boot of every example. A game that asks for a file it does not ship, or ship
 decode, fails the build instead of reaching a player as a blank sprite.</p>
 
 <p data-fw-grep="tools/ci/apple.sh::if \[ &quot;\$\{IOS_SIMULATOR_TEST:-\}&quot; != true \]">iOS
-and Android are not counted. iOS is not booted: the hosted simulator does not come up, so that step
+is not counted. It is not booted: the hosted simulator does not come up, so that step
 runs only when the repository variable <code>IOS_SIMULATOR_TEST</code> is <code>true</code>.
-Android's test runs in Firebase Test Lab and has no log to read, so it shows that the game starts, not
-this count.</p>
+Android is counted when <a href="/publishing/google-play.html#firebase-test-lab">Firebase Test Lab</a> is
+configured, on the device it is started on.</p>
 
 <p>The count covers what is loaded by then: the first scene's <code>_ready()</code>, or a game's
 own <code>on_ready</code>. A file loaded later, by a level the boot never reaches, is outside it.</p>
