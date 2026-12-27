@@ -259,7 +259,8 @@ fail when <code>[icon] source</code> exists and no icon resource came out of it,
 <code>.exe</code> they ship carries the icon.</li>
 <li><strong>The windowing backend.</strong> <code>[windows] backend</code> is
 <code>"glfw"</code> by default; <code>"win32"</code> and <code>"rgfw"</code> drop GLFW for a
-smaller <code>.exe</code> and cover less — gamepads, several monitors, the clipboard.</li>
+smaller <code>.exe</code> and cover less — gamepads, several monitors, the clipboard — and
+<code>"sdl"</code> is bigger and <a href="/manual/platforms/desktop.html#sdl3">covers gamepads best</a>.</li>
 <li><strong>Tested on a real Windows.</strong> CI starts the x64 <code>.exe</code> with Mesa's
 software OpenGL placed beside it, since the runners have no GPU, and checks it draws. It starts it
 with the compiler's folder, and every folder holding a MinGW runtime DLL, taken off

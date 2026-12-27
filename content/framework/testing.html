@@ -966,10 +966,11 @@ number says less than what is tested, and never more.</li>
 
 <h2 id="badges">The numbers on the README</h2>
 
-<p data-fw-grep="tools/badges.py::Nobody writes a number of theirs by hand, and no service is asked for one\.">The README of the
+<p data-fw-grep="tools/badges.py::Nobody writes a number of theirs by hand, and no service is asked for one, nor for the picture: each\nis drawn here, in \.github/img/badges/">The README of the
 framework has a badge for how much of it there is, how much is tested and how much is proved, and
 nobody writes their numbers. <code>tools/badges.py</code> does, from what the repository already
-holds:</p>
+holds, and it draws the badges too, into <code>.github/img/badges/</code>: a badge fetched from somebody else's
+service is a line of text on the day that service is slow.</p>
 
 <table>
 <thead><tr><th>Badge</th><th>What its number is</th></tr></thead>

@@ -146,6 +146,9 @@ The half counts as pressed once the stick is past the dead zone, described below
 one machine reads the others from raylib itself, with <code>IsGamepadButtonDown()</code> and the
 gamepad's index.</p>
 
+<p>Which gamepads work, and whether they rumble, depends on what raylib talks to: a game that lives on them can choose
+<a href="/manual/platforms/desktop.html#sdl3">the SDL3 backend</a>.</p>
+
 <h3 id="keyboard-or-gamepad">Keyboard or gamepad?</h3>
 
 <p data-fw-grep="src/rmp/input/input.cpp::constexpr float MOUSE_IS_MOVED = 4\.0f; // pixels in a frame"><a

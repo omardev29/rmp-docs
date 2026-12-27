@@ -589,7 +589,8 @@ it — with raylib's own fixes from after 6.2 and the gaps its security audit le
 framework's patches on top. Most of those are build-system and platform-selection patches, so the
 windowing backend can be chosen from the <code>.toml</code>; one makes Android's EGL ask for the
 OpenGL ES version raylib was compiled for, and the DRM backend's card probe, Escape on its terminal
-and its flow control are fixed.
+and its flow control are fixed; and the SDL3 backend no longer writes outside of memory for a mouse with many
+buttons, survives a machine with no display, and says a gamepad's trigger as every other backend does.
 <span data-fw-grep="thirdparty/raylib/PATCHES.md::Of the libraries raylib bundles, in\s+`src/external/`, each file that is changed has a row here\.">Among
 the libraries raylib bundles, what reads the pictures, the sounds and the fonts goes no further than
 the file does; the software renderer's nearest-texel
