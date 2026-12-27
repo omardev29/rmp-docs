@@ -865,6 +865,16 @@ not, and fails — never skips — when clang's profile runtime is missing or it
 another release of LLVM: a coverage run that measured nothing would print every floor as a note and
 pass.</p>
 
+<p data-fw-grep="tools/ci/sonarqube.sh::^bash tools/coverage_check\.sh --measure$">SonarQube shows a coverage of its
+own, on its page and on each pull request: how many of the new lines, and of the ways an <code>if</code> can
+go, some test runs. It runs none itself. Its job measures and sends it two reports: the one above, and
+<span data-fw-grep="tools/sonar_coverage.py::`python` is tools/\*\.py: it runs their suites under coverage\.py">the
+Python of <code>tools/</code>, whose suites run under coverage.py</span>.
+<span data-fw-grep="sonar-project.properties::^sonar\.coverage\.exclusions=examples/\*\*,src/main\.cpp,">What no job
+measures is left out by name</span> — the examples, which a script plays and whose pictures are compared, among
+it — because for SonarQube a line nobody told it of is a line no test runs. It asks 80 % of the new lines. What
+holds the framework is the floors above.</p>
+
 <h2 id="mcdc">Conditions that decide (MC/DC)</h2>
 
 <p>A line that ran says little about a decision with more than one part. This is how the framework
