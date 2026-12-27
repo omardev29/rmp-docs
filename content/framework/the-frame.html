@@ -480,14 +480,14 @@ a script</a> is, and then it sees the frame drawn and its scene changes applied.
 
 <h2 id="start-and-stop">Before the first frame, and after the last</h2>
 
-<p data-fw-grep="src/rmp/app/app.cpp::set_resources_root\(RMP_RESOURCES_PATH\);[\s\S]*?rmp::random::seed\(test_seed\(\)\.value_or\([\s\S]*?set_strict\(true\);[\s\S]*?#if !defined\(NDEBUG\)\s+rmp::detail::set_report_sink\(rmp::ui::detail::show_report\);[\s\S]*?SmokeTest_Begin\(\);[\s\S]*?ChangeDirectory\(GetApplicationDirectory\(\)\);[\s\S]*?rmp::assets::init\(\);">Before
+<p data-fw-grep="src/rmp/app/app.cpp::set_resources_root\(RMP_RESOURCES_PATH\);[\s\S]*?rmp::random::seed\(test_seed\(\)\.value_or\([\s\S]*?set_strict\(true\);[\s\S]*?#if !defined\(NDEBUG\)\s+rmp::detail::set_report_sink\(rmp::ui::detail::show_report\);[\s\S]*?SmokeTest_Begin\(\);[\s\S]*?ChangeDirectory\(\(std::string\(GetApplicationDirectory\(\)\) \+ &quot;/_game&quot;\)\.c_str\(\)\);[\s\S]*?rmp::assets::init\(\);">Before
 the first frame the entry point prepares the run: it tells the asset layer where this
 executable's <code>resources/</code> are, seeds <a href="ref:rmp::random"><code>rmp::random</code></a>
 from the wall clock — or from the seed a test that plays the game names — turns on <a href="/reference/configuration.html#dev-strict"><code>[dev]
 strict</code></a> in a debug build that asks for it, has a debug build say each of the
 framework's warnings on screen as well, with <a href="ref:rmp::ui::notify"><code>rmp::ui::notify()</code></a>,
-reads the CI frame budget, moves into the app
-bundle on iOS or next to the executable in a desktop release, and opens the resource pack if there
+reads the CI frame budget, moves to where
+<code>resources/</code> is in the app on iOS, or next to the executable in a desktop release, and opens the resource pack if there
 is one.</p>
 
 <p data-fw-grep="src/rmp/app/app.cpp::if \(!std::filesystem::is_directory\(folder / RMP_RESOURCES_PATH, error\)\)[\s\S]*?std::filesystem::current_path\(folder, error\);">The

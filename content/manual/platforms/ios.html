@@ -75,7 +75,7 @@ not committed. What goes into it:</p>
 
 <p data-fw-grep="tools/configure.py::IOS_STRICT_CXX_FLAGS = &quot;-Werror=reorder-init-list&quot;">The
 rest is fixed: the game's <code>src/</code> and <code>include/</code> as sources; the whole of
-<code>resources/</code> copied into the app as a folder; the licence notices; a launch screen Xcode
+<code>resources/</code> copied into the app, in a folder called <code>_game</code>; the licence notices; a launch screen Xcode
 generates, without which iOS would run the game letterboxed at a legacy resolution; full screen with
 the status bar hidden; RMP_PRODUCTION_BUILD at 0 in the Debug configuration and 1 in Release; and
 C++20, with <code>-Werror=reorder-init-list</code>, the flag the CMake and Android builds give
@@ -102,8 +102,9 @@ frame, one when it is destroyed. <a href="ref:RMP_GAME"><code>RMP_GAME</code></a
 on iOS — it expands to <a href="ref:RMP_IOS_FUNCS"><code>RMP_IOS_FUNCS</code></a> there — and
 nothing in the game changes.</p>
 
-<p>The process does not start inside the app's bundle, where <code>resources/</code> is, so before
-anything loads the framework moves into it. The bundle is read-only; saves go to the app's
+<p data-fw-grep="src/rmp/app/app.cpp::GetApplicationDirectory\(\)\) \+ &quot;/_game&quot;">The process does not start inside the app's bundle, so before
+anything loads the framework moves to where <code>resources/</code> is, and every path you write is the one you
+write everywhere else. The bundle is read-only; saves go to the app's
 <code>Library/Application Support/</code> instead — not to <code>Documents/</code>, which the Files
 app shows and Apple's storage guidelines keep for what the user made.</p>
 
@@ -168,13 +169,20 @@ xcrun simctl launch --console booted com.yourname.yourgame
 
 <h2>What CI checks</h2>
 
-<p>iOS is in the full lane: on a release, or when the full lane is asked for. On a pinned macOS
+<p>On a release, and in a public repository <a href="/publishing/ci.html#macs">on every push</a>. On a pinned macOS
 runner and a pinned Xcode, CI builds the xcframework from the fork, generates the project, builds the
 simulator app, unsigned, and checks the bundle: that its executable is a Mach-O, that it has an
-<code>Info.plist</code> with a bundle identifier, and that <code>resources/</code> is inside it. Starting the app in the simulator is a
-step of its own, run only when the repository variable <code>IOS_SIMULATOR_TEST</code> is
-<code>true</code>: the simulator on the hosted runners does not boot reliably, and a gate that fails
-for the runner's reasons would teach everyone to ignore it.</p>
+<code>Info.plist</code> with a bundle identifier Apple's own code can read, and that <code>resources/</code> is
+inside it. Then it starts the app in the simulator, on the newest iPhone there is, and the game has to boot, load its
+files, draw and end. The log and a picture are the artifact <code>ios-simulator</code>. No job starts it on a real
+iPhone: that needs a signature.</p>
+
+<p data-fw-grep="tools/ci/apple.sh::rmp ci apple simulator APP">On a Mac, the same start of an app you have built is one
+command:</p>
+
+<pre data-lang="shell">
+./rmp ci apple simulator ios/dd/Build/Products/Debug-iphonesimulator/my_game.app
+</pre>
 
 <p><code>[upx]</code> refuses <code>ios</code> by name, at its line, when the configuration is
 checked: the app is signed, and compressing it would break the signature.</p>

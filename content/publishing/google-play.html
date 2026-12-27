@@ -270,8 +270,8 @@ JSON file as the secret <code>GCP_SA_KEY</code>, and the project id as the varia
 <code>FIREBASE_PROJECT</code>. Then delete the file you downloaded.</li>
 </ol>
 
-<p data-fw-grep="tools/ci/firebase.sh::no result: Test Lab did not get to test the game">A job that fails with <code>no
-result</code> did not get to the game, and Google says why just above. If it is <code>SERVICE_DISABLED</code>, one of the
+<p data-fw-grep="tools/ci/firebase.sh::no result, and it is not the game">A job that fails with <code>no
+result, and it is not the game</code> did not get to start it, and Google says why just above. If it is <code>SERVICE_DISABLED</code>, one of the
 two APIs is off in that project: the message has the link that turns it on. Wait a few minutes, and run the job
 again.</p>
 
@@ -279,7 +279,8 @@ again.</p>
 
 <p>Nothing, for what a game needs, and it asks for no card. A project without billing is on Firebase's Spark plan,
 which has <a href="https://firebase.google.com/docs/test-lab/usage-quotas-pricing">10 runs a day on virtual devices and
-5 on physical ones</a>. A run of this job is one of them.</p>
+5 on physical ones</a>. A run of this job is one of them, and
+<a href="#test-lab-limit">a day without any left</a> is not a failure.</p>
 
 <p>A project with billing is on the Blaze plan. It has 60 minutes a day on virtual devices and 30 on physical ones, and
 past that Google charges by the minute. Google Cloud's free trial is such an account:
@@ -293,8 +294,8 @@ variable <code>FIREBASE_RESULTS_BUCKET</code>. That does need billing.</p>
 with them there is nothing to write in it. With no secret, or no project in either place, the job says what is
 missing and passes.</p>
 
-<p data-fw-grep="raymob/app/build.gradle::debug \{\n            debuggable true\n            jniDebuggable true\n[\s\S]*?buildConfigField\(&quot;String&quot;, &quot;ADMOB_INTERSTITIAL_ID&quot;, &quot;\\&quot;\$\{googleTestAds\.interstitial_id\}\\&quot;&quot;\)\n            buildConfigField\(&quot;String&quot;, &quot;ADMOB_REWARDED_ID&quot;, &quot;\\&quot;\$\{googleTestAds\.rewarded_id\}\\&quot;&quot;\)\n            manifestPlaceholders\['ADMOB_APP_ID'\] = googleTestAds\.app_id\n        \}\n        release \{">Test Lab runs on full runs only — a tag, or a run started by hand with <code>full</code> —
-after the Android build. It sends the <strong>debug</strong> APK and refuses anything else,
+<p data-fw-grep="raymob/app/build.gradle::debug \{\n            debuggable true\n            jniDebuggable true\n[\s\S]*?buildConfigField\(&quot;String&quot;, &quot;ADMOB_INTERSTITIAL_ID&quot;, &quot;\\&quot;\$\{googleTestAds\.interstitial_id\}\\&quot;&quot;\)\n            buildConfigField\(&quot;String&quot;, &quot;ADMOB_REWARDED_ID&quot;, &quot;\\&quot;\$\{googleTestAds\.rewarded_id\}\\&quot;&quot;\)\n            manifestPlaceholders\['ADMOB_APP_ID'\] = googleTestAds\.app_id\n        \}\n        release \{">Test Lab runs on every push to <code>main</code>, on a tag, and on a run started by hand with <code>full</code> or
+with <code>android</code> among its <code>targets</code>, after the Android build. It sends the <strong>debug</strong> APK and refuses anything else,
 because the robot taps whatever it finds, ads included, and only the debug build is safe to tap:
 whatever ids the .toml carries, it shows Google's test ads, so the robot's taps never reach your
 real ad units, where AdMob would count them as invalid traffic. A failure there fails its own job and does
@@ -341,6 +342,24 @@ model=OP573DL1,version=34,locale=en,orientation=portrait
 billing, Google says that there are five runs a day on them. When the day's are used, or Google retires the model, Test Lab gives no
 result, and the job starts the game on a virtual device instead, an emulator of its own: it warns, and the report says so. When the game
 fails on the phone, that is the result, and it is not tried again on the virtual one.</p>
+
+<h3 id="test-lab-limit">When the day's runs are used up</h3>
+
+<p data-fw-grep="tools/ci/firebase.sh::TEST_QUOTA_EXCEEDED\|Not enough test quota">A push to a pull request never starts
+this job, or five of them would spend the day. A merge takes one run on a phone, and one on a virtual device only
+when no phone is left. The job tells a day without runs from a mistake in your game by the word Google has for it,
+and ends in one of these ways:</p>
+
+<table>
+<thead><tr><th>The job</th><th>It means</th></tr></thead>
+<tbody>
+<tr><td>Green, <em>Passed</em></td><td>The game started, loaded its files and drew, on the device the report names.</td></tr>
+<tr><td>Red, in <em>What the device showed</em></td><td>Your game: it closed, a file did not load, or there was nothing on the screen.</td></tr>
+<tr><td>Green, with the warning <em>Not on a real phone</em></td><td>The day's phones are used up. A virtual device was asked, and what it found counts.</td></tr>
+<tr><td>Green, with the warning <em>NOT TESTED</em></td><td>The virtual ones are used up too. Nothing is known of your game on Android, and the next push asks again.</td></tr>
+<tr><td>Red, <em>no result, and it is not the game</em></td><td>Test Lab, the project or the network.</td></tr>
+</tbody>
+</table>
 
 <p>Google has set a date for the end of Test Lab: September 30, 2027, in
 <a href="https://docs.cloud.google.com/sdk/gcloud/reference/firebase/test/android/run">gcloud's own reference</a> of

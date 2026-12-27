@@ -375,8 +375,14 @@ mirror first, and run the job again.</p>
 <a href="/manual/platforms/android.html">Android</a> for the four secrets that make it a bundle
 Google Play accepts.</p>
 
-<h3>The iOS app is built but never started</h3>
+<h3>The iOS app does not install: "Missing bundle ID"</h3>
 
-<p>Starting it in the simulator runs only when the repository variable
-<code>IOS_SIMULATOR_TEST</code> is <code>true</code>, because the simulator on the hosted runners does
-not boot reliably.</p>
+<p data-fw-grep="tools/configure.py::subpath: _game">There is a folder called <code>resources</code>,
+<code>Contents</code> or <code>Support Files</code> at the top of the <code>.app</code>, in capitals or not. Apple takes
+it for another kind of bundle and looks for the app's <code>Info.plist</code> inside it. The framework puts your
+<code>resources/</code> in the app's <code>_game/</code> for that reason. If you add a folder to the Xcode project
+yourself, give it another name.</p>
+
+<h3>The macOS or the iOS job was cancelled, and nothing ran</h3>
+
+<p>"The job was not acquired by Runner" is GitHub without a free Mac. Run the job again.</p>

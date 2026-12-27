@@ -13,7 +13,7 @@ Xcode, on a Mac, from a project the framework generates.</p>
 
 <h2 id="what-ci-builds">What CI builds</h2>
 
-<p>iOS is in the full matrix: it builds on a tag, and on a run started with <code>full</code>, on
+<p>iOS builds on a tag, and in a public repository <a href="/publishing/ci.html#macs">on every push</a>, on
 a macOS runner with its Xcode version pinned. The job:</p>
 
 <ol>
@@ -23,18 +23,19 @@ backend, and the fork draws through ANGLE, OpenGL ES on top of Metal;</li>
 <li>generates the Xcode project from <code>rmp.toml</code>;</li>
 <li>builds the app for the simulator, without signing;</li>
 <li>checks what it built: the executable is a Mach-O, the bundle's <code>Info.plist</code> has a
-readable bundle identifier, and your <code>resources/</code> folder is inside the bundle.</li>
+bundle identifier that Apple's own code can read, and your <code>resources/</code> folder is inside the
+bundle;</li>
+<li>starts the app in the simulator, on the newest iPhone the runner has.</li>
 </ol>
 
 <p>Two files go to the release from it: <code>ios-raylib-xcframework.zip</code>, the engine, and
 <code>ios-app-simulator.zip</code>, the app. The app is a debug build for the simulator, unsigned;
 it runs in the iOS Simulator and cannot be installed on a phone.</p>
 
-<p data-fw-grep="tools/ci/apple.sh::if \[ &quot;\$\{IOS_SIMULATOR_TEST:-\}&quot; != true \]">Starting the app in the simulator is part of the job and switched off: the simulator on the
-pinned runner does not come up reliably, and a step that is known not to work is off rather than
-allowed to fail quietly. Set the repository variable <code>IOS_SIMULATOR_TEST</code> to
-<code>true</code> to try it; it then installs the app, runs it, and requires the same boot and
-render markers as every other platform.</p>
+<p data-fw-grep="tools/ci/apple.sh::the simulator did not come up, twice: this is the Mac and says nothing of the game">The
+game has to boot, load its files, draw and end there, as on every other platform. What it said and a picture of it
+are the artifact <code>ios-simulator</code> of the run. GitHub's Macs are virtual and slow to start a simulator:
+one that does not come up is tried twice, and then the job says that it was the Mac and not the game.</p>
 
 <h3>Trying the simulator build</h3>
 
