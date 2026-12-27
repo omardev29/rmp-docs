@@ -608,8 +608,8 @@ night each target is searched for ten minutes.</p>
 every picture, font and sound of a game, in every format
 <a href="/reference/configuration.html#section-raylib-formats"><code>[raylib.formats]</code></a> can ask for:
 <code>image</code> is stb_image, qoi and the DDS reader,
-<span data-fw-grep="tests/fuzz/font.cpp::stb_truetype and raylib's own reader of a \.bdf"><code>font</code> is stb_truetype,
-raylib's reader of a <code>.bdf</code> and the picture their letters go in</span>, and
+<span data-fw-grep="tests/fuzz/font.cpp::stb_truetype and raylib's own reader of a \.bdf,\n// with raylib's atlas after them; and LoadFont\(\), over its reader of a \.fnt\."><code>font</code> is
+stb_truetype, raylib's readers of a <code>.bdf</code> and of a <code>.fnt</code>, and the picture their letters go in</span>, and
 <span data-fw-grep="tests/fuzz/sound.cpp::over dr_wav, stb_vorbis, dr_mp3, qoa\.h and\n// dr_flac"><code>sound</code>
 is dr_wav, stb_vorbis, dr_mp3, qoa and dr_flac</span>, played as an effect and as the music. Several of them say in
 their own source that they trust the file, and a wrong one could read or write outside of its memory. Our
