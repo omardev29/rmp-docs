@@ -871,8 +871,8 @@ go, some test runs. It runs none itself. Its job measures and sends it two repor
 <span data-fw-grep="tools/sonar_coverage.py::`python` is tools/\*\.py: it runs their suites under coverage\.py">the
 Python of <code>tools/</code>, whose suites run under coverage.py</span>.
 <span data-fw-grep="sonar-project.properties::^sonar\.coverage\.exclusions=examples/\*\*,src/main\.cpp,">What no job
-measures is left out by name</span> — the examples, which a script plays and whose pictures are compared, among
-it — because for SonarQube a line nobody told it of is a line no test runs. It asks 80 % of the new lines. What
+measures is left out by name</span>: for SonarQube, a line nobody told it of is a line no test runs. The
+examples are the most of that. A script plays them, and their pictures are compared. It asks 80 % of the new lines. What
 holds the framework is the floors above.</p>
 
 <h2 id="mcdc">Conditions that decide (MC/DC)</h2>
