@@ -47,6 +47,49 @@ two, and checks that the line is in the log.</p>
 game is built from, unless <code>[deploy] licenses = false</code> says where the game shows its
 credits instead.</p>
 
+<h2 id="sdl3">Gamepads that rumble: the SDL3 backend</h2>
+
+<p>raylib opens its window and hears its gamepads through GLFW. On Windows, Linux and macOS a game may choose
+<a href="https://www.libsdl.org">SDL3</a> instead, each system by itself:</p>
+
+<pre data-lang="toml">
+[windows]
+backend = "sdl"
+
+[linux]
+backend = "sdl"
+
+[macos]
+backend = "sdl"
+</pre>
+
+<p>Nothing changes in your code. What you get is SDL's gamepads: it has drivers of its own for PlayStation, Xbox,
+Switch, Steam and others, and it makes them rumble. raylib's <code>SetGamepadVibration()</code> does nothing on
+GLFW, and says so in the log:</p>
+
+<pre data-lang="cpp" data-harness="function">
+// The first gamepad, both motors at half strength, for a fifth of a second.
+SetGamepadVibration(0, 0.5f, 0.5f, 0.2f);
+</pre>
+
+<p data-fw-grep="thirdparty/sdl3/sdl3.cmake::set\(RMP_SDL3_VERSION 3\.4\.22\)">What it costs:</p>
+
+<ul>
+<li><strong>Size.</strong> The demo game's Linux release goes from 1.42 MB to 2.27, or from 458 KB to 745 packed. A
+game on GLFW carries nothing of it.</li>
+<li><strong>A download.</strong> SDL is not in your project. The first build fetches SDL 3.4.22, 15 MB, checks that it
+is what SDL released, and keeps it in <code>build/downloads/</code>. On a machine with no network, put the file there
+yourself: the message says which one.</li>
+<li><strong>Time.</strong> The first configure of a Linux release takes about three minutes more, while SDL asks the
+compiler what it can do.</li>
+</ul>
+
+<p data-fw-grep="tests/sdl_backend_test.cpp::a mouse with 255 buttons writes nowhere it should not">raylib's side of
+SDL had mistakes of its own, a write outside of memory with a many-buttoned mouse among them, and the framework
+<a href="/framework/architecture.html">patches them</a>. The framework's CI builds and starts a game on it every week,
+on the three systems, and not on every push. It is right for a game that lives on its gamepads. GLFW is what everything
+else is tested on.</p>
+
 <h2>Windows</h2>
 
 <p>Windows is <code>windows-x64</code> and <code>windows-arm64</code>. The archive is the
@@ -97,8 +140,9 @@ carry it.</p>
 is what raylib uses everywhere else and what the whole matrix is tested against.
 <code>"win32"</code> is raylib's native Windows backend and <code>"rgfw"</code> a single-header
 library; both drop GLFW and make a smaller <code>.exe</code>, and both are younger — gamepads,
-several monitors, the clipboard and some keyboard cases are thinner there. Right for a simple game,
-measured before it is kept:</p>
+several monitors, the clipboard and some keyboard cases are thinner there. <code>"sdl"</code> is the other way
+round, bigger and <a href="#sdl3">for gamepads</a>. The two small ones are right for a simple game,
+measured before they are kept:</p>
 
 <pre data-lang="toml">
 [windows]
@@ -285,6 +329,8 @@ always carries what the file says.</p>
 <p>One difference you will see on Wayland is Wayland's own design: a window has no position there.
 <code>GetWindowPosition()</code> and <code>SetWindowPosition()</code> do not work, and GLFW says so
 the first time something asks.</p>
+
+<p>The <a href="#sdl3">SDL3 backend</a> takes the same <code>protocol</code>, with the same packages.</p>
 
 <p><code>[linux] backend = "rgfw"</code> swaps GLFW for RGFW, which is smaller and talks to X11
 only — so asking for it together with Wayland is refused, rather than quietly building an X11
