@@ -270,6 +270,11 @@ JSON file as the secret <code>GCP_SA_KEY</code>, and the project id as the varia
 <code>FIREBASE_PROJECT</code>. Then delete the file you downloaded.</li>
 </ol>
 
+<p data-fw-grep="tools/ci/firebase.sh::no result: Test Lab did not get to test the game">A job that fails with <code>no
+result</code> did not get to the game, and Google says why just above. If it is <code>SERVICE_DISABLED</code>, one of the
+two APIs is off in that project: the message has the link that turns it on. Wait a few minutes, and run the job
+again.</p>
+
 <h3 id="test-lab-cost">What it costs</h3>
 
 <p>Nothing, for what a game needs, and it asks for no card. A project without billing is on Firebase's Spark plan,
