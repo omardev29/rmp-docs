@@ -89,7 +89,8 @@ classified as one or the other, so a new file forces the question.</p>
 of what a game gets is not what the framework itself uses. Its <code>[dev] sanitize</code> is
 empty, and its <code>[dev] c_compiler</code> is <code>"auto"</code>: on x86-64 Linux, with tcc
 installed, the C of its debug builds — raylib and the libraries it bundles — is compiled by tcc, many
-times faster (<a href="/manual/basics/configuration.html#tcc">c_compiler</a>). And it gets the
+times faster (<a href="/manual/basics/configuration.html#tcc">c_compiler</a>). Its <code>[dev] pch</code> is <code>true</code>, so <a
+href="/manual/basics/configuration.html#pch">a changed file compiles in half the time</a>. And it gets the
 <a href="/getting-started/install.html#in-a-container">development container</a>, so it can be
 opened in one with nothing installed.</p>
 

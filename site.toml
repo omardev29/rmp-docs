@@ -69,6 +69,7 @@ allow = [
   "https://sonarcloud.io",
   "https://www.python.org/downloads/",
   "https://cmake.org/",
+  "https://ccache.dev",
   "https://ldtk.io",
   "https://www.mapeditor.org/",
   "https://www.aseprite.org/",

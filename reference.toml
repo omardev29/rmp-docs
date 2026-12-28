@@ -100,6 +100,10 @@ doc = "Where `rmp build windows clang-cl` keeps Microsoft's C runtime and Window
 href = "/manual/basics/configuration.html#tcc"
 says = "what tcc compiles, where it is used, and what it cannot do"
 
+[config_see."dev.pch"]
+href = "/manual/basics/configuration.html#pch"
+says = "what it costs, and what ccache does beside it"
+
 [config_see."dev.sanitize"]
 href = "/manual/basics/configuration.html#sanitizers"
 says = "what each sanitizer catches and costs, and what configure.py refuses, with its reason"
