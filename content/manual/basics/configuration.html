@@ -473,7 +473,7 @@ more than the image's Clang 18 expects, as GitHub's runners do, run the program 
 sanitize = ["address", "undefined"]
 </pre>
 
-<p data-fw-grep="tools/configure.py::&quot;dev&quot;: \{&quot;compiler&quot;: &quot;clang&quot;, &quot;c_compiler&quot;: &quot;same&quot;, &quot;linker&quot;: &quot;auto&quot;, &quot;strict&quot;: False,\s+&quot;sanitize&quot;: \[\], &quot;check_raylib&quot;: False\}">A
+<p data-fw-grep="tools/configure.py::&quot;dev&quot;: \{&quot;compiler&quot;: &quot;clang&quot;, &quot;c_compiler&quot;: &quot;same&quot;, &quot;linker&quot;: &quot;auto&quot;, &quot;strict&quot;: False,\s+&quot;sanitize&quot;: \[\], &quot;check_raylib&quot;: False, &quot;pch&quot;: False\}">A
 game starts with <code>sanitize = []</code>, none: turning them on is its author's choice. The
 framework lists both, so every debug build of its own — the library, the examples and every test —
 runs under them. Release, web, Android and iOS builds never read the key.</p>
@@ -531,6 +531,30 @@ report. Code that has to know — a timing test that allows for the slowdown —
 <code>#if defined(RMP_SANITIZE)</code>, and <code>RMP_SANITIZE_ADDRESS</code> or
 <code>RMP_SANITIZE_UNDEFINED</code> for one of them; the build defines each for what it
 applied.</p>
+
+<h3 id="pch">[dev] pch, and ccache: a short wait after every change</h3>
+
+<p data-fw-grep="tools/rmp.py::\(setting_in\(&quot;dev&quot;, &quot;pch&quot;\), assign_raw\(&quot;true&quot;\)\),">Most of
+the time a file of your game takes to compile goes on reading rmp's headers and the standard library's. With
+<code>pch = true</code>, which every new game has, a debug build reads them once, and each file starts from there. One
+line of a scene went from 1.16 to 0.58 seconds, link included.</p>
+
+<pre data-lang="toml" data-file="rmp.toml">
+[dev]
+pch = true
+</pre>
+
+<p>There is one thing to know. A file that forgot an <code>#include</code> still compiles in the debug build, because the
+headers are there already. <code>rmp build release</code> has none of this, and says which file it is.</p>
+
+<p data-fw-grep="cmake/build_speed.cmake::ccache  always, when it is installed\."><a href="https://ccache.dev">ccache</a> is the other
+half, and needs no key: install it, and rmp uses it. It keeps what was compiled, so going back to an earlier version of
+your game, or deleting <code>build/</code>, costs about a second. Your games share the framework through it: a second game
+on the same machine compiled 7 files and took 99 from the first, 3.7 seconds in place of 20.8.</p>
+
+<p data-fw-grep="cmake/build_speed.cmake::So a hit from another game names that game's folder to a debugger">When a file of the
+framework came from another game, a debugger looks for its source in that game's folder. Yours are never shared.
+<code>CCACHE_DISABLE=1 rmp build</code>, after <code>rmp clean</code>, compiles them all again.</p>
 
 <h3 id="check-raylib">[dev] check_raylib: raylib's own rules, asked of every call</h3>
 
