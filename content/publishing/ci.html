@@ -63,6 +63,11 @@ the iOS simulator. In a private one a minute of theirs is
 <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">charged as ten</a>, and they
 build on a tag, on a <code>full</code> run, or when <code>targets</code> names them.</p>
 
+<p data-fw-grep="tools/ci/config.sh::One Mac builds and starts both macOS and iOS in the fast lane\.">On a push, one Mac does
+both, macOS first and then iOS, in a job called <code>apple / macos and ios</code>: asked for two at once, GitHub often
+has only one to give. If macOS fails, iOS runs all the same, and the step that is red says which of the two it was. A tag
+has a Mac for each, in <code>apple / macos</code> and <code>apple / ios</code>.</p>
+
 <p>Some days GitHub has no Mac to give. A job that waits too long for one is cancelled, and says <em>The job was
 not acquired by Runner</em>: nothing is wrong with your game, and running the job again is all there is to do.</p>
 
@@ -222,10 +227,10 @@ held to its size budget and to <code>rmp.toml</code>. <code>arm64</code> cross-c
 <code>pwsh</code> is not on PATH.</p>
 
 <p data-fw-grep="tools/ci/apple.sh::DEVELOPER_DIR=&quot;\$app/Contents/Developer&quot;">The
-macOS and iOS jobs run on a Mac with Xcode: <code>rmp ci apple macos</code> is
-<code>apple / macos</code> — the universal release, the macOS it declares, a start with no GPU from
+macOS and iOS halves of CI run on a Mac with Xcode: <code>rmp ci apple macos</code> is the
+first — the universal release, the macOS it declares, a start with no GPU from
 another folder, and the archive held to its size budget and to <code>rmp.toml</code> — and
-<code>rmp ci apple ios</code> builds raylib's xcframework and the app, and starts it in the simulator —
+<code>rmp ci apple ios</code>, the second, builds raylib's xcframework and the app, and starts it in the simulator —
 <code>rmp ci apple simulator my_game.app</code> does only that. Ninja and
 XcodeGen are downloaded at their pins into <code>build/ci/tools/</code>. In CI the job takes the
 Xcode the pins name; on your Mac it takes the one you have selected, and says which the pins name.
@@ -602,7 +607,7 @@ another way — the App Bundle signed with a throwaway key — and the run stays
 <p>Open the run on GitHub, or follow it from a terminal with <code>gh run watch</code>, and start
 from the first job that failed: everything after it may only be its consequence. The job's name
 says which platform — <code>linux / x64</code>, <code>windows / x64</code>,
-<code>apple / macos</code>, <code>bsd / build (freebsd, …)</code>, <code>web / boot-test</code>,
+<code>apple / macos and ios</code>, <code>bsd / build (freebsd, …)</code>, <code>web / boot-test</code>,
 <code>android / build</code> — and the failing step says which stage. Most checks that fail
 print a line starting with <code>FAIL</code> that says what they found.</p>
 
@@ -616,7 +621,7 @@ print a line starting with <code>FAIL</code> that says what they found.</p>
 <tr><td>A runtime test</td><td>The game did not boot, lost an asset — missing, or there and not decodable — drew nothing, or died before the end of its frame budget — or, in the runs that read the exit code, exited with an error, or, in a sanitized debug build, a sanitizer reported something. The captured output, or the report, is printed above the verdict.</td><td><code>rmp test smoke</code>, <code>rmp test render</code></td></tr>
 <tr><td><em>The archive starts from any folder</em>, or <em>the release starts from any folder</em></td><td>Started away from its folder, the release did not find the <code>resources/</code> beside it; or, in <em>the release starts from any folder</em>, started first from the project folder where it was built, with no <code>resources/</code> beside it, it did not read the project's. Either way an asset failed to load, and the line starting with <code>FAIL</code> says which start it was.</td><td><code>sh tools/shipped_check.sh Ninja "" my_game</code></td></tr>
 <tr><td><em>the .exe imports nothing Windows does not ship</em>, in <code>windows / x64</code> or <code>windows / arm64</code></td><td>The <code>.exe</code> needs a DLL a player's Windows does not have — a compiler runtime linked dynamically — or lacks the icon <code>[icon] source</code> promises. The step names the DLL and how to link it in.</td><td><code>python tools/binary_check.py windows build/release/my_game.exe</code></td></tr>
-<tr><td><em>every slice runs on the macOS the build declares</em>, in <code>apple / macos</code></td><td>A slice of the binary asks for a newer macOS than <code>CMAKE_OSX_DEPLOYMENT_TARGET</code>; the step names the slice and the version.</td><td><code>python3 tools/binary_check.py macos build/release/my_game --min-os 10.15</code></td></tr>
+<tr><td><em>every slice runs on the macOS the build declares</em>, in <code>rmp ci apple macos</code></td><td>A slice of the binary asks for a newer macOS than <code>CMAKE_OSX_DEPLOYMENT_TARGET</code>; the step names the slice and the version.</td><td><code>python3 tools/binary_check.py macos build/release/my_game --min-os 10.15</code></td></tr>
 <tr><td><em>It runs on older distributions than this one</em>, or in <code>linux / riscv64</code> <em>The glibc it needs, against the floor the .toml gives it</em></td><td>The Linux binary needs a newer glibc than <code>[linux] glibc</code> — or, for <code>linux-riscv64-glibc</code>, than 2.38; the step lists the symbols that ask for it.</td><td><code>tools/glibc_check.sh</code> on the binary</td></tr>
 <tr><td><em>Linked hardened</em>, in a Linux job, or <em>It needs nothing but musl</em></td><td>The release lacks something it is linked with: read-only relocations (RELRO), symbols bound at start (BIND_NOW), a stack that is not executable, or, with <code>RMP_RELEASE_PIE</code> on, position independence; or a musl binary asks for a loader or a library that is not musl's. The step says which, and the linker flag that gives it.</td><td><code>python3 tools/binary_check.py elf --pie build/release/my_game</code></td></tr>
 <tr><td><em>The binary is what rmp.toml says</em></td><td>A setting of <code>rmp.toml</code> did not reach what the job ships: another backend, a display protocol too many or too few, another title, a module left in, UPX where it should not be or not where it should, the web's memory, or a manifest or <code>Info.plist</code> value. The step names the line of the <code>.toml</code> and what the binary holds instead.</td><td><a href="#toml-check"><code>python3 tools/toml_check.py linux-x64-glibc build/release/my_game</code></a></td></tr>
