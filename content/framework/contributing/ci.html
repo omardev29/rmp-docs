@@ -460,6 +460,13 @@ every Sunday it runs mutation testing, a job per module. What it finds becomes a
 <code>nightly-finding</code>, one per signature, with the command that replays it. Those issues are
 taken before anything else: <a href="/framework/contributing/pull-requests.html#nightly-findings">Pull
 requests</a> says how.</dd>
+<dt data-fw-grep="tools/ask_again.py::ATTEMPTS = 4  # the first one counted"><code>again.yml</code></dt>
+<dd data-fw-grep="tools/ask_again.py::NO_MACHINE = &quot;The job was not acquired by Runner&quot;">asks again for a run that GitHub
+had no machine for. GitHub cancels a job that waited too long for a Mac, and the run is red over a change nobody tried.
+<code>tools/ask_again.py</code> reads why each job stopped: when all of them were lost that way, the run's commit is
+still the newest and it has had fewer than four tries, the lost jobs run again. A job that failed never does. It is the
+only workflow that may start another (<code>actions: write</code>), so it runs what is on <code>main</code>, and a fork's
+pull request does not start it. A game does not get it.</dd>
 <dt><code>canary.yml</code></dt>
 <dd>Every week, the same build against the versions the framework is not pinned to — the newest
 image, Xcode, Mesa — to learn what is about to break before a pin has to move. Its failure blocks
