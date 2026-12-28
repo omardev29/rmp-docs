@@ -121,7 +121,8 @@ default, the order of a struct's fields, one letter of a parameter's name.</td><
 <p data-fw-grep="tools/public_api.py::Everything a game can name of the framework, one line each: tools/public_api\.txt\.">The API is a list,
 <code>tools/public_api.txt</code>: every function, type, method, field and macro of
 <code>include/rmp/</code> a game can name, with the text of its declaration, and every key of
-<code>rmp.toml</code> with its default. What is private, or in a <code>detail</code> namespace, is not in it. After
+<code>rmp.toml</code> with its default. A value of an enum has its number too: one put in front of
+it moves it, and a save that wrote the number would read another value. What is private, or in a <code>detail</code> namespace, is not in it. After
 a change to a header or a key, write it again:</p>
 
 <pre data-lang="shell">
