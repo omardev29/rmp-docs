@@ -63,6 +63,10 @@ the iOS simulator. In a private one a minute of theirs is
 <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">charged as ten</a>, and they
 build on a tag, on a <code>full</code> run, or when <code>targets</code> names them.</p>
 
+<p data-fw-grep=".github/workflows/ci.yml::# Every Linux in the fast lane too, where it costs nothing">The same
+goes for Linux: a public repository builds and starts every Linux target the <code>.toml</code> has on, at every push, and
+a private one x64 alone until a tag.</p>
+
 <p data-fw-grep="tools/ci/config.sh::One Mac builds and starts both macOS and iOS in the fast lane\.">On a push, one Mac does
 both, macOS first and then iOS, in a job called <code>apple / macos and ios</code>: asked for two at once, GitHub often
 has only one to give. If macOS fails, iOS runs all the same, and the step that is red says which of the two it was. A tag
@@ -150,6 +154,10 @@ which is how every game starts</td></tr>
 [ci]
 riscv64 = "rise"
 </pre>
+
+<p data-fw-grep=".github/workflows/ci.yml::riscv64: \$\{\{ needs\.config\.outputs\.full == 'true' &amp;&amp; needs\.config\.outputs\.riscv64">A
+board is asked for on a tag, on a <code>full</code> run, or when <code>targets</code> names it. On a push, a public
+repository builds and starts it under QEMU, so that no push waits for a board.</p>
 
 <p>Both boards run the same job, <code>riscv64-native</code>, which builds, packs and starts the game
 inside the pinned <code>rmp-image-build-riscv64</code> image, so the binary is the cross build's: one
