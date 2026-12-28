@@ -420,12 +420,15 @@ c_compiler = "auto"
 </pre>
 
 <p><code>"tcc"</code> is refused anywhere but Linux, and with <code>compiler = "mingw"</code> or
-<code>"msvc"</code>, by <code>configure.py</code>, with the line. A tcc build links with GNU ld,
-whatever <code>linker</code> says, and its C is never sanitized — tcc has no sanitizers; the C++ is,
+<code>"msvc"</code>, by <code>configure.py</code>, with the line. Its C is never sanitized — tcc has no sanitizers; the C++ is,
 when <code>sanitize</code> asks. That is why the framework keeps <code>"same"</code>: every line of
 its debug builds runs under the sanitizers. A tcc that writes no debugging information or unwinding
 tables is not enough: the build image carries tcc 0.9.28rc, built from one commit of its
 repository; your distribution's tcc may be older.</p>
+
+<p data-fw-grep="cmake/tcc_fixup.c::Two more, for the linkers that are not GNU ld">The game is linked by whatever
+<code>linker</code> picks, and with tcc and mold both installed it builds
+fastest: a new game took 18 seconds from nothing, 22 with clang for the C, and 20 with tcc and GNU ld.</p>
 
 <p data-fw-grep="CMakeLists.txt::message\(STATUS &quot;=== C\+\+ compiler: ">Every
 configure of CMake — <code>rmp run</code>, <code>rmp build</code>, <code>rmp test</code>, and every
