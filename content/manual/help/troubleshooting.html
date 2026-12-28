@@ -286,9 +286,10 @@ see <a href="/manual/raylib/raylib.html#escape-is-the-games-key">Escape is the g
 
 <h3>Linux: "version GLIBC_… not found"</h3>
 
-<p>The binary was built against a newer glibc than the machine has. CI's builds honour
-<code>[linux] glibc</code>, the oldest glibc the binary may need; <code>rmp build release</code> on
-your own machine uses your machine's. See <a href="/manual/platforms/desktop.html">Desktop</a> for
+<p>The binary was built against a newer glibc than the machine has. CI's builds and
+<code>rmp deploy --local</code> honour <code>[linux] glibc</code>, the oldest glibc the binary may
+need; <code>rmp build release</code> and <code>rmp package</code> on your own machine use your
+machine's. See <a href="/manual/platforms/desktop.html">Desktop</a> for
 the floor, and for the targets it does not apply to.</p>
 
 <h3 id="linux-console">Linux console: a refusal before the game, a black screen, no keyboard</h3>

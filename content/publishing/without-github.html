@@ -53,8 +53,8 @@ rmp deploy 1.2.3 --local
 </pre>
 
 <p data-fw-grep="tools/rmp.py::def local_plan\(ctx, targets: list\[str\], wanted=LOCAL_TARGETS\)">It checks the version the
-way CI checks a tag, then makes, for each target enabled in <code>[targets]</code>, the same package
-<code>rmp package</code> makes, as far as this machine can:</p>
+way CI checks a tag, then makes, for each target enabled in <code>[targets]</code>, the package
+a release ships, as far as this machine can:</p>
 
 <table>
 <thead><tr><th>Package</th><th>Made when</th></tr></thead>
@@ -84,9 +84,17 @@ cd build/deploy/v1.2.3
 sha256sum -c SHA256SUMS
 </pre>
 
-<p>A Linux package made here asks for the glibc of the machine that built it, and starts only
-where glibc is that version or newer; the deploy says so when it differs from
-<code>[linux] glibc</code>, the floor CI's release builds for.</p>
+<p data-fw-grep="tools/rmp.py::BY_ZIG = \{&quot;linux-x64-glibc&quot;: &quot;glibc&quot;, &quot;linux-arm64-glibc&quot;: &quot;glibc&quot;, &quot;linux-x64-musl&quot;: &quot;musl&quot;\}">Linux's
+package is built as CI builds it, by <code>tools/linux_build.sh</code> with zig, so it starts where
+glibc is <code>[linux] glibc</code> or newer and not only where it is as new as this machine's. The
+first time, the script downloads the pinned zig, which takes <code>curl</code> and <code>xz</code>,
+and checks its sha256. The build starts from an empty folder, <code>build/release-deploy</code>, and
+the deploy stops if the binary asks for more than that glibc.</p>
+
+<p data-fw-grep="tools/rmp.py::was built against this machine's glibc">Three have this machine's glibc
+all the same, and the deploy says which it is: a console's (<code>-drm</code>), which links the
+system's libdrm; RISC-V's; and every one when <code>[linux] glibc</code> is empty. <code>rmp package</code>
+and <code>rmp build release</code> always use this machine's compiler and its glibc.</p>
 
 <h3 id="signing">Signed checksums</h3>
 
