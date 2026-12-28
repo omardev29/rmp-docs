@@ -427,7 +427,7 @@ tables is not enough: the build image carries tcc 0.9.28rc, built from one commi
 repository; your distribution's tcc may be older.</p>
 
 <p data-fw-grep="cmake/tcc_fixup.c::Two more, for the linkers that are not GNU ld">The game is linked by whatever
-<code>linker</code> picks, and with tcc and <a href="https://github.com/rui314/mold">mold</a> both installed it builds
+<code>linker</code> picks, and with tcc and mold both installed it builds
 fastest: a new game took 18 seconds from nothing, 22 with clang for the C, and 20 with tcc and GNU ld.</p>
 
 <p data-fw-grep="CMakeLists.txt::message\(STATUS &quot;=== C\+\+ compiler: ">Every
