@@ -102,48 +102,47 @@ still a job to do, on <a href="/framework/contributing/docs.html">the docs</a>, 
 release. The full matrix is not required on a pull request; it runs at the end of a larger piece of
 work and on every tag.</p>
 
-<h2 id="api-change">A change to the API needs the owner's approval</h2>
+<h2 id="api-change">What a pull request does to the API</h2>
 
-<p>The API is what the rule above every other protects: every public header is something a game's
-author has to know exists, every function in it is one more thing to read, and every key of the
-<code>.toml</code> is a promise to every game made from the framework. So a change to either is
-the owner's decision, made on the pull request.</p>
+<p data-fw-grep="CLAUDE.md::Extending is free, as much as it helps a game">Adding to the API is free. Changing it
+breaks games, so it takes a very good reason. Every pull request says which of four things it does:</p>
 
-<p data-fw-grep=".github/workflows/ci.yml::  api:\n    needs: config\n    if: github\.event_name == 'pull_request'">The <code>api</code> job of <code>.github/workflows/ci.yml</code> holds it. It runs on pull
-requests only — on a push, a tag or a run started by hand it does nothing and passes — and it looks
-at what the pull request changes:</p>
+<table>
+<thead><tr><th></th><th>What it means</th></tr></thead>
+<tbody>
+<tr><td><strong>untouched</strong></td><td>Neither the API nor the code behind it.</td></tr>
+<tr><td><strong>inside</strong></td><td>The framework's own code changed. What a game can name did not.</td></tr>
+<tr><td><strong>extended</strong></td><td>Something new, and all of what was there is as it was.</td></tr>
+<tr><td><strong>CHANGED</strong></td><td>Something a game may use is gone, or is written another way: a type, a
+default, the order of a struct's fields, one letter of a parameter's name.</td></tr>
+</tbody>
+</table>
 
-<ul>
-<li>any file under <code>include/</code> — today, the public headers <code>include/rmp/*.h</code> —
-in any way, a comment included: a comment in a public header is the reference a game's author
-reads;</li>
-<li>a key of the <code>.toml</code>: one of <code>DEFAULTS</code> in <code>tools/configure.py</code>
-added, removed or renamed, or its default changed — a default is what every game that does not set
-the key gets — or a key of the framework's own <code>rmp.toml</code>.</li>
-</ul>
-
-<p>When it finds one, it puts the label <code>api-change</code> on the pull request and fails, with
-a message that says what changed and who approves it, unless the pull request also carries the
-label <code>api-approved</code>. Only the repository's owner adds that label: the job reads the pull
-request's events to see who added it, and refuses it from anybody else. It is judged by the
-base branch's own copy of <code>tools/api_change.py</code>, so a pull request cannot change the
-judge it is judged by. Once it is there, the <code>api</code> job is
-run again — the next push to the branch runs it, or the failed jobs are re-run — and it passes:</p>
+<p data-fw-grep="tools/public_api.py::Everything a game can name of the framework, one line each: tools/public_api\.txt\.">The API is a list,
+<code>tools/public_api.txt</code>: every function, type, method, field and macro of
+<code>include/rmp/</code> a game can name, with the text of its declaration, and every key of
+<code>rmp.toml</code> with its default. What is private, or in a <code>detail</code> namespace, is not in it. After
+a change to a header or a key, write it again:</p>
 
 <pre data-lang="shell">
-gh run rerun "$RUN" --failed
+rmp test api-update
 </pre>
 
-<p>Before you open one, the same script says what your branch would be labelled, against
-<code>origin/main</code>, and changes nothing:</p>
+<p data-fw-grep="tools/api_change.py::It never fails for what it finds: it says it, every line of it, in the log, on the run's page">The
+<code>api</code> job compares that list with the one before, and writes a comment on the pull request with every line
+that moved, as it was and as it is. When a header changed, it also builds the examples as they were before: one that was
+mended to fit is a game that broke. It warns, and never fails. The same answer, before you open one:</p>
 
 <pre data-lang="shell">
 python3 tools/api_change.py
 </pre>
 
-<p>Make the decision easy: say in the description what a game's code looks like before and after,
-and how the change answers the three questions. A change that makes the three-function menu longer
-will not be approved however it is argued.</p>
+<p>When it says <strong>CHANGED</strong>, the pull request gives the reason for each line. A nicer name or an easier
+implementation is not one: add the new beside the old, and it is an extension. A change that makes the three-function
+menu longer will not be merged however it is argued.</p>
+
+<p data-fw-grep="CLAUDE.md::\*\*No label approves anything, and no check waits for one\.\*\*">No label approves
+anything. The owner reads the pull request, and merges it or does not.</p>
 
 <h2 id="nightly-findings">nightly-finding issues first</h2>
 
@@ -200,8 +199,7 @@ so the history says why every number is what it is.</p>
 else is done without asking. The owner is asked for:</p>
 
 <ul>
-<li>a change to the public API or to a key of the <code>.toml</code>, through
-<code>api-approved</code>, above;</li>
+<li>a change to what the API already has, <a href="#api-change">above</a>. Adding to it is free;</li>
 <li>an architectural decision: what the framework is, rather than how one piece of it works;</li>
 <li>a serious problem;</li>
 <li>anything on GitHub itself: its settings, labels, branch protection and secrets, and anything

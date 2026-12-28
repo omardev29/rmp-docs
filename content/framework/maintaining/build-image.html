@@ -185,7 +185,7 @@ it, so the lock is regenerated. Do it alone, in its own pull request, with a ful
 <table>
 <thead><tr><th>Changed in the image</th><th>What can go red</th><th>What to do</th></tr></thead>
 <tbody>
-<tr><td>GCC or Clang</td><td>new warnings (the framework builds its checks with warnings as errors); the e2e shots and the render hash, if the code generation changed a float</td><td>fix the warning in the code; a moved shot is re-recorded in the image with <code>rmp test e2e-update</code>, every picture looked at, and a moved golden needs <code>behaviour-approved</code></td></tr>
+<tr><td>GCC or Clang</td><td>new warnings (the framework builds its checks with warnings as errors); the e2e shots and the render hash, if the code generation changed a float</td><td>fix the warning in the code; a moved shot is re-recorded in the image with <code>rmp test e2e-update</code>, every picture looked at, and the pull request says which moved and why</td></tr>
 <tr><td>zig, UPX, any compiler</td><td>the size budget, past 1.5 % a warning and past 10 % a failure</td><td>the new lines from the release run, <code>tools/size_check.py --update</code>, with the reason in the pull request</td></tr>
 <tr><td>GCC's headers</td><td>the cost of each public header, <code>tools/header_budget.txt</code></td><td>the new numbers from <code>tools/header_cost.py</code>, run in the image</td></tr>
 <tr><td>LLVM</td><td>the coverage floors (another release counts lines differently) and the mutation floors</td><td>raise with <code>tools/coverage_check.sh --update</code>; a floor that has to come down is a hand edit a reviewer reads, never a script's</td></tr>
