@@ -42,7 +42,7 @@ from . import shots as shots_mod
 
 DOCS = Path(__file__).resolve().parents[2]
 
-CSS_ORDER = ("tokens.css", "base.css", "layout.css", "components.css")
+CSS_ORDER = ("tokens.css", "base.css", "layout.css", "components.css", "effects.css")
 
 # A reader may read the site through a translator -- Google Translate, the
 # browser's own -- and the pages say so. Code, a command and what a tool prints

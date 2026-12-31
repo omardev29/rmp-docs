@@ -540,6 +540,13 @@ It runs no test, so it is <a href="/framework/testing.html#coverage">told which 
 of the repository has</span>, and until it is there its job passes, saying that nothing was analysed, and
 so does its badge on the README. <a href="/framework/maintaining/analyzers.html">Maintaining</a> says how it
 is added.</dd>
+<dt data-fw-grep="tools/ci/coverity.sh::^  cov-build --config ">Coverity Scan</dt>
+<dd>A free service for open source that follows each value through the program, along every way it can take, for
+memory that is not given back or is used when it is wrong. It is sent the framework
+<span data-fw-grep="tools/ci/coverity.sh::CC=clang CXX=clang\+\+ cmake -S \. ">as Clang builds a release of it</span>, at
+night, when <code>main</code> has changed. It reads no pull
+request, and only the project's members see what it finds:
+<a href="/framework/maintaining/analyzers.html#coverity">how it is kept</a>.</dd>
 <dt data-fw-grep="CMakeLists.txt::target_compile_options\(\$\{target\} PRIVATE -Wall -Wextra -Wno-missing-field-initializers\s+-Wformat=2">The
 compiler's own warnings</dt>
 <dd><code>-Wall</code>, <code>-Wextra</code>, <code>-Wformat=2</code> and

@@ -1,0 +1,47 @@
+/* What assets/js/effects.js moves: the trail behind the mouse, the buttons that
+   lean towards it, and the marks behind selected text. Each is a layer nothing
+   can be clicked on, and the page reads the same without them. */
+
+.trail {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 30;
+  pointer-events: none;
+  color: var(--trail);  /* what the script paints with */
+  mix-blend-mode: var(--blend);
+}
+
+/* Off where there is nothing to hover with, and still with "reduce motion". */
+.icon-button, .play-button, .takeaway-toggle {
+  translate: var(--lean-x, 0) var(--lean-y, 0);
+  transition: translate 0.45s cubic-bezier(0.3, 1.7, 0.4, 1), opacity 0.15s;
+}
+.icon-button > *, .play-button > *, .takeaway-toggle > * {
+  translate: calc(var(--lean-x, 0px) * 0.25) calc(var(--lean-y, 0px) * 0.25);
+  transition: translate 0.45s cubic-bezier(0.3, 1.7, 0.4, 1);
+}
+.leans, .leans > * { transition-duration: 0.12s, 0.15s; transition-timing-function: ease-out; }
+
+.selection-marks {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 1px;
+  max-width: none;
+  overflow: visible;
+  z-index: 10;  /* over the article, and under the header it scrolls below */
+  pointer-events: none;
+  opacity: 0;
+  mix-blend-mode: var(--blend);
+}
+.selection-marks path { fill: var(--selected); }
+/* The browser's own, where the marks are not drawn: the header, the menus, a
+   page with no JavaScript, an iPhone. */
+::selection { background: color-mix(in srgb, var(--accent) 30%, transparent); }
+.draws-selection main.page::selection,
+.draws-selection main.page ::selection { background: transparent; }
+
+@media print { .trail, .selection-marks { display: none !important; } }
