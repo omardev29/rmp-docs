@@ -132,7 +132,10 @@ DrawText(TextFormat("%d in the way", count), 10, 10, 20, WHITE);
 nothing, and asking it is an <code>if</code>. It is what
 <a href="ref:rmp::Object::get"><code>get&lt;B&gt;()</code></a> hands back, empty when the object
 has no <code>B</code>, and what <a href="ref:rmp::Handle::get"><code>Handle::get()</code></a> hands
-back, empty once the object is gone. Keep it within the frame; across frames, keep the handle.</p>
+back, empty once the object is gone. Keep it within the frame; across frames, keep the handle. <span
+data-fw-grep="include/rmp/object.h::One kept\n// past its frame and then used is a mistake a debug build says, once per type">One kept from
+an earlier frame and used is said by a debug build, once a type, even while what it refers to is still
+there</span>: it would work until the day it is not.</p>
 
 <pre data-lang="cpp" data-harness="toplevel" data-expect="lint" data-check="custom-rmp-raw-pointer">
 rmp::behavior::Health *health_of(rmp::Object &amp;object) {

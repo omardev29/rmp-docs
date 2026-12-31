@@ -17,7 +17,7 @@ pipeline is that a game which compiles and draws nothing is a red run.</p>
 <table>
 <thead><tr><th>Event</th><th>What runs</th></tr></thead>
 <tbody>
-<tr><td>A push to <code>main</code>, a pull request</td><td>The fast lane: <code>linux-x64-glibc</code>, <code>web</code>, <code>windows-x64</code> and <code>android</code>, <code>macos</code> and <code>ios</code> <a href="#macs">in a public repository</a>, and the <code>lint</code> job. A push to <code>main</code> starts the game on a phone too, when <a href="/publishing/google-play.html#firebase-test-lab">Firebase Test Lab</a> is set up. Nothing at all with <a href="#on-push"><code>[ci] on_push = false</code></a>.</td></tr>
+<tr><td>A push to <code>main</code>, a pull request</td><td>The fast lane: <code>linux-x64-glibc</code>, <code>web</code>, <code>windows-x64</code> and <code>android</code>, <code>macos</code> and <code>ios</code> <a href="#macs">on a public repository's pull requests</a>, and the <code>lint</code> job. A push to <code>main</code> starts the game on a phone too, when <a href="/publishing/google-play.html#firebase-test-lab">Firebase Test Lab</a> is set up. Nothing at all with <a href="#on-push"><code>[ci] on_push = false</code></a>.</td></tr>
 <tr><td>A tag starting with <code>v</code></td><td>The full matrix — every target <code>[targets]</code> enables — then the GitHub release, then itch.io.</td></tr>
 <tr><td>Started by hand</td><td>The fast lane, or the full matrix with <code>full</code>, or exactly the groups and targets <code>targets</code> lists, separated by commas.</td></tr>
 </tbody>
@@ -55,11 +55,11 @@ anyway.</p>
 cannot list the runs, <code>rmp push</code> says so in one line and pushes without checking — and
 a run in flight is cancelled all the same.</p>
 
-<h3 id="macs">macOS and iOS on every push</h3>
+<h3 id="macs">macOS and iOS on every pull request</h3>
 
-<p data-fw-grep=".github/workflows/ci.yml::if: \(needs\.config\.outputs\.full == 'true' \|\| !github\.event\.repository\.private\) &amp;&amp;">GitHub
-gives a public repository its Macs for nothing, so there every push builds and starts the game on macOS and in
-the iOS simulator. In a private one a minute of theirs is
+<p data-fw-grep=".github/workflows/ci.yml::# Skip main pushes after review\. Keep Apple in the public PR lane\.">GitHub
+gives a public repository its Macs for nothing, so there every pull request builds and starts the game on macOS and in
+the iOS simulator; the push of its merge to <code>main</code> does not do it again. In a private one a minute of theirs is
 <a href="https://docs.github.com/en/billing/concepts/product-billing/github-actions">charged as ten</a>, and they
 build on a tag, on a <code>full</code> run, or when <code>targets</code> names them.</p>
 

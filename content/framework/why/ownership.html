@@ -119,7 +119,7 @@ public:
 };
 </pre>
 
-<p data-fw-grep="src/rmp/scene/object.cpp::The generation goes up HERE and not on reuse">A handle is the
+<p data-fw-grep="src/rmp/assets/slots.h::The number goes\n// up when the thing goes, so a key to it finds nothing from then on">A handle is the
 object's slot and that slot's generation. When the object dies the generation goes up, so the
 handle is empty from then on — and it stays dead even after the slot holds a
 new object, which is the classic bug of keeping an index. Checking a handle is an integer
@@ -166,11 +166,11 @@ coin.on_collision([bonus = std::move(bonus)](rmp::Object &amp;self, rmp::Object 
 });
 </pre>
 
-<p data-fw-grep="include/rmp/object.h::_state = std::make_shared&lt;Fn&gt;\(static_cast&lt;F &amp;&amp;&gt;\(fn\)\);">The
+<p data-fw-grep="include/rmp/object.h::_held = std::make_shared&lt;Of&lt;Fn&gt;&gt;\(Fn\(static_cast&lt;F &amp;&amp;&gt;\(fn\)\)\);">The
 second is cost: <code>&lt;functional&gt;</code> is expensive to include, and every file with an
 object in it would pay for it. A <code>Callback</code> is what the framework actually needs — the
-captured state behind a shared pointer that carries its own destructor, and one function pointer to
-call it — and nothing else. Setting it again replaces what it held, and destroys what that
+captured state behind a shared pointer that carries its own destructor and knows how to call
+it — and nothing else. Setting it again replaces what it held, and destroys what that
 captured.</p>
 
 <h2 id="behaviors">Behaviors</h2>

@@ -101,8 +101,15 @@ Fast objects use a swept test, so they cannot pass through a wall between two fr
 
 <p><code>rmp::ui</code> is immediate mode on top of Clay, a layout engine written in C. Clay works
 in one arena reserved once; every string the UI is given in a frame goes into a bump arena that is
-reset at the next <code>begin()</code>. A menu redrawn every frame makes no heap allocation. Fonts
-are baked once per size, and a glyph is added to the atlas only the first time a text uses it.</p>
+reset at the next <code>begin()</code>. Fonts are baked once per size, and a glyph is added to the
+atlas only the first time a text uses it.</p>
+
+<p data-fw-grep="src/rmp/ui/recycled.h::a menu makes the same ones sixty times a\n// second, so their memory is kept from one frame to the next">What
+the framework itself keeps of a frame -- each control's style, what a skin draws, the outlined
+texts -- goes into records whose memory is kept for the next frame, and a text is looked up with no
+string made for it. <span data-fw-grep="tools/perf_check.py::STILL = \(&quot;ui_menu&quot;, &quot;map&quot;, &quot;static&quot;\)">A menu
+nobody touches, a map and objects that stand still are played by CI with every allocation counted, and one
+is a failure.</span></p>
 
 <h3 id="clock">One clock</h3>
 
@@ -128,6 +135,31 @@ on, a window without the focus does not even move its scenes: it draws the same 
 a second and pauses the sound. A browser and a phone do this for a hidden page or app on their
 own, so the framework leaves them to it. <a href="/framework/the-frame.html#out-of-sight">The
 frame</a> has the order of it.</p>
+
+<h3 id="still">A picture already on the screen need not be drawn</h3>
+
+<p data-fw-grep="src/rmp/app/still.h::a frame whose picture is the one already on the screen is worked out --\n// the scenes, _draw\(\) and the interface run as ever -- and not sent to the GPU">With
+<a href="/reference/configuration.html#window-redraw"><code>[window] redraw</code></a> <code>=
+"changed"</code>, a frame whose picture is the one on the screen is worked out and not drawn: the
+scenes, <code>_draw()</code> and the interface run as in any other, nothing goes to the GPU, and the
+window is not swapped. A menu left open on a laptop stops spending the GPU. It is off unless a game
+asks for it, and it is for games that stand still most of the time: menus, cards, boards, puzzles.</p>
+
+<ul>
+<li data-fw-grep="thirdparty/raylib/src/rlgl.h::two frames with the same one are the same picture"><strong>How it
+knows.</strong> The framework's raylib numbers a picture: every vertex, texture, shader, matrix and
+drawing state of the frame goes into 64 bits, and the same number is the same picture.</li>
+<li data-fw-grep="src/rmp/app/still.h::whatever they touch is drawn in that frame"><strong>Nothing
+the player does waits.</strong> A key, a click, a finger or a mouse that moves is drawn in that frame.
+What changes by itself -- a cursor that blinks, a clock -- is on the screen one frame later at most,
+and that is <a href="/framework/testing.html#proofs">proved</a>, for whatever a game draws.</li>
+<li data-fw-grep="src/rmp/app/still.h::static constexpr double LONGEST = 0\.5;"><strong>Twice a second it is
+drawn all the same</strong>, for a desktop that keeps no copy of a window it uncovers.</li>
+<li data-fw-grep="thirdparty/raylib/src/rlgl.h::cannot be known from here -- a uniform, a render texture, a texture's pixels, a\n// mesh -- makes the picture unknown"><strong>What
+it cannot know is always drawn</strong>: a frame that sets a shader's uniform, draws into a render
+texture -- a blurred overlay does -- changes a texture's pixels, or draws a 3D model or a crowd of
+<code>rmp::ecs</code>. So is any game on iOS.</li>
+</ul>
 
 <h3 id="vsync">A vsync nothing waits for gets a cap</h3>
 
@@ -220,7 +252,12 @@ raylib 6.2 as released: fewer is faster. Counted by callgrind on the software re
 <li>A sixtieth of the objects made and destroyed every frame: <strong>6 to 8&#160;% fewer</strong>.</li>
 <li>An Orbit, a counter and a turn on every object: <strong>1&#160;% more</strong>.</li>
 <li>One object: <strong>3&#160;% more</strong>.</li>
-<li>Collisions on, every square against every other, where the raylib program checks no collision
+<li>One screen of a map a hundred tiles wide and high: <strong>6&#160;% more</strong> than a loop over the
+tiles in view.</li>
+<li>A menu, described and laid out again in every frame: <strong>twice</strong> the instructions of 40 boxes,
+shadows and texts drawn by hand at fixed places, and <strong>3.4 times</strong> at four buttons, where the
+frame is short. By hand there is no hover, no focus, no layout and no translation.</li>
+@@NEWCASES@@<li>Collisions on, every square against every other, where the raylib program checks no collision
 at all: <strong>10 to 11&#160;% more</strong> at 100 and 1 000 squares, <strong>32&#160;% more</strong>
 at 5 000.</li>
 <li>On a GPU, counting the program's own instructions and not the driver's (the desktop build,
@@ -338,7 +375,7 @@ same values to the same places: plain raylib drawing ten thousand squares went f
 </ul>
 
 <aside class="callout warning"><span class="callout-title">Blend modes on the software renderer</span>
-<p><span data-fw-grep="thirdparty/raylib/src/rlgl.h::void rlSetBlendMode\(int mode\)\n\{\n#if defined\(GRAPHICS_API_OPENGL_33\) \|\| defined\(GRAPHICS_API_OPENGL_ES2\)">raylib
+<p><span data-fw-grep="thirdparty/raylib/src/rlgl.h::void rlSetBlendMode\(int mode\)\n\{\n[^\n]*\n#if defined\(GRAPHICS_API_OPENGL_33\) \|\| defined\(GRAPHICS_API_OPENGL_ES2\)">raylib
 sets a blend mode only for OpenGL 3.3 and ES 2.0</span>: on its software renderer
 <code>BeginBlendMode()</code> does nothing and every draw is blended with
 <code>BLEND_ALPHA</code>. A game whose particles add up under <code>BLEND_ADDITIVE</code> draws them

@@ -236,10 +236,10 @@ render switch is one function on purpose.</p>
 
 <h3 id="shared-ownership">shared_ptr inside a Callback</h3>
 
-<p data-fw-grep="include/rmp/object.h::A shared_ptr&lt;void&gt; and not a unique_ptr: it carries Fn's deleter">Google
+<p data-fw-grep="include/rmp/object.h::Behind a shared_ptr, which knows how to destroy it and which\n    // a call in progress shares; ownership is still single">Google
 says not to design for shared ownership without a very good reason. A
 <a href="ref:rmp::Callback"><code>rmp::Callback</code></a> keeps the lambda it was given in a
-<code>std::shared_ptr&lt;void&gt;</code>, and its ownership is still single — a
+<code>std::shared_ptr</code>, and its ownership is still single — a
 <code>Callback</code> cannot be copied. The <code>shared_ptr</code> is there because it carries the
 lambda's deleter inside it, which erases the lambda's type with no <code>delete</code> of the
 framework's and without <code>&lt;functional&gt;</code>.
