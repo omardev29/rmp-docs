@@ -67,6 +67,7 @@ allow = [
   "https://scorecard.dev/",
   "https://pvs-studio.com/en/",
   "https://sonarcloud.io",
+  "https://scan.coverity.com",
   "https://www.python.org/downloads/",
   "https://cmake.org/",
   "https://ccache.dev",
