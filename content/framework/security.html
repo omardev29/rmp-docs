@@ -542,9 +542,9 @@ so does its badge on the README. <a href="/framework/maintaining/analyzers.html"
 is added.</dd>
 <dt data-fw-grep="tools/ci/coverity.sh::^  cov-build --config ">Coverity Scan</dt>
 <dd>A free service for open source that follows each value through the program, along every way it can take, for
-memory that is not given back or is used when it is wrong. It is sent
-<span data-fw-grep="tools/ci/coverity.sh::# linux_build\.sh wraps zig c\+\+ with the target baked in\.">the framework's Linux
-release, as its own compiler builds it</span>, at night, when <code>main</code> has changed. It reads no pull
+memory that is not given back or is used when it is wrong. It is sent the framework
+<span data-fw-grep="tools/ci/coverity.sh::CC=clang CXX=clang\+\+ cmake -S \. ">as Clang builds a release of it</span>, at
+night, when <code>main</code> has changed. It reads no pull
 request, and only the project's members see what it finds:
 <a href="/framework/maintaining/analyzers.html#coverity">how it is kept</a>.</dd>
 <dt data-fw-grep="CMakeLists.txt::target_compile_options\(\$\{target\} PRIVATE -Wall -Wextra -Wno-missing-field-initializers\s+-Wformat=2">The

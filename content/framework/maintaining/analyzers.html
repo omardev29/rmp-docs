@@ -65,11 +65,20 @@ above, as the secret <code>SONAR_TOKEN</code>.</li>
 <h2 id="coverity">Coverity Scan</h2>
 
 <p>Coverity Scan is a service that analyses open source projects for nothing. It differs from the other two
-in what it is sent: <span data-fw-grep="tools/ci/coverity.sh::^  cov-build --config &quot;\$config&quot; --dir &quot;\$work/cov-int&quot;">its
+in what it is sent: <span data-fw-grep="tools/ci/coverity.sh::^  cov-build --config &quot;\$work/coverity\.xml&quot; --dir &quot;\$work/cov-int&quot;">its
 own program watches a build</span> and writes down every file as the compiler was given it, and that is what
-is analysed, on its servers. The build is <span data-fw-grep="tools/ci/coverity.sh::bash tools/linux_build\.sh &quot;\$work/release&quot;">the
-framework's Linux release</span>, compiled as the one players get. raylib is built before and is not watched, so
-what it reads is the framework's own library.</p>
+is analysed, on its servers.</p>
+
+<p><span data-fw-grep="tools/ci/coverity.sh::# Coverity reads every file with a C\+\+ front end of its own, which has to follow the\n# compiler and its standard library\. It does not follow zig&#x27;s">The
+build it watches is Clang's, and not zig's</span>, which makes the release players get: Coverity does not
+follow zig's C++ library, and captured none of our files with it. The code and the release's options are the
+same. raylib is built before and is not watched, so what it reads is the framework's library and the game
+that comes with it.</p>
+
+<p data-fw-grep="tools/ci/coverity.sh::# cov-build ends well with none of them, and lists the ones it could not read too\."><strong>The
+job is red when one file of <code>src/rmp</code> is missing</strong> from what was captured, or was read with
+errors, and it names it. Coverity's own program ends well with none, and an analysis of nothing finds
+nothing.</p>
 
 <h3 id="coverity-on">Turning it on</h3>
 
@@ -108,10 +117,10 @@ it. Whoever wants to help asks there for access, and the project's owner gives i
 
 <h3 id="coverity-here">On your machine, or on GitLab</h3>
 
-<p data-fw-grep="tools/ci/coverity.sh::# rmp ci coverity          Capture the Linux release with Coverity&#x27;s bin/ on PATH\.\n# rmp ci coverity submit   Upload that archive">With
-Coverity's <code>bin/</code> folder on <code>PATH</code>, <code>rmp ci coverity</code> does the same build and leaves
-the capture in <code>build/coverity/rmp.tgz</code>. It sends nothing. <code>rmp ci coverity submit</code> does, with the two
-secrets as environment variables.</p>
+<p data-fw-grep="tools/ci/coverity.sh::# rmp ci coverity          Capture the framework with Coverity&#x27;s bin/ on PATH\.\n# rmp ci coverity submit   Upload that archive">With
+Coverity's <code>bin/</code> folder, <code>file</code> and Clang on <code>PATH</code>, <code>rmp ci coverity</code>
+does the same build and leaves the capture in <code>build/coverity/rmp.tgz</code>. It sends nothing.
+<code>rmp ci coverity submit</code> does, with the two secrets as environment variables.</p>
 
 <p data-fw-grep=".github/workflows/coverity.yml::# The proprietary tools stay on this runner, outside the checkout and all caches\.">Coverity's
 tools are proprietary, so they are in no image and in no cache: each run downloads the ones the server has that
