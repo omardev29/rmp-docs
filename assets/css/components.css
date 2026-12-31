@@ -55,7 +55,6 @@ pre code { background: none; border: 0; padding: 0; font-size: inherit; }
   top: 0.35rem;
   right: 0.35rem;
   opacity: 0;
-  transition: opacity 0.15s;
 }
 .code-block:hover .copy-button, .copy-button:focus-visible { opacity: 1; }
 .code-block:has(.code-head) .copy-button { position: static; opacity: 1; }

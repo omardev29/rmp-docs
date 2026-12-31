@@ -110,6 +110,13 @@
   --code-m: #7c5200;
   --code-a: #4f5f10;
   --code-v: #9a2f68;
+
+  /* effects.css: layers over the page that look as if they were behind the text.
+     What is under them gets darker here, and lighter in the dark theme, and the
+     letters, which already are, stay as they were. */
+  --blend: multiply;
+  --trail: #b9c5f2;
+  --selected: #ccd6fa;
 }
 
 /* DARK. #121216 is the framework's own theme_dark background, so the docs
@@ -146,6 +153,10 @@
     --code-m: #e8c46a;
     --code-a: #b7d47a;
     --code-v: #f0a0d0;
+
+    --blend: screen;
+    --trail: #33417d;
+    --selected: #2f3c78;
   }
 }
 :root[data-theme="dark"] {
@@ -179,6 +190,10 @@
   --code-m: #e8c46a;
   --code-a: #b7d47a;
   --code-v: #f0a0d0;
+
+  --blend: screen;
+  --trail: #33417d;
+  --selected: #2f3c78;
 }
 
 @media (max-width: 599px) {

@@ -6,6 +6,9 @@
   - no page scrolls sideways on a 360 px phone, in either theme;
   - the theme switch cycles auto -> light -> dark and is remembered;
   - search opens with "/", finds a name, and Enter goes to it;
+  - what moves (assets/js/effects.js): the trail lights and goes out, a button
+    leans and comes back, selected text is marked and is what is copied -- and
+    none of it moves on a phone or with "reduce motion";
   - screenshots of the key pages, desktop and phone, light and dark, for a
     person to look at -- which is how layout bugs are actually found.
 
@@ -78,6 +81,102 @@ def png_ratio(data: bytes) -> float:
 class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *args):
         pass
+
+
+MARKS = "(document.querySelector('.selection-marks path').getAttribute('d') || '')"
+LIT = """(() => { const c = document.querySelector('.trail'); if (!c) return false;
+  return c.getContext('2d').getImageData(0, 0, c.width, c.height).data.some(v => v); })()"""
+# From the second letter of a paragraph to the first words of the one after the code.
+SELECT = """(() => { const p = document.querySelectorAll('.prose p'), r = document.createRange();
+  r.setStart(p[1].firstChild, 1); r.setEnd(p[2].firstChild, 8);
+  getSelection().removeAllRanges(); getSelection().addRange(r); return r.toString(); })()"""
+
+
+def effects(browser, base: str, shots: Path) -> list:
+    """What is wrong with the trail, the buttons that lean and the marks of selected text."""
+    out = []
+    url = f"{base}manual/core/scenes.html"
+
+    def wiggle(page):
+        for x in range(300, 700, 25):
+            page.mouse.move(x, 300 + x % 90)
+
+    def lean(page):
+        """How far the search button goes with the mouse at its corner, and once it left."""
+        button = page.locator(".search-open")
+        at = button.bounding_box()
+        page.mouse.move(at["x"] + at["width"] - 3, at["y"] + at["height"] - 3)
+        page.wait_for_timeout(400)
+        there = button.bounding_box()["x"] - at["x"]
+        page.mouse.move(400, 500)
+        page.wait_for_timeout(900)
+        return there, button.bounding_box()["x"] - at["x"]
+
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900})
+    page = ctx.new_page()
+    page.goto(url)
+    wiggle(page)
+    page.wait_for_timeout(40)
+    if not page.evaluate(LIT):
+        out.append("the mouse moved and no pixel of the trail is lit")
+    page.wait_for_timeout(1000)
+    if page.evaluate(LIT):
+        out.append("the trail is still lit a second after the mouse stopped")
+    there, back = lean(page)
+    if not 1 < there < 10 or abs(back) > 0.5:
+        out.append(f"a button leans {there:.1f} px towards the mouse and is {back:.1f} px off when it leaves")
+    # A real drag over plain text: marked, and what is copied is the text itself.
+    page.evaluate("document.querySelectorAll('.prose p')[1].scrollIntoView({block: 'center'})")
+    line = page.locator(".prose p").nth(1).bounding_box()
+    page.mouse.move(line["x"] + 330, line["y"] + 12)
+    page.mouse.down()
+    page.mouse.move(line["x"] + 500, line["y"] + 45, steps=8)
+    page.mouse.up()
+    page.wait_for_timeout(600)
+    if len(page.evaluate("getSelection().toString()")) < 20:
+        out.append("dragging over a paragraph selected nothing")
+    if not page.evaluate(MARKS):
+        out.append("selected text has no mark behind it")
+    painted = page.evaluate("getComputedStyle(document.querySelector('.prose p'), '::selection').backgroundColor")
+    if painted != "rgba(0, 0, 0, 0)":
+        out.append(f"the browser paints its own selection too, {painted}")
+    # As far as a page goes: the marks add no scroll, and are gone with the selection.
+    page.evaluate("getSelection().selectAllChildren(document.querySelector('main'))")
+    page.wait_for_timeout(600)
+    page.screenshot(path=str(shots / "effects-selection.png"))
+    if page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth") > 0:
+        out.append("the marks of a whole page make it scroll sideways")
+    page.evaluate("getSelection().removeAllRanges()")
+    page.wait_for_timeout(500)
+    if page.evaluate(MARKS):
+        out.append("the marks stay when nothing is selected")
+    ctx.close()
+
+    ctx = browser.new_context(viewport={"width": 390, "height": 844}, has_touch=True, is_mobile=True)
+    page = ctx.new_page()
+    page.goto(url)
+    wiggle(page)
+    page.evaluate(SELECT)
+    page.wait_for_timeout(600)
+    if page.evaluate("!!document.querySelector('.trail')"):
+        out.append("a phone has a trail")
+    if not page.evaluate(MARKS):
+        out.append("on a phone selected text has no mark behind it")
+    page.screenshot(path=str(shots / "effects-phone.png"))
+    ctx.close()
+
+    ctx = browser.new_context(viewport={"width": 1366, "height": 900}, reduced_motion="reduce")
+    page = ctx.new_page()
+    page.goto(url)
+    wiggle(page)
+    page.evaluate(SELECT)
+    page.wait_for_timeout(100)
+    if page.evaluate("!!document.querySelector('.trail')") or lean(page)[0] != 0:
+        out.append("something moves with \"reduce motion\" on")
+    if not page.evaluate(MARKS):
+        out.append("with \"reduce motion\" selected text has no mark behind it")
+    ctx.close()
+    return [f"effects: {what}" for what in out]
 
 
 def main(site: Path, shots: Path) -> int:
@@ -153,6 +252,8 @@ def main(site: Path, shots: Path) -> int:
             ctx.close()
         print(f"  played {len(players)} examples in their pages")
 
+        failures += effects(browser, base, shots)
+
         # The theme switch, and that the choice survives a reload.
         ctx = browser.new_context(viewport={"width": 1366, "height": 900}, color_scheme="light")
         page = ctx.new_page()
@@ -196,7 +297,7 @@ def main(site: Path, shots: Path) -> int:
     if failures:
         print(f"FAIL: {len(failures)} problem(s) in the browser")
         return 1
-    print(f"PASS: {len(pages)} pages in Chromium, at 360 px in both themes; theme switch; search")
+    print(f"PASS: {len(pages)} pages in Chromium, at 360 px in both themes; theme switch; search; effects")
     return 0
 
 
