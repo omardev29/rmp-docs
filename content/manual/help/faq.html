@@ -69,7 +69,9 @@ catches it and turns it into a value — three places in <code>rmp::save</code>.
 
 <h3>Which C++?</h3>
 
-<p>C++20, with designated initialisers throughout: the options of a call are written by name —
+<p>C++20, or a later one with <a
+href="/manual/basics/configuration.html#cpp-version"><code>[project] cpp_version</code></a>, with
+designated initialisers throughout: the options of a call are written by name —
 <code>rmp::ui::begin({ .placement = rmp::ui::Align::TOP_LEFT })</code> — in the order the struct
 declares them. Out of order is a compile error with every compiler the framework builds with: GCC
 and MSVC refuse it themselves, and every build gives Clang <code>-Werror=reorder-init-list</code> —
