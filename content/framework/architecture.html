@@ -525,11 +525,13 @@ vector of owning pointers, and a queue of the transitions asked for during the f
 over, because the call usually comes from inside the scene that is about to go.</p></dd>
 
 <dt>The object storage</dt>
-<dd><p data-fw-grep="src/rmp/scene/object.cpp::std::unique_ptr&lt;Object&gt; object;">Every object of every
+<dd><p data-fw-grep="src/rmp/scene/object.cpp::detail::Slots&lt;std::unique_ptr&lt;Object&gt;&gt; slots;">Every object of every
 scene lives in one pool of slots. A slot owns its object through a
 <code>std::unique_ptr</code> and carries a generation number. A
 <a href="ref:rmp::Handle"><code>rmp::Handle</code></a> is the slot's index and that generation, so
-a handle to an object that died stays dead even when the slot holds something new. Destruction is
+a handle to an object that died stays dead even when the slot holds something new
+(<a href="/framework/testing.html#proofs-keys">proved</a>; the resources behind an
+<code>rmp::Texture</code> are kept the same way). Destruction is
 deferred to the end of the frame, which is what makes the reference
 <a href="ref:rmp::Scene::spawn"><code>spawn()</code></a> returns good for the rest of it.</p></dd>
 

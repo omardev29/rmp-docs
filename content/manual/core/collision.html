@@ -92,13 +92,12 @@ pairs come in the order their objects were spawned. In a frame in which somethin
 first: of three enemies in a line, the nearest is told first, and when the bullet dies of that hit
 the two behind it were never reached.</p>
 
-<p data-fw-grep="src/rmp/behavior/behavior.cpp::a\.ops->collision\(a\.data\.get\(\), object, other\);\s+if \(!object\.alive\(\) \|\| !other\.alive\(\)\) break;">Behaviors are the exception. An object's behaviors are walked in the order they were added, and
-the walk stops after any behavior once either of the two is no longer alive. So if the bullet was
-destroyed before the enemy's turn — by its own <code>_collision()</code>, or by a
+<p data-fw-grep="src/rmp/behavior/behavior.cpp::// Both sides saw this contact\. A projectile can already be gone\n        // when this walk starts, but its storage lasts through the pass\.">Behaviors
+are told the same way. An object's behaviors are walked in the order they were added, and all of them
+hear the contact even when the bullet was destroyed before the enemy's turn — by its own
+<code>_collision()</code>, or by a
 <a href="ref:rmp::behavior::Projectile"><code>Projectile</code></a>, which destroys it on a hit by
-default — only the enemy's first behavior is reached. A
-<a href="ref:rmp::behavior::Health"><code>Health</code></a> that has to count that hit goes on before
-any other behavior.</p>
+default. Only a behavior that destroys its own object ends the walk: the ones after it hear nothing.</p>
 
 <h2>Solid and immovable</h2>
 

@@ -143,7 +143,7 @@ move takes the reference over and leaves the moved-from handle empty.</p>
 
 <h3>When they free</h3>
 
-<p data-fw-grep="src/rmp/assets/resource.cpp::SLOTS ARE NEVER FREED, only emptied">A resource is unloaded when the last handle to it goes out of scope — a scene ending, an object
+<p data-fw-grep="src/rmp/assets/resource.cpp::A HANDLE IS A KEY, NOT AN ADDRESS">A resource is unloaded when the last handle to it goes out of scope — a scene ending, an object
 being destroyed, a member being assigned something else. Whatever is still held when the game
 ends is released by the framework before the window closes, because a texture freed after the
 GPU context is gone is a crash. A handle that outlives that, such as a <code>static</code> one,

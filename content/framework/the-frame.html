@@ -283,7 +283,7 @@ The scene sets up the frame, and its objects then move inside it.</li>
 
 <h3 id="objects">Each object</h3>
 
-<p data-fw-grep="src/rmp/scene/object.cpp::update_behaviors\(\*object, delta\);[\s\S]*?object-&gt;_update\(delta\);[\s\S]*?Storage::remember_position\(\*object\);[\s\S]*?if \(delta &gt; 0\) \{[\s\S]*?apply_edges\(\*object\)[\s\S]*?animation::detail::advance\(object-&gt;sprite, delta\);[\s\S]*?late_update_behaviors\(\*object, delta\);">An
+<p data-fw-grep="src/rmp/scene/object.cpp::update_behaviors\(\*object, delta\);[\s\S]*?object-&gt;_update\(delta\);[\s\S]*?Storage::remember_position\(\*object\);[\s\S]*?if \(delta &gt; 0\) \{[\s\S]*?apply_edges\(\*object,[\s\S]*?animation::detail::advance\(object-&gt;sprite, delta\);[\s\S]*?late_update_behaviors\(\*object, delta\);">An
 object that is alive goes through these steps, and an object destroyed by any of them stops
 there:</p>
 

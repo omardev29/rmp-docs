@@ -325,6 +325,11 @@ Where vsync paces the game, neither is used.</li>
 <code>pause_unfocused = true</code>, a window without focus stops the scenes, the clock and the
 sound as well: no work at all while the player is in another window.</p>
 
+<p data-fw-grep="rmp.toml::For games of menus, cards or boards">A game of menus, cards or boards shows the same
+picture for seconds at a time. With <a href="/reference/configuration.html#window-redraw"><code>[window]
+redraw</code></a> <code>= "changed"</code> a frame like the one on the screen is not drawn again, which is
+<a href="/framework/performance.html#still">battery on a laptop and a phone</a>.</p>
+
 <h2 id="debug-only">What only a Debug build does</h2>
 
 <p>Some of the framework's help costs a little time, and only a Debug build pays it, so a release

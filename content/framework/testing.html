@@ -670,7 +670,8 @@ through a function whose code it does not have fails too, and so does one whose 
 outgrow the model.</span></p>
 
 <p data-fw-grep="tests/prove/not_proved.txt::# The files of the framework with code in them that no proof is about, and why\. The list\n# only shrinks">What
-is proved is what computes: the readers of a pack, of an Aseprite file and of a compiled dialogue,
+is proved is what computes: the one reader that every pack, Aseprite file and compiled dialogue goes through,
+<a href="#proofs-keys">the keys behind a handle</a>,
 the cells of a map and of the collision grid, the numbers of a save and of a script, the camera, the
 input's thresholds, the colours and the places of the interface, the texture that is unloaded once
 with its last handle. What walks a whole scene is too much for a solver, and what talks to the
@@ -686,11 +687,29 @@ game proves its own with the same tool, <a href="/manual/help/analyze.html#proof
 esbmc</code></a>: its author writes what to prove, in the game's <code>tests/prove/</code>, and
 nothing of the framework's is asked again.</p>
 
+<h3 id="proofs-keys">A handle to what is gone finds nothing</h3>
+
+<p data-fw-grep="src/rmp/assets/slots.h::THE ONE PLACE WHERE &quot;IS IT STILL THERE\?&quot; IS ANSWERED">An
+<code>rmp::Handle</code> to an object and an <code>rmp::Texture</code> are the same two numbers: a place in a
+table, and the how-manieth thing that was put there. One small class says whether they still lead to
+anything, for every object and every resource there is, so proving it is proving that no handle ever reaches
+something freed, or something else that took its place:</p>
+
+<ul>
+<li data-fw-grep="tests/prove/slots.cpp::One finds what was put there for it\n// until that is dropped, and from then on nothing">whatever is
+taken, dropped and given back, and in what order, a key finds its own thing or nothing;</li>
+<li data-fw-grep="src/rmp/assets/slots.h::AND A PLACE WHOSE NUMBER HAS RUN OUT IS NEVER USED AGAIN">also when a place has
+been used the four thousand million times its number can count: it is retired, where it used to start
+over;</li>
+<li data-fw-grep="tests/prove/resources.cpp::so the four proofs below are\n// every step from everywhere">and a texture's
+handles, copied, moved and dropped, unload it once, with the last one.</li>
+</ul>
+
 <h2 id="any-size">Proved for a file of any size</h2>
 
 <p data-fw-grep="tools/prove_ikos.py::ESBMC \(tools/prove\.py\) follows every path, bit by bit, up to a size and a number of loops\nthat the proof says\. IKOS follows none">ESBMC
 follows every path of a function, bit by bit, and so it stops at a size and at a number of loops that
-each proof says: it proves the reader of an Aseprite file for twelve bytes and five reads. A file
+each proof says: it proves the reader of the game's files for twelve bytes and four reads. A file
 somebody downloaded has as many as it likes. <code>rmp test ikos</code> asks another program, NASA's
 <a href="https://github.com/NASA-SW-VnV/ikos">IKOS</a>, which has no such limit:</p>
 
@@ -711,8 +730,9 @@ after <code>at</code> in a file of <code>size</code>, when nobody knows any of t
 
 <h3 id="any-size-proof">A proof of it</h3>
 
-<p data-fw-grep="tests/prove/ikos/aseprite.cpp::void prove_any_reads_of_any_file\(\) \{\n    const File file;\n    rmp::animation::detail::Cursor c\(file\.all\(\)\);\n    while \(any&lt;bool&gt;\(\)\) \{">This
-is the one of the Aseprite reader, but for the reads left out here. The file has any size and says
+<p data-fw-grep="tests/prove/ikos/bytes.cpp::void prove_any_reads_of_any_file\(\) \{\n    const File file;\n    rmp::detail::ByteReader in\(file\.all\(\)\);\n    while \(any&lt;bool&gt;\(\)\) \{">This
+is the one of <code>ByteReader</code>, which every Aseprite sheet, compiled dialogue and resource pack is
+read through, but for the reads left out here. The file has any size and says
 anything, and the loop goes round for as long as anybody likes:</p>
 
 <pre data-lang="cpp" data-harness="toplevel" data-given="#include &lt;cstddef&gt;
@@ -720,20 +740,20 @@ template &lt;class T&gt; T any();
 template &lt;class T&gt; T any_of(T lowest, T highest);
 #define RMP_HOLDS(condition, what) (void)(condition)
 struct File { File(); std::size_t size; int all() const; };
-struct Cursor { explicit Cursor(int); unsigned u8(); unsigned u16(); void skip(std::size_t); std::size_t at() const; };">
-// PROVES src/rmp/assets/aseprite.cpp: Cursor, u8, u16, skip, at
+struct ByteReader { explicit ByteReader(int); unsigned u8(); unsigned u16(); void skip(std::size_t); std::size_t at() const; };">
+// PROVES src/rmp/bytes.h: ByteReader, u8, u16, skip, at
 // IKOS polyhedra
-// IKOS BREAKS src/rmp/assets/aseprite.cpp: `count &gt; _bytes.size() - _at` -&gt; `count &gt; _bytes.size()`
+// IKOS BREAKS src/rmp/bytes.h: `count &gt; _bytes.size() - _at` -&gt; `count &gt; _bytes.size()`
 void prove_any_reads_of_any_file() {
     const File file;
-    Cursor c(file.all());
+    ByteReader in(file.all());
     while (any&lt;bool&gt;()) {
         switch (any_of(0, 2)) {
-            case 0: c.u8(); break;
-            case 1: c.u16(); break;
-            default: c.skip(any&lt;std::size_t&gt;()); break;
+            case 0: in.u8(); break;
+            case 1: in.u16(); break;
+            default: in.skip(any&lt;std::size_t&gt;()); break;
         }
-        RMP_HOLDS(c.at() &lt;= file.size, "it stands inside the file");
+        RMP_HOLDS(in.at() &lt;= file.size, "it stands inside the file");
     }
 }
 </pre>
@@ -742,7 +762,7 @@ void prove_any_reads_of_any_file() {
 
 <p data-fw-grep="tests/prove/ikos.txt::# THIS LIST NEVER GETS SHORTER\. A function that is in it stays proved"><code>tests/prove/ikos.txt</code>
 is the list, and the tool writes it: each proof, what it was asked about, the claims of it that hold, the
-planted mistakes it saw, and every function of the framework it goes through. The reader of Aseprite files
+planted mistakes it saw, and every function of the framework it goes through. The reader of files
 is there whole, and with it the small functions that IKOS follows without a false warning, most of
 which ESBMC proves too — there, IKOS adds that a text can be a thousand letters long and a list have
 256 elements.</p>
@@ -750,7 +770,7 @@ which ESBMC proves too — there, IKOS adds that a text can be a thousand letter
 <ul>
 <li data-fw-grep="tools/prove_ikos.py::never gets shorter\. \{line\}"><strong>Nothing leaves it.</strong> A change that is
 right and that IKOS cannot follow fails, saying which function it lost, and is written another way.</li>
-<li data-fw-grep="src/rmp/assets/aseprite.cpp::^// PROVED BY IKOS, in the framework's tests/prove/ikos\.txt: Cursor::Cursor"><strong>Each source
+<li data-fw-grep="src/rmp/bytes.h::^// PROVED BY IKOS, in the framework's tests/prove/ikos\.txt: ByteReader::ByteReader"><strong>Each source
 says it.</strong> A line at the top of the file names the functions of it that are proved, and a gate holds
 that line to the list.</li>
 <li data-fw-grep="src/rmp/CLAUDE.md::\*\*Breaks the proof, and is not a mistake:\*\* asking with `==` or `!=`"><strong>What
