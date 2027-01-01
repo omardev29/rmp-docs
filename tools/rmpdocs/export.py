@@ -305,6 +305,7 @@ def print_page(site, order, base: str) -> str:
   body {{ max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }}
   .print-page {{ break-before: page; }}
   .print-source {{ font-size: .8rem; color: var(--text-muted, #666); }}
+  .front-logo {{ display: none; }}
   .print-hint {{ border: 1px solid currentColor; padding: .75rem 1rem; border-radius: 6px; }}
   @media print {{ .print-hint {{ display: none; }} body {{ max-width: none; margin: 0; }} }}
 </style>
