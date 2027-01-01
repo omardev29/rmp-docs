@@ -470,7 +470,7 @@ no list.</p>
 
 <h3>How CI notices</h3>
 
-<p data-fw-grep="src/rmp/app/app.cpp::SmokeTest_ReportBoot\(rmp::assets::failed_loads\(\), rmp::assets::requested_loads\(\)\)">When the game boots under the smoke test, the framework prints one line once the ready hook has
+<p data-fw-grep="src/rmp/app/app.cpp::rmp::smoke_test::report_boot\(rmp::assets::failed_loads\(\),\s+rmp::assets::requested_loads\(\)\)">When the game boots under the smoke test, the framework prints one line once the ready hook has
 returned — in a game of scenes, once the first scene is ready:</p>
 
 <p><samp>RAY_TEST_BOOT_OK assets_failed=0 …</samp></p>

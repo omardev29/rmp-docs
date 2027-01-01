@@ -5,8 +5,8 @@ order: 83
 -->
 <h1>Containers</h1>
 
-<p class="lede"><a href="ref:rmp::container"><code>rmp::container</code></a> has the two containers a game
-misses in the standard library: a list and a text whose room is inside them. You say how much they
+<p class="lede"><a href="ref:rmp::container"><code>rmp::container</code></a> has what a game misses among
+the standard library's containers: a list and a text whose room is inside them. You say how much they
 hold, and they never ask the computer for memory, so they can be filled in every frame.</p>
 
 <pre data-lang="cpp" data-harness="file">
@@ -66,7 +66,8 @@ if (!hand.try_push_back(4)) TraceLog(LOG_INFO, "the hand is full");
 
 <h2 id="fixed-string">FixedString</h2>
 
-<p>A literal that does not fit does not compile. A text made while the game runs is never cut behind your
+<p>A literal too long for a
+<a href="ref:rmp::container::FixedString"><code>FixedString</code></a> does not compile. A text made while the game runs is never cut behind your
 back: <code>try_assign()</code> and <code>try_append()</code> put all of it or nothing, and
 <code>assign_cut()</code>, <code>append_cut()</code> and <code>cut()</code> put what fits:</p>
 

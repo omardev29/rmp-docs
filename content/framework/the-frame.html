@@ -151,7 +151,7 @@ while (keep_running()) {
 }
 </pre>
 
-<p data-fw-grep="src/rmp/app/app.cpp::return !closed &amp;&amp; !SmokeTest_Done\(\) &amp;&amp; !quit_requested\(\);">A
+<p data-fw-grep="src/rmp/app/app.cpp::return !closed &amp;&amp; !rmp::smoke_test::done\(\) &amp;&amp; !quit_requested\(\);">A
 game stops running for one of three reasons, checked in one place so the platforms cannot drift
 apart: the window was closed, <a href="ref:rmp::app::quit"><code>rmp::app::quit()</code></a> was
 called, or the CI frame budget is spent. <code>quit()</code> only raises a flag, so the frame that
@@ -203,7 +203,7 @@ exactly once.</p>
 compare against, so it compares against itself: a key already held when the game starts is held,
 not just pressed, and does not fire whatever it is bound to.</p>
 
-<p id="ui-frame" data-fw-grep="src/rmp/app/app.cpp::void draw_frame\(\) \{[\s\S]*?BeginDrawing\(\)[\s\S]*?ClearBackground\(rmp::scenes::detail::clear_color\(\)\)[\s\S]*?scenes::detail::draw\(\)[\s\S]*?SmokeTest_CaptureFrame\(\)[\s\S]*?EndDrawing\(\)[\s\S]*?ui::detail::end_frame\(\)[\s\S]*?void frame\(float delta\) \{[\s\S]*?ui::detail::begin_frame\(\)[\s\S]*?if \(now\.update\) rmp::scenes::detail::update\(delta\);[\s\S]*?draw_frame\(\);[\s\S]*?scenes::detail::apply_pending\(\)">The
+<p id="ui-frame" data-fw-grep="src/rmp/app/app.cpp::void draw_frame\(\) \{[\s\S]*?BeginDrawing\(\)[\s\S]*?ClearBackground\(rmp::scenes::detail::clear_color\(\)\)[\s\S]*?scenes::detail::draw\(\)[\s\S]*?rmp::smoke_test::capture_frame\(\)[\s\S]*?EndDrawing\(\)[\s\S]*?ui::detail::end_frame\(\)[\s\S]*?void frame\(float delta\) \{[\s\S]*?ui::detail::begin_frame\(\)[\s\S]*?if \(now\.update\) rmp::scenes::detail::update\(delta\);[\s\S]*?draw_frame\(\);[\s\S]*?scenes::detail::apply_pending\(\)">The
 frame proper is <code>frame(float delta)</code> in <code>src/rmp/app/app.cpp</code>, the function
 <code>RMP_GAME</code>'s frame hook calls, and the first thing it does is open the UI's frame, which
 advances the UI's animations by this frame's <code>delta</code>, and its scroll, once, however many
@@ -416,7 +416,7 @@ queued is drawn over everything, taking no input.</p>
 <h2 id="capture">4. The CI capture</h2>
 
 <p>Between the last draw and <code>EndDrawing()</code>, the framework calls
-<code>SmokeTest_CaptureFrame</code> from <code>tests/smoke_test.h</code>. In a normal run it returns
+<code>rmp::smoke_test::capture_frame()</code> from <code>tests/smoke_test.h</code>. In a normal run it returns
 at once. Under the frame budget CI sets (<code>RAY_TEST_MAX_FRAMES</code>), on one chosen frame it
 flushes raylib's batch, reads the frame back and checks it has something on it — and that is the
 only place it can: before the flush the frame holds nothing but the clear, and after
@@ -467,7 +467,7 @@ everything else in the frame, has finished.</p>
 
 <h2 id="after">After the frame</h2>
 
-<p data-fw-grep="src/rmp/app/app.cpp::void end_frame\(\) \{[\s\S]*?SmokeTest_CaptureFrameIfMissed\(\);[\s\S]*?rmp::audio::detail::update\(\);[\s\S]*?rmp::ui::detail::runner_end_frame\(\);[\s\S]*?if \(SmokeTest_Tick\(\) != 0\) \{\s+TraceLog\(LOG_INFO, &quot;RAY_TEST_REPORTS=%d&quot;, rmp::detail::report_count\(\)\);\s+\}[\s\S]*?frame_ended\(\);\n\}">Back
+<p data-fw-grep="src/rmp/app/app.cpp::void end_frame\(\) \{[\s\S]*?rmp::smoke_test::capture_frame_if_missed\(\);[\s\S]*?rmp::audio::detail::update\(\);[\s\S]*?rmp::ui::detail::runner_end_frame\(\);[\s\S]*?if \(rmp::smoke_test::tick\(\)\) \{\s+TraceLog\(LOG_INFO, &quot;RAY_TEST_REPORTS=%d&quot;, rmp::detail::report_count\(\)\);\s+\}[\s\S]*?frame_ended\(\);\n\}">Back
 in the loop, outside <code>frame()</code>, the same last things happen on every platform. The
 music stream is fed: here, and not in the scene stack, so it keeps playing under a pause menu that
 freezes the game, and in a game that does not use scenes at all. A game with a frame hook of its
@@ -480,7 +480,7 @@ a script</a> is, and then it sees the frame drawn and its scene changes applied.
 
 <h2 id="start-and-stop">Before the first frame, and after the last</h2>
 
-<p data-fw-grep="src/rmp/app/app.cpp::set_resources_root\(RMP_RESOURCES_PATH\);[\s\S]*?rmp::random::seed\(test_seed\(\)\.value_or\([\s\S]*?set_strict\(true\);[\s\S]*?#if !defined\(NDEBUG\)\s+rmp::detail::set_report_sink\(rmp::ui::detail::show_report\);[\s\S]*?SmokeTest_Begin\(\);[\s\S]*?ChangeDirectory\(\(std::string\(GetApplicationDirectory\(\)\) \+ &quot;/_game&quot;\)\.c_str\(\)\);[\s\S]*?rmp::assets::init\(\);">Before
+<p data-fw-grep="src/rmp/app/app.cpp::set_resources_root\(RMP_RESOURCES_PATH\);[\s\S]*?rmp::random::seed\(test_seed\(\)\.value_or\([\s\S]*?set_strict\(true\);[\s\S]*?#if !defined\(NDEBUG\)\s+rmp::detail::set_report_sink\(rmp::ui::detail::show_report\);[\s\S]*?rmp::smoke_test::begin\(\);[\s\S]*?ChangeDirectory\(\(std::string\(GetApplicationDirectory\(\)\) \+ &quot;/_game&quot;\)\.c_str\(\)\);[\s\S]*?rmp::assets::init\(\);">Before
 the first frame the entry point prepares the run: it tells the asset layer where this
 executable's <code>resources/</code> are, seeds <a href="ref:rmp::random"><code>rmp::random</code></a>
 from the wall clock — or from the seed a test that plays the game names — turns on <a href="/reference/configuration.html#dev-strict"><code>[dev]
@@ -504,7 +504,7 @@ working directory. NetBSD and OpenBSD cannot say where an executable is, so ther
 working directory and logs <samp>ASSETS: this system does not say where the executable is, so …
 is read from the working directory, …</samp>.</p>
 
-<p data-fw-grep="src/rmp/app/app.cpp::if \(RMP_WINDOW_FPS &gt; 0\) SetTargetFPS\(RMP_WINDOW_FPS\);[\s\S]*?if \(SmokeTest_maxFrames &gt; 0\) \{[\s\S]*?std::getenv\(&quot;RAY_TEST_WINDOW&quot;\);[\s\S]*?WindowSize\{ RMP_WINDOW_WIDTH, RMP_WINDOW_HEIGHT \}\);[\s\S]*?const unsigned resizable =\s+wanted\.size \? 0U : static_cast&lt;unsigned&gt;\(FLAG_WINDOW_RESIZABLE\);[\s\S]*?SetConfigFlags\(RMP_WINDOW_VSYNC != 0 \? resizable \| FLAG_VSYNC_HINT : resizable\);\s+InitWindow\(size\.width, size\.height, RMP_WINDOW_TITLE\);[\s\S]*?rmp::assets::detail::window_opened\(\);">Then
+<p data-fw-grep="src/rmp/app/app.cpp::if \(RMP_WINDOW_FPS &gt; 0\) SetTargetFPS\(RMP_WINDOW_FPS\);[\s\S]*?if \(rmp::smoke_test::run\.max_frames &gt; 0\) \{[\s\S]*?std::getenv\(&quot;RAY_TEST_WINDOW&quot;\);[\s\S]*?WindowSize\{ RMP_WINDOW_WIDTH, RMP_WINDOW_HEIGHT \}\);[\s\S]*?const unsigned resizable =\s+wanted\.size \? 0U : static_cast&lt;unsigned&gt;\(FLAG_WINDOW_RESIZABLE\);[\s\S]*?SetConfigFlags\(RMP_WINDOW_VSYNC != 0 \? resizable \| FLAG_VSYNC_HINT : resizable\);\s+InitWindow\(size\.width, size\.height, RMP_WINDOW_TITLE\);[\s\S]*?rmp::assets::detail::window_opened\(\);">Then
 the ready hook. <code>RMP_GAME</code>'s opens the window from <code>[window]</code> — vsync and a
 resizable window first, the frame cap before <code>InitWindow()</code> because raylib's DRM backend
 chooses the display mode from it, and never on the web or iOS, where the browser and the display
@@ -529,7 +529,7 @@ there. The window's close button still closes the game. A <code>SetExitKey()</co
 if (IsKeyPressed(KEY_ESCAPE)) rmp::app::quit();
 </pre>
 
-<p data-fw-grep="src/rmp/app/app.cpp::SetExitKey\(KEY_NULL\);[\s\S]*?if \(save_test &amp;&amp; !smoke_save_round_trip\(\)\) return;[\s\S]*?if \(test_window\.refused\) return;\s+SmokeTest_ReportBoot">Then,
+<p data-fw-grep="src/rmp/app/app.cpp::SetExitKey\(KEY_NULL\);[\s\S]*?if \(save_test &amp;&amp; !smoke_save_round_trip\(\)\) return;[\s\S]*?if \(test_window\.refused\) return;\s+rmp::smoke_test::report_boot">Then,
 under CI, a save is written to the platform's real folder and read back, and the boot is
 reported.</p>
 
