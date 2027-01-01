@@ -416,7 +416,7 @@ queued is drawn over everything, taking no input.</p>
 <h2 id="capture">4. The CI capture</h2>
 
 <p>Between the last draw and <code>EndDrawing()</code>, the framework calls
-<code>rmp::smoke_test::capture_frame()</code> from <code>tests/smoke_test.h</code>. In a normal run it returns
+<code>capture_frame()</code> from <code>tests/smoke_test.h</code>. In a normal run it returns
 at once. Under the frame budget CI sets (<code>RAY_TEST_MAX_FRAMES</code>), on one chosen frame it
 flushes raylib's batch, reads the frame back and checks it has something on it — and that is the
 only place it can: before the flush the frame holds nothing but the clear, and after
