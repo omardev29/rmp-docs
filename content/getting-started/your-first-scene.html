@@ -37,7 +37,7 @@ type means a typo is a compile error instead.</p>
 
 <pre data-lang="toml" data-project="my_game" data-file="rmp.toml">
 [window]
-title = "Coin Rabbit"
+title = "Coin Goddess"
 </pre>
 
 <p>The title goes in the window's title bar on the desktop, and under the app's icon on Android
@@ -123,7 +123,7 @@ game <code>rmp new</code> made also came with a test of its menu, in
 <code>tests/game/main_menu_test.cpp</code>. It makes the menu with no window, runs its
 <code>_ready()</code>, and checks that every file the menu asked for was found. A menu that asks
 for none passes, with a warning that the test checked nothing — and yours loads nothing yet: the
-rabbit comes back later. Keep the check, and leave the warning out:</p>
+goddess comes back later. Keep the check, and leave the warning out:</p>
 
 <pre data-lang="cpp" data-project="my_game" data-file="tests/game/main_menu_test.cpp">
 // The main menu finds every file it loads: a file renamed in resources/ and
@@ -219,7 +219,7 @@ rmp run
 <p>The menu has the game's name, Play takes you to the game screen and Back brings you to the
 menu again. Try it without the mouse: the first button of each screen already has the focus, so
 Enter presses it, and the up and down arrows move between buttons. The template's
-<code>rabbit.png</code> is still in <code>resources/</code>, unused for now: it comes back as the
+<code>logo.png</code> is still in <code>resources/</code>, unused for now: it comes back as the
 player.</p>
 
-<figure class="shot"><img src="/shots/tutorial/my_game/your-first-scene.png" alt="The menu: the title Coin Rabbit over a blue Play button and a Quit button, on a dark background" width="800" height="450" loading="lazy"><figcaption>The menu after this page, built from its code.</figcaption></figure>
+<figure class="shot"><img src="/shots/tutorial/my_game/your-first-scene.png" alt="The menu: the title Coin Goddess over a blue Play button and a Quit button, on a dark background" width="800" height="450" loading="lazy"><figcaption>The menu after this page, built from its code.</figcaption></figure>

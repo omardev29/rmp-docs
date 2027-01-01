@@ -20,6 +20,9 @@
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-weight: 760;
   font-size: 1.15rem;
   letter-spacing: -0.015em;
@@ -27,6 +30,10 @@
   text-decoration: none;
   white-space: nowrap;
 }
+
+/* The logo at the size it was made for: each of its files is the whole picture
+   taken down to that many pixels, and the browser resizes none of them. */
+.brand img { width: 32px; height: 32px; flex: none; }
 
 .sections {
   display: flex;

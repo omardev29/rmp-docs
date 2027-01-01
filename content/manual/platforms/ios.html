@@ -67,7 +67,7 @@ not committed. What goes into it:</p>
 <tr><td><code>[project] name</code></td><td>The product, the scheme and the Xcode project's name.</td></tr>
 <tr><td><code>[window] title</code></td><td>The name under the app's icon.</td></tr>
 <tr><td><code>[window] orientation</code></td><td>The supported orientations: both landscapes, portrait, or all three for <code>"unspecified"</code>. The same key sets Android.</td></tr>
-<tr><td><code>[icon] source</code></td><td>The app icon.</td></tr>
+<tr><td><code>[icon] source</code></td><td>The app icon. iOS rounds its corners, and takes none with a hole in it: what is transparent in yours is filled with <code>adaptive_background</code>.</td></tr>
 <tr><td><code>[ios.settings]</code></td><td>Raw Xcode build settings, copied in as they are — except an <code>OTHER_CPLUSPLUSFLAGS</code> of yours, which is added after the framework's own flags in that setting rather than replacing them.</td></tr>
 <tr><td>the git tag</td><td>The marketing version.</td></tr>
 </tbody>

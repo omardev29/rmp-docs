@@ -18,10 +18,10 @@ and set them in <code>rmp.toml</code>:</p>
 
 <pre data-lang="toml" data-project="my_game" data-file="rmp.toml">
 [android]
-application_id = "com.yourname.coinrabbit"
+application_id = "com.yourname.coingoddess"
 
 [ios]
-bundle_id = "com.yourname.coinrabbit"
+bundle_id = "com.yourname.coingoddess"
 </pre>
 
 <p>Choose with care: once an app is published on Google Play under an id, that id is its id for
@@ -35,7 +35,7 @@ the moment anything reads the file:</p>
 
 <pre data-lang="toml" data-expect="reject">
 [android]
-application_id = "com.yourname.coin-rabbit"
+application_id = "com.yourname.coin-goddess"
 </pre>
 
 <p>That is the rule for the whole <code>.toml</code>: a value that cannot work stops the build
@@ -77,7 +77,7 @@ repository on GitHub, tell git where it is, and push to it:</p>
 
 <pre data-lang="shell">
 git add -A
-git commit -m "Coin Rabbit"
+git commit -m "Coin Goddess"
 git remote add origin https://github.com/yourname/my_game.git
 rmp push
 </pre>

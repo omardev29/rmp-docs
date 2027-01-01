@@ -193,14 +193,14 @@ void GameScene::caught() { rmp::Scene::push&lt;GameOverScene&gt;(_coins); }
 
 <p>The keyboard and the gamepad have their key, but a phone has neither, so on Android and iOS the
 score gets a Pause button; the <code>#if</code> keeps it off a desktop, which has P and Escape.
-Where it is, it does not get in the game's way. The rabbit reads the arrows through
+Where it is, it does not get in the game's way. The goddess reads the arrows through
 <code>rmp::input</code>, so the interface knows this scene is being played and its button is a
 HUD's: it takes no focus by itself, so Enter and Space never press it in the middle of the game, and
 a finger or the mouse does. The <a href="/manual/modules/ui.html#a-button-in-the-hud">interface
 chapter</a> has the rest.</p>
 
 <p>The button is also where the pointer check of the player pays off. A finger on Pause is a finger
-on the screen, and <code>consumed_pointer()</code> is what keeps the rabbit from running to the
+on the screen, and <code>consumed_pointer()</code> is what keeps the goddess from running to the
 corner as the game pauses: the pointer is the interface's while it is on a button.</p>
 
 <h2>Run it</h2>

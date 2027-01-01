@@ -34,6 +34,7 @@ measures that protect the player of a release rather than find a mistake are in
 <tr><td><a href="#any-size">Proved for any size</a></td><td>a file of any length that makes its reader read outside of it</td><td><code>rmp test ikos</code></td><td>every push</td></tr>
 <tr><td><a href="#mutation">Mutation testing</a></td><td>a mistake in the code that no test would notice</td><td><code>rmp test mutation</code></td><td>every Sunday</td></tr>
 <tr><td><a href="#sanitize">Sanitizers</a></td><td>memory and arithmetic with no defined meaning, in any debug build</td><td><code>rmp test sanitize</code></td><td>every push</td></tr>
+<tr><td><a href="#invariants">What the framework asks itself</a></td><td>a mistake of the framework's own, at the line where it is made</td><td>any debug build</td><td>every push</td></tr>
 <tr><td><a href="#bits32">The tests in 32 bits</a></td><td>a size that does not fit on the web and on older phones</td><td><code>rmp test bits32</code></td><td>every push</td></tr>
 <tr><td><a href="#variants">The tests as a release, and strict</a></td><td>what the optimiser, the shipped C++ library or an ARM <code>char</code> does differently; an iterator of a container that changed</td><td><code>rmp test variants</code></td><td>every push</td></tr>
 <tr><td><a href="#disk">A disk that fails, a game that is killed</a></td><td>a save that is lost or half written</td><td><code>rmp test unit</code></td><td>every push</td></tr>
@@ -44,7 +45,7 @@ measures that protect the player of a release rather than find a mistake are in
 <tr><td><a href="#examples">Examples, booted</a> and <a href="#e2e">played</a></td><td>a game that cannot be won, a menu that cannot be reached, a pixel that moved</td><td><code>rmp test examples</code></td><td>every push</td></tr>
 <tr><td><a href="#coverage">What the tests reach</a></td><td>a line no test runs, a public function no test calls</td><td><code>rmp test coverage</code></td><td>every push</td></tr>
 <tr><td><a href="#mcdc">Conditions that decide (MC/DC)</a></td><td>a part of an <code>if</code> that no test has shown to matter</td><td><code>rmp test coverage</code></td><td>every push</td></tr>
-<tr><td><a href="#nightly">Memcheck and ThreadSanitizer</a></td><td>memory read before it was written; two threads on one variable</td><td>—</td><td>every night</td></tr>
+<tr><td><a href="#nightly">Memcheck and ThreadSanitizer</a></td><td>memory read before it was written, in a debug build and in a release; two threads on one variable</td><td>—</td><td>every night</td></tr>
 <tr><td><a href="/framework/performance.html#measured">The performance budget</a></td><td>a frame that costs more than it did</td><td><code>rmp test perf</code></td><td>every push</td></tr>
 <tr><td><a href="#gates">The gates</a>, and <a href="/framework/security.html#analysis">static analysis</a></td><td>a mistake that can be told by reading</td><td><code>rmp test</code>, <code>rmp lint</code></td><td>every push</td></tr>
 <tr><td><a href="#binaries">The binary, read</a></td><td>a release that is not what <code>rmp.toml</code> asked for</td><td><code>rmp test binaries</code></td><td>every target built</td></tr>
@@ -236,7 +237,11 @@ the phone's log and its pictures are brought back and
 <span data-fw-grep="tools/testlab_report.py::files the game asked for did not load">read by the framework</span>: the
 markers have to be there, every file has to have loaded, and there has to be something on the screen. The first
 two real phones it ran on are why. Both said that the game passed, and no file of
-<code>resources/</code> had loaded on either. <span data-fw-grep="raymob/app/build.gradle::// Google's TEST ads in every debug build, whatever ids the \.toml\n            // carries\. It is the build you tap through yourself, and the one\n            // Firebase Test Lab's Robo crawler taps at random">The robot taps whatever is on the screen,
+<code>resources/</code> had loaded on either.
+<span data-fw-grep="raymob/app/build.gradle::manifestPlaceholders\['GWP_ASAN'\] = 'always'">The phone also watches the game's
+memory, with Android's own <a href="https://developer.android.com/ndk/guides/gwp-asan">GWP-ASan</a>, in every
+start of a debug build: some of what the game asks for is put where a use of it after it was given back,
+or past its end, closes the game at that moment.</span> <span data-fw-grep="raymob/app/build.gradle::// Google's TEST ads in every debug build, whatever ids the \.toml\n            // carries\. It is the build you tap through yourself, and the one\n            // Firebase Test Lab's Robo crawler taps at random">The robot taps whatever is on the screen,
 and the debug build shows Google's test ads whatever ids the <code>.toml</code> carries, so none
 of its taps lands on a real ad.</span></p>
 
@@ -552,6 +557,39 @@ vendored code, never the framework's. <code>tests/sanitize_test.cpp</code> holds
 arrangement to what it promises: it runs a small program that leaks, overflows a buffer and
 overflows an integer on request, and each one has to be reported.</p>
 
+<h2 id="invariants">What the framework asks itself</h2>
+
+<p data-fw-grep="src/rmp/invariant.h::#define RMP_INVARIANT\(condition, promise\)">A sanitizer sees memory that is used wrong. It
+does not see a list that says an object is in one place while the object says it is in another: that
+is a mistake too, and it does its harm ten frames later and somewhere else. So the framework writes
+down what has to be true whatever a game does, as a sentence, and a debug build asks it each time it
+goes by:</p>
+
+<pre data-lang="text" data-fw-grep="src/rmp/scene/object.cpp::RMP_INVARIANT\(Storage::slot_index\(\*object\) == index,\n\s+&quot;an object is in the place it says it is in&quot;\);">
+RMP_INVARIANT(Storage::slot_index(*object) == index,
+              "an object is in the place it says it is in");
+</pre>
+
+<p data-fw-grep="src/rmp/app/report.cpp::a bug of the framework's, not of your game">One that is not true stops the game at that line
+and says which promise it was, in what file, and that the bug is the framework's and not the game's. A
+mistake of the game's is never one of these. That is
+<a href="/manual/help/troubleshooting.html">a warning, said once</a>, and the game goes on.</p>
+
+<ul>
+<li data-fw-grep="src/rmp/save/save.cpp::&quot;what is saved can be read back&quot;">What is saved is read back at once, before it goes to the disk.</li>
+<li data-fw-grep="src/rmp/dialogue/yarn_compile.cpp::&quot;a jump goes on, inside its node&quot;">Every jump of a dialogue that was compiled lands inside its own node.</li>
+<li data-fw-grep="src/rmp/scene/scene.cpp::&quot;no scene comes or goes while they are updated&quot;">No scene comes or goes while the scenes are being updated.</li>
+<li data-fw-grep="src/rmp/assets/aseprite.cpp::&quot;every cel shows one that is there&quot;">Every picture of an animation that borrows another borrows one that exists.</li>
+</ul>
+
+<p data-fw-grep="src/rmp/invariant.h::static_cast&lt;void&gt;\(sizeof\(\(condition\) \? 1 : 0\)\)">Nobody has to think of the case
+that breaks one: every unit test, property, fuzzed file and example played from a script asks them all,
+and so does a game while it is being written. A release has none of them. The condition is still
+compiled there, so it cannot go stale, and no code is made of it.</p>
+
+<p data-fw-grep="tools/prove.py::RMP_PROVED_BY_ESBMC">Where <a href="#proofs">ESBMC proves</a> a function, the promises inside
+it are proved with it: not that they held in every test, but that no input breaks them.</p>
+
 <h2 id="bits32">The same tests, in 32 bits</h2>
 
 <p data-fw-grep="tools/bits32_check.sh::run unit_test [^\n]*\n[\s\S]*?run property_test [^\n]*\nrun game_test [^\n]*\nrun ui_layout_test">A
@@ -832,7 +870,11 @@ through the whole reader.</p>
 
 <p data-fw-grep="tools/ci/nightly.sh::valgrind">Two tools see what the sanitizers of a debug build cannot, and are
 too slow for every push. valgrind's memcheck runs the unit tests and boots every example, and says
-where a decision was taken on memory nobody had written. ThreadSanitizer runs them again and says when
+where a decision was taken on memory nobody had written.
+<span data-fw-grep="tools/ci/nightly.sh::valgrind_release\(\) \{">It does so twice. Beside the debug build it runs
+the unit tests, the interface and the demo game as a player downloads them: the release's compiler, at
+<code>-O3</code>, with link-time optimisation. No sanitizer is in a release, and the optimiser can turn a
+mistake that was harmless into one that is not.</span> ThreadSanitizer runs them again and says when
 two threads use one variable with nothing between them. A finding of either, or of the night's fuzzing
 and random properties, opens an issue with the command that plays it again, and
 <a href="/framework/contributing/index.html">those issues are taken first</a>.</p>

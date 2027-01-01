@@ -82,7 +82,7 @@ and end the game. Replace both files:</p>
 
 <pre data-lang="cpp" data-project="my_game" data-file="src/scenes/game.h">
 #pragma once
-// The game: the rabbit, the coins and the bats, in an arena the size of the
+// The game: the goddess, the coins and the bats, in an arena the size of the
 // design resolution.
 
 #include &lt;rmp/scene.h&gt;
@@ -257,11 +257,11 @@ a death means is the game's business: here, it ends the game.</p>
 costs one: touching anything on the bats' layer.</li>
 <li data-fw-grep="include/rmp/behavior.h::float invulnerable_for = 0\.6f;">After a bite the
 player cannot be bitten again for 0.6 seconds, <code>Health</code>'s default, and blinks while
-that lasts. Each bite that lands starts the wait again, so a bat sitting on the rabbit costs a
+that lasts. Each bite that lands starts the wait again, so a bat sitting on the goddess costs a
 life every 0.6 seconds and not sixty a second: three lives last a little over a second.</li>
 <li><a href="ref:rmp::behavior::Health::on_death"><code>.on_death</code></a> runs once, when the
 last life goes, and calls <code>caught()</code>. <code>.destroy_on_death = false</code> leaves
-the rabbit on screen for the game over to be drawn over.</li>
+the goddess on screen for the game over to be drawn over.</li>
 </ul>
 
 <p>The fields are written in the order <code>Health</code> declares them, which C++20 requires of
@@ -287,7 +287,7 @@ in <code>src/scenes/</code>:</p>
 
 <pre data-lang="cpp" data-project="my_game" data-file="src/scenes/game_over.h">
 #pragma once
-// Pushed on top of the game when the rabbit is caught. The game stays on
+// Pushed on top of the game when the goddess is caught. The game stays on
 // screen, frozen, underneath.
 
 #include &lt;rmp/scene.h&gt;

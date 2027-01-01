@@ -225,7 +225,7 @@ rmp run
 
 <p><code>rmp new</code> makes a folder with the framework, the build and CI for every target, and
 a small game in <code>src/</code> to start from. <code>rmp run</code> builds it and opens the
-window: a menu with a rabbit on it. The first build compiles raylib and the framework, so it takes
+window: a menu with rmp's logo on it. The first build compiles raylib and the framework, so it takes
 a while; after that only what changed is compiled again.</p>
 
 <p>The folder is also a git repository, with every file already added. Commit it, so that what
@@ -246,7 +246,7 @@ places:</p>
 <tr><td><code>src/main.cpp</code></td><td>Where the game starts. It names the first scene, and that is all it does.</td></tr>
 <tr><td><code>src/scenes/</code></td><td>The scenes, one per file: <code>main_menu.h</code> and <code>main_menu.cpp</code> are the menu you just saw.</td></tr>
 <tr><td><code>include/</code></td><td>Your headers, when you want them apart from the code. This tutorial keeps each header beside its <code>.cpp</code> instead.</td></tr>
-<tr><td><code>resources/</code></td><td>Pictures and sounds, loaded by name. <code>rabbit.png</code> is the one on the menu.</td></tr>
+<tr><td><code>resources/</code></td><td>Pictures and sounds, loaded by name. <code>logo.png</code> is the one on the menu.</td></tr>
 <tr><td><code>tests/game/</code></td><td>Tests of your game, run with no window by <code>rmp test unit</code>. It starts with one, of the menu.</td></tr>
 <tr><td><code>branding/icon.png</code></td><td>The app's icon: the Android and iOS icons, and the one inside the Windows <code>.exe</code>, are all made from this one picture. It is not in <code>resources/</code> because the game never loads it.</td></tr>
 <tr><td><code>rmp.toml</code></td><td>The game's name, its window, its app ids and which platforms to build.</td></tr>
@@ -265,7 +265,7 @@ app id can never change once it is published.</p>
 <h2>The tutorial</h2>
 
 <p>The pages that follow turn the game <code>rmp new</code> made into a real one, a step at a time:
-<em>Coin Rabbit</em>, in which a rabbit gathers coins while bats close in on it. Each page shows
+<em>Coin Goddess</em>, in which Themis gathers coins while bats close in on her. Each page shows
 every source file it adds or changes, whole, and the keys it sets in
 <code>rmp.toml</code>, and ends with a game that builds and runs.</p>
 

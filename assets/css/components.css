@@ -191,6 +191,18 @@ figure > figcaption {
 .fields td.type code { color: var(--code-t); }
 
 /* --- cards: the home page and the example gallery ------------------------ */
+/* The logo on the front page: beside the text, and above it on a phone. */
+.front-logo {
+  float: right;
+  width: 220px;
+  height: 220px;
+  margin: 0 0 1rem 1.75rem;
+  background: url("../logo/logo-440.png") center / contain no-repeat;
+}
+@media (max-width: 640px) {
+  .front-logo { float: none; width: 168px; height: 168px; margin: 0 auto 1.25rem; }
+}
+
 .cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));

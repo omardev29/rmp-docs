@@ -300,11 +300,12 @@ def print_page(site, order, base: str) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}: the manual</title>
 <link rel="stylesheet" href="assets/site.css">
-<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/logo/logo-32.png" type="image/png" sizes="32x32">
 <style>
   body {{ max-width: 46rem; margin: 2rem auto; padding: 0 1rem; }}
   .print-page {{ break-before: page; }}
   .print-source {{ font-size: .8rem; color: var(--text-muted, #666); }}
+  .front-logo {{ display: none; }}
   .print-hint {{ border: 1px solid currentColor; padding: .75rem 1rem; border-radius: 6px; }}
   @media print {{ .print-hint {{ display: none; }} body {{ max-width: none; margin: 0; }} }}
 </style>

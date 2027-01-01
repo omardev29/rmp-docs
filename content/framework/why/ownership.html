@@ -76,10 +76,10 @@ unloads it. Loading the same name twice gives the same texture back with the cou
 is what lets a hundred enemies share one sprite without anyone deciding who owns it.</p>
 
 <pre data-lang="cpp" data-harness="members">
-rmp::Texture _rabbit;
+rmp::Texture _logo;
 
-void _ready() override { _rabbit = rmp::assets::load_texture("rabbit.png"); }
-void _draw() override { DrawTexture(_rabbit, 100, 100, WHITE); }
+void _ready() override { _logo = rmp::assets::load_texture("logo.png"); }
+void _draw() override { DrawTexture(_logo, 100, 100, WHITE); }
 </pre>
 
 <p>It converts to the raylib type it wraps, so every raylib function takes it. But only a variable

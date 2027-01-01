@@ -86,7 +86,7 @@ application_id = "com.raylib.raymob.mygame"
 <tr><td><code>[android.display] into_cutout</code></td><td data-fw-grep="src/rmp/ui/context.cpp::#if defined\(PLATFORM_ANDROID\) \|\| defined\(PLATFORM_IOS\)\s+// An approximation[^#]*return px\(24\.0f\);">The game draws behind the notch. raylib reports no safe area, so <code>rmp::ui</code> does not know where the notch is: on Android and iOS it pads every interface by a fixed 24 design units, whether this is on or off.</td></tr>
 <tr><td><code>[android.permissions] internet</code>, <code>vibration</code></td><td>The permissions the app asks for. Each one is shown on the Play listing, so ask for nothing you do not use. <code>vibration</code> is what raymob's <code>Vibrate</code> needs.</td></tr>
 <tr><td><code>[android.features] gyroscope</code>, <code>accelerometer</code></td><td><code>true</code> hides the app from devices without the sensor; <code>false</code> declares it optional.</td></tr>
-<tr><td><code>[icon] source</code>, <code>adaptive_background</code></td><td>Every launcher icon density, the round icon and the adaptive icon's foreground, made from one picture. That needs Pillow on the machine that configures.</td></tr>
+<tr><td><code>[icon] source</code>, <code>adaptive_background</code></td><td>Every launcher icon density, the round icon and the adaptive icon's foreground, made from one picture, and the colour behind it. That needs Pillow on the machine that configures.</td></tr>
 </tbody>
 </table>
 

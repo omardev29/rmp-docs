@@ -150,7 +150,10 @@ class BundleTest(unittest.TestCase):
         self.assertNotIn(f'src="{BASE}', page)
         # Its own icon, as every page has, or the browser asks for
         # /favicon.ico and the browser check reads a 404 in the console.
-        self.assertIn('<link rel="icon" href="assets/icon.svg"', page)
+        self.assertIn('<link rel="icon" href="assets/logo/logo-32.png"', page)
+        # The front page's logo is no picture of the manual: fetched at the end of
+        # this long a page, the browser check waited for it until its limit.
+        self.assertIn(".front-logo { display: none; }", page)
         self.assertIn('id="p1-waiting"', page)
 
 
