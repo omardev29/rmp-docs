@@ -367,14 +367,14 @@ that own what it makes. A game loads through <code>rmp::assets</code>, which han
 that frees the resource when its last copy goes:</p>
 
 <pre data-lang="cpp" data-harness="function" data-expect="gate" data-gate="ownership" data-rule="O2">
-const Texture2D rabbit = LoadTexture("rabbit.png");
-DrawTexture(rabbit, 100, 100, WHITE);
-UnloadTexture(rabbit);
+const Texture2D logo = LoadTexture("logo.png");
+DrawTexture(logo, 100, 100, WHITE);
+UnloadTexture(logo);
 </pre>
 
 <pre data-lang="cpp" data-harness="function">
-const rmp::Texture rabbit = rmp::assets::load_texture("rabbit.png");
-DrawTexture(rabbit, 100, 100, WHITE);
+const rmp::Texture logo = rmp::assets::load_texture("logo.png");
+DrawTexture(logo, 100, 100, WHITE);
 </pre>
 
 <p><a href="/framework/why/ownership.html">Ownership</a> has what owns what in the framework —

@@ -20,7 +20,7 @@ The framework is read from `--framework PATH`, `$RMP_FRAMEWORK`, or `../rmp`.
 | --- | --- |
 | `content/` | one HTML fragment per page, after a front-matter comment |
 | `templates/` | what goes around every page |
-| `assets/` | the stylesheets, the scripts, the self-hosted fonts |
+| `assets/` | the stylesheets, the scripts, the self-hosted fonts, the logo at each size it is shown |
 | `tools/` | `build.py` and its modules |
 | `tests/` | the unit tests, a red and a green fixture for every gate, the browser checks |
 

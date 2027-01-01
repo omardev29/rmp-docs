@@ -223,7 +223,7 @@ class StyleTest(unittest.TestCase):
         if not (FRAMEWORK / "tools" / "ownership_check.sh").is_file():
             self.skipTest("no tools/ownership_check.sh in the framework")
         s = snippets.Snippet("content/x.html", 1, "cpp",
-                             'Texture2D picture = LoadTexture("rabbit.png");\nUnloadTexture(picture);',
+                             'Texture2D picture = LoadTexture("logo.png");\nUnloadTexture(picture);',
                              "function", expect_gate="ownership", gate_rule="O2")
         self.assertIsNone(snippets.check([s], FRAMEWORK, jobs=1)[0][1])
         s.gate_rule = "O1"
@@ -300,8 +300,8 @@ class RightWayGatesTest(unittest.TestCase):
                 self.assertIn(f": {rule} ", why)
 
     def test_a_raylib_resource_made_outside_its_owner_is_refused(self):
-        why = self.run_one('const Texture2D rabbit = LoadTexture("rabbit.png");\n'
-                           "UnloadTexture(rabbit);", harness="function")
+        why = self.run_one('const Texture2D logo = LoadTexture("logo.png");\n'
+                           "UnloadTexture(logo);", harness="function")
         self.assertIn("is shown as the right way, and tools/ownership_check.sh refuses it", why)
         self.assertIn("O2 LoadTexture", why)
 

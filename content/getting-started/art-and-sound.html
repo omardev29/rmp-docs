@@ -1,13 +1,13 @@
 <!--
 title: Art and sound
 nav: 5. Art and sound
-description: Give the rabbit, the coins and the bats pictures and sounds copied from the framework's examples, loaded by name from resources/, and see what a release does with that folder.
+description: Give the player, the coins and the bats pictures and sounds copied from the framework's examples, loaded by name from resources/, and see what a release does with that folder.
 order: 50
 -->
 <h1>Art and sound</h1>
 
 <p class="lede">Boxes and circles were enough to make the game work. Now it gets pictures and
-sounds: the rabbit that has been in <code>resources/</code> since the start, and a coin, a bat and
+sounds: the goddess that has been in <code>resources/</code> since the start, and a coin, a bat and
 three sounds copied from one of the framework's own example games.</p>
 
 <h2>The files</h2>
@@ -36,16 +36,16 @@ cp ~/rmp/examples/games/07_platformer/resources/music.ogg resources/
 </pre>
 
 <p>They are Kenney's work (kenney.nl), from his Pixel Platformer, Impact Sounds, Interface Sounds
-and Music Loops packs, and so is the rabbit, from his Animal Pack. All of it is CC0: public domain,
+and Music Loops packs. All of it is CC0: public domain,
 free for any use, with nothing asked in return, not even a credit. The framework's copy keeps the
-details in <code>examples/games/07_platformer/resources/License-kenney.txt</code>, and the
-rabbit's licence is the <code>License.txt</code> already in your <code>resources/</code>.</p>
+details in <code>examples/games/07_platformer/resources/License-kenney.txt</code>. The goddess is
+Themis, from rmp's own logo, and comes under the framework's licence, the MIT one.</p>
 
 <p>The two <code>.aseprite</code> files are sprite sheets as Aseprite saves them, several frames
 of a little animation in each. The framework reads them as they are: there is no export step
 between drawing a frame and seeing it in the game.</p>
 
-<h2>A picture for the rabbit</h2>
+<h2>A picture for the player</h2>
 
 <p>The player gets its picture in place of the white box, in its <code>_ready()</code>. Replace
 the player's code:</p>
@@ -65,11 +65,11 @@ constexpr float SPEED = 260; // design units per second
 } // namespace
 
 void Player::_ready() {
-    sprite.texture = rmp::assets::load_texture("rabbit.png");
-    sprite.size = { 44, 64 };
-    // The body, and not the ears: a bat that only brushes an ear misses.
-    collider = rmp::rect({ 34, 40 });
-    collider.offset = { 0, 10 };
+    sprite.texture = rmp::assets::load_texture("logo.png");
+    SetTextureFilter(sprite.texture, TEXTURE_FILTER_BILINEAR);
+    sprite.size = { 64, 64 };
+    // Her, and not the empty corners of the picture: a bat in one of them misses.
+    collider = rmp::rect({ 36, 56 });
 
     collision_layer = layer::PLAYER;
     collision_mask = layer::COIN | layer::BAT;
@@ -88,7 +88,7 @@ void Player::_update(float /*delta*/) {
 }
 </pre>
 
-<p><a href="ref:rmp::assets::load_texture"><code>rmp::assets::load_texture("rabbit.png")</code></a>
+<p><a href="ref:rmp::assets::load_texture"><code>rmp::assets::load_texture("logo.png")</code></a>
 takes a name, not a path: the file is looked for in <code>resources/</code>, or in the pack that
 a release can carry instead, as the end of this page shows. What it returns is an
 <a href="ref:rmp::Texture"><code>rmp::Texture</code></a>, which frees itself when the last copy of
@@ -96,13 +96,15 @@ it goes, so there is no unload to remember; asking twice for the same name gives
 back, not a second copy.</p>
 
 <p>An object with a <a href="ref:rmp::Object::sprite"><code>sprite</code></a> draws that instead
-of its shape. The picture is 284 by 414 pixels, far too big for the arena, and
-<code>sprite.size</code> draws it at 44 by 64 units instead.</p>
+of its shape. The picture is 256 by 256 pixels, far too big for the arena, and
+<code>sprite.size</code> draws it at 64 by 64 units instead. <code>SetTextureFilter</code> is
+raylib's: it smooths a picture that is drawn smaller or larger than it is. Leave it out for pixel
+art, which is better with its pixels sharp.</p>
 
-<p>Without a shape, an object collides as its picture, and a rabbit's picture is mostly ears. The
+<p>Without a shape, an object collides as its picture, and this one has nothing in its corners. The
 <a href="ref:rmp::Object::collider"><code>collider</code></a> says what it collides as instead: a
-box over the body, moved down by its <code>offset</code>, so a bat that only brushes an ear
-misses.</p>
+box over the goddess, so a bat that only crosses a corner of the picture misses. Its
+<code>offset</code> would move it, for a picture whose body is not in the middle.</p>
 
 <h2>Coins that spin, bats that flap</h2>
 
@@ -333,9 +335,9 @@ up for this game, and it ends up inside the game's binary.</p>
 rmp run
 </pre>
 
-<p>Music on the menu, a rabbit in the arena, and spinning coins and flapping bats, each with its
+<p>Music on the menu, a goddess in the arena, and spinning coins and flapping bats, each with its
 sound. The <a href="/manual/modules/sprites.html">Sprites</a>,
 <a href="/manual/modules/assets.html">Assets</a> and <a href="/manual/modules/audio.html">Audio</a>
 chapters of the manual go further into each.</p>
 
-<figure class="shot"><img src="/shots/tutorial/my_game/art-and-sound.png" alt="The same game with its art: the rabbit as the player, a coin and a bat drawn from their sheets, and the coins and lives at the top" width="800" height="450" loading="lazy" data-scene="GameScene" data-header="scenes/game.h"><figcaption>The game after this page, built from its code and started in its game scene.</figcaption></figure>
+<figure class="shot"><img src="/shots/tutorial/my_game/art-and-sound.png" alt="The same game with its art: Themis as the player, a coin and a bat drawn from their sheets, and the coins and lives at the top" width="800" height="450" loading="lazy" data-scene="GameScene" data-header="scenes/game.h"><figcaption>The game after this page, built from its code and started in its game scene.</figcaption></figure>

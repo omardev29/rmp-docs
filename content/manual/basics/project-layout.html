@@ -108,7 +108,7 @@ my_game/
 ├── include/
 │   └── rmp/                    the framework's headers
 ├── game.cmake                  yours: your own CMake, for the libraries you add
-├── resources/                  yours: art, sounds, fonts, levels (rabbit.png to start)
+├── resources/                  yours: art, sounds, fonts, levels (logo.png to start)
 ├── branding/icon.png           yours: the one picture the app icons are made from
 ├── README.md                   yours: written by rmp new
 ├── .clang-tidy                 what rmp analyze asks of your code; change it to taste
@@ -210,7 +210,7 @@ loops belong to the browser and to UIKit and are written by the framework's entr
 <h2>resources/</h2>
 
 <p>The game loads its files from <code>resources/</code> by name —
-<code>rmp::assets::load_texture("rabbit.png")</code> — without knowing whether they are loose files
+<code>rmp::assets::load_texture("logo.png")</code> — without knowing whether they are loose files
 or packed into one encrypted <code>resources.rres</code>. While you work they are loose, so a new
 picture is in the game the next time it runs. <code>rmp pack</code> bundles the folder into a
 <code>resources.rres</code> inside it, the way a release does, and <code>rmp unpack</code> deletes the

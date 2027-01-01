@@ -202,7 +202,7 @@ picture.</p>
 rmp::Texture face;                // owns the picture
 Color hurt{ 255, 120, 120, 255 }; // a member: alive for as long as the scene
 
-void _ready() override { face = rmp::assets::load_texture("rabbit.png"); }
+void _ready() override { face = rmp::assets::load_texture("logo.png"); }
 
 void _draw() override {
     Texture2D frame_face = face; // the raylib struct, for this frame

@@ -866,17 +866,15 @@ class Site:
         css = "\n".join((self.docs / "assets" / "css" / name).read_text(encoding="utf-8")
                         for name in CSS_ORDER)
         (assets).mkdir(parents=True, exist_ok=True)
-        # The stylesheet lives at assets/site.css and the fonts under
-        # assets/fonts/: its url("../fonts/...") paths were written from
-        # assets/css/, one level deeper, so they are rewritten here.
-        css = css.replace('url("../fonts/', 'url("fonts/')
+        # The stylesheet lives at assets/site.css, the fonts under
+        # assets/fonts/ and the logo under assets/logo/: its url("../fonts/...")
+        # paths were written from assets/css/, one level deeper, so they are
+        # rewritten here.
+        css = css.replace('url("../', 'url("')
         (assets / "site.css").write_text(css, encoding="utf-8")
         shutil.copytree(self.docs / "assets" / "js", assets / "js")
         shutil.copytree(self.docs / "assets" / "fonts", assets / "fonts")
-        for extra in ("icon.svg",):
-            src = self.docs / "assets" / extra
-            if src.is_file():
-                shutil.copy(src, assets / extra)
+        shutil.copytree(self.docs / "assets" / "logo", assets / "logo")
         (self.out / ".nojekyll").write_text("")
         for name, data in self.served.items():
             (self.out / name).parent.mkdir(parents=True, exist_ok=True)
