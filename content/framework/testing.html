@@ -188,8 +188,7 @@ once in the log — a widget outside <code>begin()</code>/<code>end()</code>, an
 defined — is counted, and the last frame prints the count, <samp>RAY_TEST_REPORTS=0</samp> when
 there was none. Anything else fails the stage, with the warnings it counted: <samp>the framework
 reported a mistake in the game (the WARNING lines above, said once each)</samp>. That holds in a game
-<code>rmp new</code> makes as much as in the framework; a game in plain C has no framework to report
-anything, and prints no count.</p>
+<code>rmp new</code> makes as much as in the framework.</p>
 
 <p data-fw-grep="include/rmp/assets.h::nothing in the pack and nothing on disk, or a file that is there and does not\s+// decode">The
 count in <code>assets_failed</code> is of every load that gave nothing usable: a name with nothing
@@ -254,8 +253,7 @@ it twice, and each start must boot with <code>assets_failed=0</code>. First wher
 from the project folder, with no <code>resources/</code> next to the executable: only a
 <code>resources/</code> beside it may move a release, so this one has to stay where it was started
 and read the project's. Then laid out as the archive ships it, from another folder. The macOS and
-BSD jobs run it, and so does the job that makes a game in plain C, whose own <code>main()</code>
-does the moving instead of the framework's entry point. Linux x64, arm64 and RISC-V start the
+BSD jobs run it, and so does the job that makes a game with <code>rmp new</code>. Linux x64, arm64 and RISC-V start the
 unzipped archive from another folder, Windows starts the <code>.exe</code> from one, and the musl and DRM
 containers start the game from <code>/</code>. On NetBSD and OpenBSD, which cannot say where an
 executable is, the check starts the shipped release from its own folder and wants the line that
@@ -322,21 +320,17 @@ its two halves: <code>boot</code>, the first five steps below, and <code>e2e</co
 which CI runs in two jobs side by side.</span></p>
 
 <ol>
-<li data-fw-grep="tools/examples_check.sh::OPT_OUT=&quot;examples/plain_c/src/main\.c&quot;">Every
-C++ example has the shape of an entry point that works on every platform: its own
+<li data-fw-grep="tools/examples_check.sh::writes its own int main\(\)">Every
+example has the shape of an entry point that works on every platform: its own
 <code>int main()</code>, or a loop on <code>WindowShouldClose()</code>, compiles everywhere and does
-not run on the web or iOS, so it is refused. The one exception is the plain C example, which writes
-its own <code>main()</code> and loop on purpose; it is allowed only while its own comment keeps
-saying which platforms that rules out and why.</li>
+not run on the web or iOS, so it is refused. So is an example written in C.</li>
 <li>Every example directory became a build target, and the number of targets is the number of
 directories — a pattern that stops matching would otherwise look exactly like a folder where
 everything passes.</li>
-<li data-fw-grep="tools/examples_build.sh::#   3\. Every example that has an entry point boots, draws pixels and exits\n[\s\S]*?#      made no mistake the framework reports \(RAY_TEST_REPORTS=0\) -- but the\n#      plain C one">Every
+<li data-fw-grep="tools/examples_build.sh::#   3\. Every example that has an entry point boots, draws pixels and exits\n[\s\S]*?#      made no mistake the framework reports \(RAY_TEST_REPORTS=0\)">Every
 example with an entry point is built against the software renderer, booted for a budget of frames,
 and required to boot with no asset missing, draw, exit cleanly, leave a screenshot and make no
-mistake the framework reports. The plain C example is booted like the rest: it calls the C
-smoke-test hooks the entry point calls for every other example, and has no framework to report
-anything.</li>
+mistake the framework reports.</li>
 <li data-fw-grep="tools/examples_build.sh::for size in 450x800 1280x450; do">At the design size every
 <code>[window] stretch</code> draws the same picture, so the stretch example is booted twice more,
 in a window taller than it is wide and in one wider than 16:9, letterboxed, and its last frame
@@ -494,11 +488,10 @@ test holds the arrangement together. Every example in <code>examples/games/</cod
 <code>examples/ui/</code>, <code>examples/scenes/</code>, <code>examples/input/</code> and
 <code>examples/ecs/</code> has a script, or a line in <code>tests/e2e/pending.txt</code> — a list that may only get shorter, and has
 nothing left in it.
-<span data-fw-grep="tests/configure_test.py::NOT_PLAYED = \{\n        &quot;ads&quot;: &quot;rmp::ads shows an ad on Android only:[\s\S]*?&quot;assets&quot;: &quot;assets/01_loading shows a picture and a line of text, and its &quot;\s+&quot;two keys play a sound -- the run has no sound device[\s\S]*?&quot;platform&quot;: &quot;02_mobile_raymob is Android's raymob API, compiled out &quot;\s+&quot;everywhere else; 03_minimal_includes has no main\(\)[\s\S]*?&quot;plain_c&quot;: &quot;plain C with its own main\(\): the driver plays a game through &quot;\s+&quot;rmp's seams, and it has none">Every
+<span data-fw-grep="tests/configure_test.py::NOT_PLAYED = \{\n        &quot;ads&quot;: &quot;rmp::ads shows an ad on Android only:[\s\S]*?&quot;assets&quot;: &quot;assets/01_loading shows a picture and a line of text, and its &quot;\s+&quot;two keys play a sound -- the run has no sound device[\s\S]*?&quot;platform&quot;: &quot;02_mobile_raymob is Android's raymob API, compiled out &quot;\s+&quot;everywhere else; 03_minimal_includes has no main\(\)">Every
 other area of <code>examples/</code> is named in the test with the reason it is not played — an ad
 shows only on Android; the loading example's keys only play a sound, in a run with no sound
-device; the platform examples are Android's own API, or never run at all; and the plain C example
-has none of the seams the driver plays a game through — so a new area is a decision and not a
+device; and the platform examples are Android's own API, or never run at all — so a new area is a decision and not a
 gap.</span> Every shot has its picture and every picture a shot that takes it, and the build
 refuses a script that plays no example.</p>
 
@@ -742,6 +735,12 @@ over;</li>
 <li data-fw-grep="tests/prove/resources.cpp::so the four proofs below are\n// every step from everywhere">and a texture's
 handles, copied, moved and dropped, unload it once, with the last one.</li>
 </ul>
+
+<p data-fw-grep="tests/prove/container.cpp::each thing in it is made once and ended once">The same goes for the
+lists. Wherever the framework kept an array and, beside it, how many of it were in use, there is now a
+<a href="/manual/modules/container.html"><code>FixedVector</code></a>, which is proved on its own: nothing
+is written past its room and nothing is read that was never put there, whatever is put, taken out and
+moved.</p>
 
 <h2 id="any-size">Proved for a file of any size</h2>
 
@@ -1135,8 +1134,7 @@ the canary, it runs only in the framework's own repository.</span></p>
 <p data-fw-grep=".github/workflows/ci.yml::#   push / pull_request  -&gt;  fast lane: Linux x64, Web, Android, Windows x64"><span data-fw-grep=".github/workflows/ci.yml::  coverage:\n    needs: config\n[\s\S]*?  deep:\n    needs: config\n[\s\S]*?  docs:\n    needs: config\n">Each
 of these starts as soon as the configuration is read, beside the others and beside the platform
 builds, so the run takes as long as its longest job rather than their sum.</span> The same push
-makes a new game with <code>rmp new</code> and runs that game's own checks, follows the recipe at
-the top of <code>examples/plain_c/src/main.c</code> in a copy of that game, boots the result and
+makes a new game with <code>rmp new</code>, runs that game's own checks and
 starts its release from the project folder and from another, checks this documentation site
 against the commit, and builds the fast lane: Linux x64, the web, Android, Windows x64, macOS and iOS. A
 release tag builds every target, and so can a run started by hand.

@@ -85,6 +85,11 @@ class Page:
         return "../" * self.depth
 
 
+def breakable(name: str) -> str:
+    """A name for HTML that a narrow screen may break after each of its `::`."""
+    return html.escape(name).replace("::", "::<wbr>")
+
+
 def relative(from_url: str, to: str) -> str:
     """A link from one page to a site path ("manual/x.html#y"), relative, so
     the site works under any prefix and from the file system."""
@@ -773,10 +778,10 @@ class Site:
                 bits = []
                 if prev_p:
                     bits.append(f'<a class="prev" href="{html.escape(relative(page.url, prev_p.url))}">'
-                                f"<small>Previous</small>{html.escape(prev_p.nav_title or prev_p.title)}</a>")
+                                f"<small>Previous</small>{breakable(prev_p.nav_title or prev_p.title)}</a>")
                 if next_p:
                     bits.append(f'<a class="next" href="{html.escape(relative(page.url, next_p.url))}">'
-                                f"<small>Next</small>{html.escape(next_p.nav_title or next_p.title)}</a>")
+                                f"<small>Next</small>{breakable(next_p.nav_title or next_p.title)}</a>")
                 if bits:
                     pager = f'<nav class="pager" aria-label="Previous and next">{"".join(bits)}</nav>'
         site_title = self.config["site"]["title"]

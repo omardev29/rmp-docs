@@ -10,8 +10,7 @@ project in its own folder under <code>examples/</code>, and {{count:games}} of t
 you can play from start to finish.</p>
 
 <p data-fw-grep="tools/examples_build.sh::What is NOT run: the header-only examples, which are compiled and have\s+# nothing to run\.">Every
-example is built by CI on every change to the framework, and every one that is a program — the
-plain C one included — is started, headless, with a screenshot taken of it, and has to boot with
+example is built by CI on every change to the framework, and every one that is a program is started, headless, with a screenshot taken of it, and has to boot with
 every asset loaded, draw and exit cleanly. An example that is a source file with no program in
 it is compiled, and has nothing to run. None of them can quietly stop working.</p>
 

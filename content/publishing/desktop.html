@@ -55,15 +55,6 @@ than the one that builds them, so the packer is a program for that processor.
 is built for the same processor, but its packer is linked against musl, and the glibc build image
 that makes the archive has no musl to run it with.</span></p>
 
-<p data-fw-grep="tools/ship_resources.sh::^if \[ -d src/rmp \]; then">A game written in plain C, without the framework's <code>src/rmp/</code> — the way out
-<code>examples/plain_c</code> shows — gets the loose files and a <code>PACK_SKIPPED.txt</code> in
-every archive: raw raylib cannot read the pack, and nothing of the framework's is there to read it
-for the game. <code>tools/ship_resources.sh</code> makes that choice for the packaging steps of
-<code>linux-x64-glibc</code>, <code>linux-arm64-glibc</code>, both DRM targets, macOS and the
-BSDs, and the <code>windows-x64</code> step makes the same one in PowerShell. The three archives
-above never call it: they always carry the loose files, and their note gives the reason of the
-paragraph above.</p>
-
 <h3>It starts from any folder</h3>
 
 <p data-fw-grep="src/rmp/app/app.cpp::is_directory\(folder / RMP_RESOURCES_PATH, error\)">A release build reads <code>./resources/</code>, and <code>.</code> is the folder the game
@@ -73,10 +64,7 @@ executable, when that folder has a <code>resources/</code> beside it, and says s
 a change of directory rather than a different path, so a plain raylib call with a relative path
 under <code>resources/</code> finds its file too. The iOS app does the same with its bundle. A
 release with no <code>resources/</code> next to the executable — built in the project and started
-from the project's root — keeps reading the working directory's.
-<span data-fw-grep="examples/plain_c/src/main.c::const char \*folder = GetApplicationDirectory\(\);\n    if \(folder\[0\] != '\\0' &amp;&amp;\n        DirectoryExists\(TextFormat\(&quot;%s%s&quot;, folder, RMP_RESOURCES_PATH\)\)\) \{\n        ChangeDirectory\(folder\);">A
-game in plain C has no entry point of the framework's to do this, so its own <code>main()</code>
-makes the same move under the same condition, as <code>examples/plain_c</code> shows.</span></p>
+from the project's root — keeps reading the working directory's.</p>
 
 <p>NetBSD and OpenBSD are the exception: raylib cannot ask either system where an executable is,
 so there the game reads <code>resources/</code> from the working directory and logs

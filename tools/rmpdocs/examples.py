@@ -23,7 +23,7 @@ LANG = {".cpp": "cpp", ".h": "cpp", ".hpp": "cpp", ".c": "c"}
 
 @dataclass
 class Example:
-    path: str                  # games/01_pong, plain_c
+    path: str                  # games/01_pong
     title: str
     summary: str = ""          # markdown, from examples/README.md
     play: bool = False
@@ -55,8 +55,6 @@ def find(framework: Path) -> list[str]:
 
 
 def title_of(path: str) -> str:
-    if path == "plain_c":
-        return "Plain C"
     name = path.rsplit("/", 1)[-1]
     name = re.sub(r"^\d+_", "", name).replace("_", " ")
     return name[0].upper() + name[1:]
@@ -69,8 +67,6 @@ def readme_rows(framework: Path) -> dict[str, str]:
     for m in re.finditer(r"^\| \[[^\]]+\]\(([^)]+)\) \| (.+?) \|\s*$", text, re.M):
         link, body = m.group(1), m.group(2)
         path = re.sub(r"/src/.*$", "", link)
-        if path == "main.c" or link.startswith("plain_c"):
-            path = "plain_c"
         out[path] = body
     return out
 
@@ -284,7 +280,7 @@ def page_body(ex: Example, framework_repo: str, ref: str, built: dict, posters: 
                        f'starts" width="800" height="450"></p>')
         out.append('<div class="callout"><span class="callout-title">Not playable here</span>'
                    f"<p>{prose.inline(ex.reason)}</p></div>")
-    name = ex.path.rsplit("/", 1)[-1] if ex.path != "plain_c" else "plain_c"
+    name = ex.path.rsplit("/", 1)[-1]
     out.append("<h2 id=\"run-it\">Run it</h2><p>From a clone of the framework:</p>"
                f'<pre data-lang="shell">rmp example {html.escape(name)}</pre>')
     if ex.keys:
@@ -314,7 +310,7 @@ def page_body(ex: Example, framework_repo: str, ref: str, built: dict, posters: 
 def gallery(examples: list[Example], posters: set, framework_repo: str, ref: str) -> str:
     areas: dict[str, list[Example]] = {}
     for ex in examples:
-        areas.setdefault(ex.area or "plain C", []).append(ex)
+        areas.setdefault(ex.area, []).append(ex)
     out = []
     for area, items in areas.items():
         out.append(f'<h2 id="area-{html.escape(area.replace(" ", "-"))}">{html.escape(area.capitalize() if area != "ui" else "UI")}</h2>')

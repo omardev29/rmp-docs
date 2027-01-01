@@ -62,7 +62,7 @@ Clang is what <code>[dev] compiler</code> builds your debug builds with unless y
 while CI builds the Windows x64 release and the NetBSD one with GCC. A game that built clean on the
 laptop would fail on those builds twenty minutes into CI.</p>
 
-<p data-fw-grep="CMakeLists.txt::set\(RMP_STRICT_CXX_FLAGS -Werror=reorder-init-list\)[\s\S]*?if\(TARGET rmp\)\s+target_compile_options\(rmp PUBLIC">So
+<p data-fw-grep="CMakeLists.txt::set\(RMP_STRICT_CXX_FLAGS -Werror=reorder-init-list\)[\s\S]*?target_compile_options\(rmp PUBLIC">So
 the framework makes Clang refuse it too, in each of the three build systems. The <code>rmp</code>
 library carries <code>-Werror=reorder-init-list</code> for Clang and AppleClang as a public option,
 which every game, example and test that links it inherits, and Android's native build, which the

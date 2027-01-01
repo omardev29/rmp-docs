@@ -116,7 +116,7 @@ const float centre_x = RMP_WINDOW_WIDTH / 2.0f;   // [window] width
 TraceLog(LOG_INFO, "%s starting", RMP_PROJECT_NAME); // [project] name
 </pre>
 
-<p>They are macros rather than constants so that a game in plain C can use them too. Not every key
+<p>They are macros rather than constants so that <code>#if</code> can ask them. Not every key
 has one: only the ones the game itself reads, such as the window, the UI's starting font and scale,
 the volumes and the save settings. <a href="/manual/basics/headers.html#rmp-config-h">Headers</a>
 explains the file, and the <a href="/reference/macros.html#from-the-toml">macros reference</a> lists

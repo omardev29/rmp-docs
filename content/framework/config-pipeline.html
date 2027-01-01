@@ -217,7 +217,7 @@ rebuilds nothing.</p>
 <tr><td><code>cmake/generated/raylib_flags.cmake</code></td><td>raylib's complete set of feature flags: the modules <code>[raylib] disabled_modules</code> takes out, the formats <code>[raylib.formats]</code> lists, and the rest of <code>[raylib]</code>, <code>[window] wait</code> and <code>[audio] latency_ms</code></td><td>CMake, and the Android build's own CMake</td></tr>
 <tr><td><code>cmake/generated/dev_toolchain.cmake</code>, <code>dev_linker.cmake</code> and <code>dev_sanitize.cmake</code></td><td>the compiler, the linker and the sanitizers from <code>[dev]</code></td><td>debug builds only: a release never reads them</td></tr>
 <tr><td><code>cmake/generated/rmp_web_name.js</code></td><td>the name of the game's save database in the browser</td><td>the web build</td></tr>
-<tr><td><code>include/rmp/generated/config.h</code></td><td>every value a game can read in C or C++, as <code>RMP_</code> macros</td><td>your code, through every public header — <a href="#config-h">below</a></td></tr>
+<tr><td><code>include/rmp/generated/config.h</code></td><td>every value a game can read, as <code>RMP_</code> macros</td><td>your code, through every public header — <a href="#config-h">below</a></td></tr>
 <tr><td><code>raymob/generated.properties</code></td><td>the Android application id, minimum SDK, version, the OpenGL ES version to compile for, permissions, and whether AdMob is on and its ids</td><td>Gradle</td></tr>
 <tr><td><code>raymob/app/generated/AndroidManifest.xml</code></td><td>the manifest, with each permission and feature element kept or dropped</td><td>Gradle</td></tr>
 <tr><td><code>ios/project.yml</code></td><td>the iOS app: bundle id, deployment target, orientations, header paths, the compiler flag that refuses out-of-order initialisers, the licence notice</td><td>XcodeGen, which makes the Xcode project</td></tr>
@@ -263,9 +263,9 @@ const float centre_y = RMP_WINDOW_HEIGHT / 2.0f;
 TraceLog(LOG_INFO, "%s starts at %.0f, %.0f", RMP_WINDOW_TITLE, centre_x, centre_y);
 </pre>
 
-<p data-fw-grep="include/rmp/config.h::They are macros rather than constants on purpose: a game in plain C">They
-are macros and not C++ constants because a game in plain C uses them too, and C has no namespaces
-to put a constant in. Each one is named after its key: <code>[window] width</code> is
+<p data-fw-grep="include/rmp/config.h::They are macros rather than constants on purpose: an `#if` can ask them">They
+are macros and not C++ constants because <code>#if</code> can ask them, and so can a C library the game
+brings. Each one is named after its key: <code>[window] width</code> is
 <a href="/reference/macros.html#toml-RMP_WINDOW_WIDTH"><code>RMP_WINDOW_WIDTH</code></a>.
 <a href="/reference/macros.html#from-the-toml">Macros</a> lists all of them, read from
 <code>configure.py --print-defines</code>.</p>

@@ -316,9 +316,8 @@ measure
 <a href="/framework/testing.html#proofs">its proofs</a>, those
 <a href="/framework/testing.html#any-size">for a file of any size</a> among them, run the
 <a href="/framework/testing.html#ci">deep tests' short runs</a>, make a game with
-<code>rmp new</code> to test it — and a copy of that game in plain C, made the way
-<code>examples/plain_c</code> says, booted and its release started from the project folder and
-from another — and check this documentation against the commit.
+<code>rmp new</code> to test it, with its release started from the project folder and
+from another, and check this documentation against the commit.
 <span data-fw-grep=".github/workflows/ci.yml::# tidy, examples, e2e, rmp_new, coverage, deep, docs, perf, bits32, variants, prove and ikos are the\n  # framework's own; a game skips them\.">A
 release of the framework waits for every one of those jobs; in a game they are skipped, and the
 release does not wait for them.</span></p>
@@ -349,7 +348,7 @@ marker.</dd>
 in a sane range. A broken shader or a lost texture still boots and still exits cleanly; a blank
 frame does not pass this.</dd>
 <dt><code>RAY_TEST_DONE_FRAMES</code></dt>
-<dd data-fw-grep="tests/smoke_test.h::if \(\+\+SmokeTest_frame &gt;= SmokeTest_maxFrames\) \{\n        TraceLog\(LOG_INFO, &quot;RAY_TEST_DONE_FRAMES">The game drew every frame of its budget without dying: a crash in the middle of a run fails
+<dd data-fw-grep="tests/smoke_test.h::if \(\+\+run\.frame &lt; run\.max_frames\) return false;\n    TraceLog\(LOG_INFO, &quot;RAY_TEST_DONE_FRAMES">The game drew every frame of its budget without dying: a crash in the middle of a run fails
 here. It is printed at the end of the last frame, before the game shuts down, so a crash while it
 shuts down comes after it.</dd>
 </dl>
@@ -572,7 +571,7 @@ other exceptions are narrow. The job that boots DRM installs the kernel's extra 
 runner when the virtual display driver is missing from it, after the binary it tests has already
 been built: it is the one place a Linux job downloads.</p>
 
-<p data-fw-grep="tools/ci/web.sh::npx playwright install chromium --with-deps">And the web test installs the system libraries Chromium needs with
+<p data-fw-grep="tools/ci/web.sh::npx --no-install playwright install chromium --with-deps">And the web test installs the system libraries Chromium needs with
 <code>playwright install --with-deps</code>, which takes them from the runner's Ubuntu package
 mirror at whatever version it serves that day; nothing pins or checksums them. The game it tests is
 built before, in the image.</p>

@@ -268,9 +268,7 @@ the vendored libraries and the headers generated from the <code>.toml</code> are
 get out of step with the file's name the way an include guard can. clang-tidy has a check that
 would refuse it, <code>portability-avoid-pragma-once</code>, and the framework's
 <code>.clang-tidy</code> turns it off. Nothing checks that a header has it, and every header of the
-framework does<span data-fw-grep="tests/smoke_test.h::#ifndef RMP_SMOKE_TEST_H\n#define RMP_SMOKE_TEST_H">
-but one: <code>tests/smoke_test.h</code>, which the plain C example includes too, has an include
-guard</span>.</p>
+framework does.</p>
 
 <pre data-lang="cpp" data-harness="header">
 #pragma once

@@ -199,6 +199,8 @@
   color: var(--text);
 }
 .pager a:hover { border-color: var(--accent); }
+/* A long name breaks inside its half: two of them must fit in a phone. */
+.pager a { min-width: 0; overflow-wrap: anywhere; }
 .pager small { display: block; color: var(--text-muted); font-size: 0.78rem; }
 .pager .next { text-align: right; }
 

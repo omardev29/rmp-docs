@@ -54,10 +54,13 @@ RMP_ENTRY_POINT(on_ready, on_frame, on_exit);
 
 <h3>Can I write my own <code>main()</code>?</h3>
 
-<p>In plain C, yes: a game whose <code>src/</code> holds no C++, and no <code>src/rmp/</code>, is
-linked against raylib alone, and its <code>main()</code> is its own — on the targets where a program
-owns its loop, which the web and iOS are not. See <a href="/manual/raylib/plain-c.html">Plain C</a>. In C++ with the framework, the
-entry-point macro writes <code>main()</code> for you, and a second one is a link error.</p>
+<p>No. The entry-point macro writes <code>main()</code> for you, and a second one is a link error. The web
+and iOS have no loop of your own to write, so the same game could not run there.</p>
+
+<h3>Can I write it in C?</h3>
+
+<p>No: the framework is C++, and so is a game made with it. A library written in C does go in: its
+<code>.c</code> files are compiled as C, on every target.</p>
 
 <h3>Does it use exceptions?</h3>
 
@@ -75,7 +78,7 @@ designated initialisers throughout: the options of a call are written by name �
 <code>rmp::ui::begin({ .placement = rmp::ui::Align::TOP_LEFT })</code> — in the order the struct
 declares them. Out of order is a compile error with every compiler the framework builds with: GCC
 and MSVC refuse it themselves, and every build gives Clang <code>-Werror=reorder-init-list</code> —
-CMake, Android and the generated Xcode project alike. A plain C game is C99.</p>
+CMake, Android and the generated Xcode project alike.</p>
 
 <h2>Targets</h2>
 

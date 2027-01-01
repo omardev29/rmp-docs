@@ -118,9 +118,7 @@ ready" and the rest of the game is there to work on. Ads on iOS are not implemen
 
 <p><code>rmp::ads</code> forwards each call to a C function in <code>&lt;admob.h&gt;</code>, one for
 each of the calls above, with the same meaning and the same no-op off Android. A C source file in
-the game, which has no namespace to call into, calls them directly — and so does a game written
-entirely in <a href="/manual/raylib/plain-c.html#ads-in-plain-c">plain C</a>, which has
-<code>&lt;admob.h&gt;</code> on its include path on every target:</p>
+the game, which has no namespace to call into, calls them directly:</p>
 
 <pre data-lang="c" data-harness="c99">
 #include &lt;admob.h&gt;

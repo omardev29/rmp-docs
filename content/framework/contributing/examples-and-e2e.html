@@ -37,9 +37,8 @@ example. An example uses the framework's entry point, <code>RMP_GAME</code> or
 <code>RMP_ENTRY_POINT</code>, because that is the only loop that works on every target: the browser
 owns its frame loop and iOS never calls <code>main()</code>. So it refuses an example that
 <samp>writes its own int main().</samp>, one that <samp>drives its own frame loop with
-WindowShouldClose().</samp>, and an <code>on_frame</code> that takes no <code>delta</code>. The one
-exception is <code>examples/plain_c/src/main.c</code>, which leaves the framework on purpose and has
-to keep saying which targets that rules out.</p>
+WindowShouldClose().</samp>, an
+<code>on_frame</code> that takes no <code>delta</code>, and one written in C.</p>
 
 <p data-fw-grep="tools/examples_check.sh::    fail &quot;examples/\$rel has no link in examples/README\.md\.&quot;">Every
 example also needs a row in <code>examples/README.md</code> that links its folder: an example
@@ -86,8 +85,7 @@ the log, and counted. On the last frame of a run with a frame budget the framewo
 
 <p data-fw-grep="tools/examples_build.sh::      echo &quot;        the framework reported a mistake in it, and an example makes none:&quot;">An
 example makes none. Any other count fails its boot, and the failure prints the warnings that were
-counted, so the line to fix is in the log. The plain C example is the one exception: it has no
-framework to report anything, and prints no count.</p>
+counted, so the line to fix is in the log.</p>
 
 <h2 id="e2e">A script: what a player presses</h2>
 
@@ -139,9 +137,7 @@ twice;</li>
 build makes a target of every script, <code>e2e_&lt;area&gt;_&lt;name&gt;</code>: the example as it
 ships, with <code>tests/e2e/driver.cpp</code> beside it. A script whose example is not there — renamed,
 or the script put in the wrong folder — stops the configure with <samp>… plays no example: it has
-to be …</samp>, because a script nothing plays looks exactly like one that passes. A plain C
-example cannot have one: the driver plays a game through the framework's seams, and it has
-none.</p>
+to be …</samp>, because a script nothing plays looks exactly like one that passes.</p>
 
 <h3 id="driver">What the driver does to the game</h3>
 
@@ -292,8 +288,7 @@ nothing in that file.</p>
 <p data-fw-grep="tests/configure_test.py::f&quot;examples/\{area\}/ is new: play its examples from &quot;\s+&quot;tests/e2e/, or add it to NOT_PLAYED with the reason&quot;">Every
 other area of <code>examples/</code> is named in the same test with the reason it is not played: an ad
 shows only on Android; the loading example's keys only play a sound, in a run with no sound device;
-the platform examples are Android's own API, or never run; and the plain C example has none of the
-seams the driver plays a game through. A new area is one or the other, written down — a decision,
+and the platform examples are Android's own API, or never run. A new area is one or the other, written down — a decision,
 not a gap.</p>
 
 <p data-fw-grep="tools/examples_build.sh::  slots=\$\(getconf _NPROCESSORS_ONLN 2&gt;/dev/null \|\| echo 1\)\n  case &quot;\$\{CMAKE_BUILD_PARALLEL_LEVEL:-\}&quot; in">The

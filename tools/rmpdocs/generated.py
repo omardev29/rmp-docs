@@ -184,7 +184,7 @@ def defines_table(framework: Path) -> str:
         f"</code></a></td><td><code>{html.escape(d['value'])}</code></td></tr>"
         for d in rows)
     return ('<h2 id="from-the-toml">Set by the .toml</h2>'
-            "<p>Every value of <code>rmp.toml</code> a game can read in C or C++ is a "
+            "<p>Every value of <code>rmp.toml</code> a game can read is a "
             "macro of the generated <code>rmp/config.h</code>, which every public header includes. "
             "The values here are the framework's own; a game's are whatever its .toml says.</p>"
             '<table class="fields"><thead><tr><th>Macro</th><th>From</th><th>The framework\'s value</th>'

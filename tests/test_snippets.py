@@ -890,5 +890,15 @@ class TomlTest(unittest.TestCase):
         self.assertEqual(problems, [])
 
 
+class BreakableNameTest(unittest.TestCase):
+    """The pager's names fit in a phone: they break after a `::`, and nowhere else."""
+
+    def test_a_name_breaks_after_each_pair_of_colons_and_stays_escaped(self):
+        from rmpdocs.site import breakable
+        self.assertEqual(breakable("container::FixedVector"), "container::<wbr>FixedVector")
+        self.assertEqual(breakable("a::b::C<T>"), "a::<wbr>b::<wbr>C&lt;T&gt;")
+        self.assertEqual(breakable("Scenes & objects"), "Scenes &amp; objects")
+
+
 if __name__ == "__main__":
     unittest.main()
