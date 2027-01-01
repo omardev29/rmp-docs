@@ -480,8 +480,7 @@ checks, the static analyzer's path-by-path search for null dereferences, leaks a
 memory, the performance and portability checks, and the checks that hold
 <a href="/guidelines/index.html">the style guide</a>.
 <span data-fw-grep="tools/lint.sh::find src tests examples tools cmake -name '\*\.c' \| grep -v _impl \| grep -v generated">It
-reads the C as well: the resource packer every desktop release runs, the plain C example and the
-sanitizer hooks.</span> A file with no compile command is a failure, never a guess at its
+reads the C as well: the resource packer every desktop release runs and the sanitizer hooks.</span> A file with no compile command is a failure, never a guess at its
 flags. <span data-fw-grep="tools/lint_debt.py::level = os\.environ\.get\(&quot;CMAKE_BUILD_PARALLEL_LEVEL&quot;, &quot;&quot;\)[\s\S]*?order = schedule\(files, REPO / &quot;build/lint/compile_commands\.json&quot;\)">Each
 file is read by a clang-tidy of its own, as many at once as the machine has processors — or as
 <code>CMAKE_BUILD_PARALLEL_LEVEL</code> says, when it is set — the costliest first, so the run does

@@ -107,9 +107,15 @@ atlas only the first time a text uses it.</p>
 <p data-fw-grep="src/rmp/ui/recycled.h::a menu makes the same ones sixty times a\n// second, so their memory is kept from one frame to the next">What
 the framework itself keeps of a frame -- each control's style, what a skin draws, the outlined
 texts -- goes into records whose memory is kept for the next frame, and a text is looked up with no
-string made for it. <span data-fw-grep="tools/perf_check.py::STILL = \(&quot;ui_menu&quot;, &quot;map&quot;, &quot;static&quot;\)">A menu
-nobody touches, a map and objects that stand still are played by CI with every allocation counted, and one
-is a failure.</span></p>
+string made for it. A text of up to 63 bytes is kept <a href="/manual/modules/container.html">inside its
+<code>rmp::Text</code></a>, so writing the same title in every frame asks for no memory either.</p>
+
+<p id="allocations" data-fw-grep="tools/perf_check.py::write the new one, so that it only goes down">CI
+plays every case of the <a href="#measured">benchmarks</a> with every allocation counted, the
+framework's and raylib's, and each one has its exact number in <code>tools/perf_budget.txt</code>: one
+more is a failure. One less is a failure too, until the line says the new number, so it only goes down.
+<span data-fw-grep="tools/perf_check.py::STILL = \(&quot;ui_menu&quot;, &quot;ui_texts&quot;, &quot;map&quot;, &quot;static&quot;\)">For
+a menu nobody touches, a map and objects that stand still it is zero, and it can be nothing else.</span></p>
 
 <h3 id="clock">One clock</h3>
 

@@ -1,0 +1,103 @@
+<!--
+title: Containers
+description: FixedVector and FixedString: a list and a text with their room inside them, which never ask for memory, and stop instead of writing past their end.
+order: 83
+-->
+<h1>Containers</h1>
+
+<p class="lede"><a href="ref:rmp::container"><code>rmp::container</code></a> has the two containers a game
+misses in the standard library: a list and a text whose room is inside them. You say how much they
+hold, and they never ask the computer for memory, so they can be filled in every frame.</p>
+
+<pre data-lang="cpp" data-harness="file">
+#include &lt;rmp/container.h&gt;
+
+using rmp::container::FixedString;
+using rmp::container::FixedVector;
+
+struct Trail {
+    FixedVector&lt;Vector2, 16&gt; points; // 16 at most, inside the Trail
+
+    void add(Vector2 point) {
+        if (points.full()) points.erase(0); // the oldest one goes
+        points.push_back(point);
+    }
+
+    void draw() const {
+        for (const Vector2 &amp;point : points) DrawCircleV(point, 2, RED);
+    }
+};
+
+struct Player {
+    FixedString&lt;15&gt; name = "Goddess"; // 15 bytes at most
+};
+</pre>
+
+<p>For everything else there are <code>std::vector</code> and <code>std::string</code>. Use these when the
+limit is small and you know it: the points of a trail, the cards in a hand, the name of a player.</p>
+
+<h2 id="fixed-vector">FixedVector</h2>
+
+<p>It has the names of a <code>std::vector</code>, and a <code>for</code>, the standard algorithms and a
+<code>std::span</code> read it the same way.</p>
+
+<table>
+<thead><tr><th>Call</th><th>Does</th></tr></thead>
+<tbody>
+<tr><td><a href="ref:rmp::container::FixedVector::push_back"><code>push_back(x)</code></a>, <code>emplace_back(…)</code></td><td>One more at the end. In a full one, the game stops and the log says why.</td></tr>
+<tr><td><a href="ref:rmp::container::FixedVector::try_push_back"><code>try_push_back(x)</code></a></td><td>The same, or <code>false</code> and nothing is put: it was full.</td></tr>
+<tr><td><code>insert(i, x)</code>, <code>erase(i)</code></td><td>In the middle, by its place, with the others in order.</td></tr>
+<tr><td><code>v[i]</code>, <code>front()</code>, <code>back()</code></td><td>One of them. One that is not there stops the game.</td></tr>
+<tr><td><code>pop_back()</code>, <code>resize(n)</code>, <code>clear()</code></td><td>Fewer, or none.</td></tr>
+<tr><td><code>size()</code>, <code>empty()</code>, <code>full()</code>, <code>capacity()</code></td><td>How many there are, and how many fit.</td></tr>
+<tr><td><code>items()</code></td><td>All of them, as a <code>std::span</code>.</td></tr>
+</tbody>
+</table>
+
+<p data-fw-grep="include/rmp/container.h::The program ends here, in a release too, and the log says which mistake it was">It
+stops in a release too. Past the end of an array there is somebody else's memory, and a game that
+writes there breaks later, somewhere else, or lets a file somebody made take it over. When a full one is
+a thing that happens in your game and not a mistake, ask first:</p>
+
+<pre data-lang="cpp" data-harness="function">
+rmp::container::FixedVector&lt;int, 3&gt; hand = { 7, 2, 9 };
+if (!hand.try_push_back(4)) TraceLog(LOG_INFO, "the hand is full");
+</pre>
+
+<h2 id="fixed-string">FixedString</h2>
+
+<p>A literal that does not fit does not compile. A text made while the game runs is never cut behind your
+back: <code>try_assign()</code> and <code>try_append()</code> put all of it or nothing, and
+<code>assign_cut()</code>, <code>append_cut()</code> and <code>cut()</code> put what fits:</p>
+
+<pre data-lang="cpp" data-harness="function">
+rmp::container::FixedString&lt;8&gt; name = "Zo\xC3\xAB"; // Zoë
+if (!name.try_append(" the Brave")) TraceLog(LOG_INFO, "too long");
+name.append_cut(" the Brave"); // Zoë the
+DrawText(name.view().data(), 10, 10, 20, WHITE);
+</pre>
+
+<p data-fw-grep="src/rmp/container/container.cpp::A letter is four bytes at most, so its first is three back at most">It
+is cut between two letters and never in the middle of one: <code>ë</code> is two bytes, and half of it
+would be drawn as a question mark. Its size is counted in bytes for the same reason a
+<code>std::string</code>'s is. <code>view()</code> is a <code>std::string_view</code>, and it always ends in
+a NUL, so raylib can take <code>view().data()</code>.</p>
+
+<pre data-lang="cpp" data-harness="function" data-expect="error" data-error="this literal is longer than the FixedString it is for">
+const rmp::container::FixedString&lt;4&gt; name = "Goddess";
+</pre>
+
+<h2 id="how-big">How big</h2>
+
+<p data-fw-grep="include/rmp/container.h::a FixedVector of more than 16 KB does not belong on the stack">More
+than 16&#160;KB does not compile: it would be on the stack, which on the web is 64&#160;KB in all. A local
+one of more than a couple of KB is also slower than a <code>std::vector</code>, because a release sets
+every local to zero before it is used. As a member of a scene or of an object, which is where most of
+them go, it costs its size and nothing else.</p>
+
+<aside class="callout"><span class="callout-title">Proved, and not only tested</span><p
+data-fw-grep="tests/prove/container.cpp::what is in a FixedVector is what was put in it, whatever is put, taken out and\n// moved and in what order">That
+what is in one is what was put in it, whatever is put, moved and taken out and in what order, that
+each thing is ended once, and that nothing is written past the end, is
+<a href="/framework/testing.html#proofs">proved</a> for every value there is, and compared with the
+standard library's own by the <a href="/framework/testing.html">tests</a>.</p></aside>

@@ -37,4 +37,3 @@
 "ads/02_rewarded" = { play = false, reason = "Ads are shown on Android only: in a browser every rmp::ads call does nothing, so there would be nothing to see." }
 "platform/02_mobile_raymob" = { play = false, reason = "It calls raymob's Android API -- vibration, the soft keyboard, the sensors -- which a browser does not have." }
 "platform/03_minimal_includes" = { play = false, reason = "It has no main() on purpose: it is compiled and never run, to prove that rmp/ui.h stands alone." }
-"plain_c" = { play = false, reason = "It writes its own while loop, which a browser cannot run without ASYNCIFY -- the web is one of the targets it gives up, and the file says so." }

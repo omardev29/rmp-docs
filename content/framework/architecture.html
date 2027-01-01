@@ -492,10 +492,7 @@ device.</p>
 
 <p data-fw-grep="include/rmp/assets.h::THEY CONVERT">None of it walls raylib off. An
 <code>rmp::Texture</code> converts to the <code>Texture2D</code> it wraps, so every raylib
-function that takes one takes it; a scene can open the camera and draw with raylib directly; and
-<a href="/examples/plain_c.html">a game in plain C</a> can skip the framework altogether and still
-be built for every target but the two where the loop is not the game's to write, the web and
-iOS.</p>
+function that takes one takes it, and a scene can open the camera and draw with raylib directly.</p>
 
 <h2 id="core">The core</h2>
 
@@ -559,27 +556,17 @@ thing; there is no base class and nothing to register.</p></dd>
 
 <p data-fw-grep="CMakeLists.txt::list\(REMOVE_ITEM RMP_SOURCES .*/src/rmp/app/app.cpp">In
 a CMake build — the desktops, the BSDs and the web — the framework is compiled once into a static
-library called <code>rmp</code>, and the game and every example written in C++ link it. The one file kept out of
+library called <code>rmp</code>, and the game and every example link it. The one file kept out of
 the library is <code>src/rmp/app/app.cpp</code>: each executable compiles its own copy, because it
 refers to the symbol the entry-point macro defines, and that reference is what turns a program
 with no <code>RMP_GAME</code> into a link error that names what is missing. The Android build
 and the iOS project compile <code>src/</code> as a whole into the app, framework and game
 together.</p>
 
-<p data-fw-grep="CMakeLists.txt::if\(RMP_SOURCES\)\s+add_library\(rmp STATIC">The library is
-built only when <code>src/rmp/</code> has sources. A game in plain C deletes that folder because
-nothing in it is used: <span data-fw-grep="CMakeLists.txt::list\(FILTER _game_sources EXCLUDE REGEX &quot;/src/rmp/&quot;\)[\s\S]*?if\(_plain_c\)\s+add_executable\(\$\{NAME\} \$\{_game_sources\}\)\s+set_property\(TARGET \$\{NAME\} PROPERTY C_STANDARD 99\)\s+target_link_libraries\(\$\{NAME\} PRIVATE raylib_static\)">a game with no C++ of its own in
-<code>src/</code>, outside <code>src/rmp/</code>, is linked to raylib alone</span>, so a
-<code>src/rmp/</code> left behind would be the whole framework compiled for nothing in a CMake
-build, and compiled into the game on Android and iOS, which take everything under
-<code>src/</code>. With it gone the build has no framework library at all — only raylib, the
-game's own C, and the headers that are plain C.</p>
-
-<p data-fw-grep="CMakeLists.txt::if\(_plain_c\)\s+add_executable\(\$\{NAME\} \$\{_game_sources\}\)[\s\S]*?target_include_directories\(\$\{NAME\} PRIVATE &quot;\$\{CMAKE_CURRENT_SOURCE_DIR\}/include&quot;\s+&quot;\$\{CMAKE_CURRENT_SOURCE_DIR\}/tests&quot;\)\s+target_include_directories\(\$\{NAME\} SYSTEM PRIVATE\s+&quot;\$\{CMAKE_CURRENT_SOURCE_DIR\}/thirdparty/raymob&quot;\)">Those
-headers are on a plain C game's include path on every target: <code>rmp/config.h</code> for the
-values of the <code>.toml</code>, <code>tests/smoke_test.h</code> for the CI's hooks, and
-<code>&lt;admob.h&gt;</code> from <code>thirdparty/raymob</code> for the ads as C functions,
-which do nothing anywhere but Android.</p>
+<p data-fw-grep="CMakeLists.txt::src/rmp/ is not here, and it is the framework: every game keeps it\.">Every
+game has <code>src/rmp/</code>, and a build without it stops at once and says so. A
+<code>.c</code> file in <code>src/</code> is compiled as C beside the game: that is how a library
+written in C comes in.</p>
 
 <h2 id="raylib">raylib 6.2, modified</h2>
 

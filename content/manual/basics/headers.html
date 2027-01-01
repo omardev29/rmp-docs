@@ -138,10 +138,9 @@ every configure and which is never committed. The file you can see in your edito
 word "generated" never appears in anyone's code, and so that an editor that has not configured yet
 still resolves the include.</p>
 
-<p>They are macros, not <code>constexpr</code> constants, so that a game in plain C can use the same
-values: a C file has no namespace to reach into. <a href="/manual/raylib/plain-c.html">Plain C</a> is
-also the one place you include it yourself, because a C file includes none of the framework's C++
-headers.</p>
+<p>They are macros, not <code>constexpr</code> constants, so that <code>#if</code> can ask them, and so
+that a C library you add can use the same values. A <code>.c</code> file is the one place you include it
+yourself, because it includes none of the framework's C++ headers.</p>
 
 <table>
 <thead><tr><th>Macro</th><th>From</th></tr></thead>
