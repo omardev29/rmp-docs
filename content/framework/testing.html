@@ -327,10 +327,10 @@ not run on the web or iOS, so it is refused. So is an example written in C.</li>
 <li>Every example directory became a build target, and the number of targets is the number of
 directories — a pattern that stops matching would otherwise look exactly like a folder where
 everything passes.</li>
-<li data-fw-grep="tools/examples_build.sh::#   3\. Every example that has an entry point boots, draws pixels and exits\n[\s\S]*?#      made no mistake the framework reports \(RAY_TEST_REPORTS=0\)">Every
+<li data-fw-grep="tools/examples_build.sh::#   3\. Every example that has an entry point boots, draws pixels and exits\n[\s\S]*?\(RAY_TEST_STACK_OK\), wrote its screenshot, and made no mistake\n#      the framework reports \(RAY_TEST_REPORTS=0\)">Every
 example with an entry point is built against the software renderer, booted for a budget of frames,
-and required to boot with no asset missing, draw, exit cleanly, leave a screenshot and make no
-mistake the framework reports.</li>
+and required to boot with no asset missing, draw, stay within <a href="#stack">its stack</a>, exit
+cleanly, leave a screenshot and make no mistake the framework reports.</li>
 <li data-fw-grep="tools/examples_build.sh::for size in 450x800 1280x450; do">At the design size every
 <code>[window] stretch</code> draws the same picture, so the stretch example is booted twice more,
 in a window taller than it is wide and in one wider than 16:9, letterboxed, and its last frame
@@ -583,6 +583,28 @@ compiled there, so it cannot go stale, and no code is made of it.</p>
 <p data-fw-grep="tools/prove.py::RMP_PROVED_BY_ESBMC">Where <a href="#proofs">ESBMC proves</a> a function, the promises inside
 it are proved with it: not that they held in every test, but that no input breaks them.</p>
 
+<h2 id="stack">The stack, measured and watched</h2>
+
+<p data-fw-grep="src/rmp/app/stack.h::STACK_LIMIT = std::size_t\{ 256 \} \* 1024;">Every run with a
+budget of frames measures how much stack it used: the game paints the stack under it before the
+first scene and, after the last frame, looks for how far the paint is gone. Over 256 KB the run
+fails, on every platform CI boots -- the smallest stack a player's system gives is 1 MB, and the
+game's own code has to fit there too. <span
+data-fw-grep="tools/ci/lib.sh::RAY_TEST_STACK_OK">Every boot requires the line that says it</span>.</p>
+
+<p data-fw-grep="tools/ci/web.sh::^stack\(\) \{">On the web, where the stack is a part of the page's
+memory, a job of its own builds the demo game and every example, plays each in Chromium with the
+mouse and the keyboard, and holds each to what
+<a href="/manual/platforms/web.html#stack"><code>[web] stack</code></a>'s minimum is made of: an
+example that needs more fails until the number, and with it the minimum, is raised.</p>
+
+<p data-fw-grep="tools/stack_check.sh::^for how in deep array twice; do$">And the end of the stack
+<a href="/manual/help/troubleshooting.html#stack">is said</a>, which each system does its own way: a
+signal and a register on Linux, macOS, Android and the BSDs, an exception on Windows, a trap in a
+browser. So a small program that runs out of stack on purpose -- by recursion, with one big array
+-- is built and run on each of them, and has to say it. The same
+program crashes in three other ways, and has to say nothing.</p>
+
 <h2 id="bits32">The same tests, in 32 bits</h2>
 
 <p data-fw-grep="tools/bits32_check.sh::run unit_test [^\n]*\n[\s\S]*?run property_test [^\n]*\nrun game_test [^\n]*\nrun ui_layout_test">A
@@ -741,6 +763,22 @@ lists. Wherever the framework kept an array and, beside it, how many of it were 
 <a href="/manual/modules/container.html"><code>FixedVector</code></a>, which is proved on its own: nothing
 is written past its room and nothing is read that was never put there, whatever is put, taken out and
 moved.</p>
+
+<p data-fw-grep="src/rmp/container/total.h::no game may end\n// for one of the framework's">A full
+<code>FixedVector</code> that is asked for one more <a href="/manual/modules/container.html">ends the
+program</a>, and that is a choice for a game to make: <strong>the framework never makes it for
+you</strong>. Nothing in <code>src/rmp</code> calls what could, guarded or not. It puts with
+<code>try_push_back()</code>, and it takes and reads with five functions of its own that have an answer
+for an empty one and for a full one, proved too.</p>
+
+<ul>
+<li data-fw-grep=".clang-tidy::- Name: rmp-total">The compiler's own reading of the code holds it: clang-tidy
+refuses each way there is to end the program, with no list of exceptions.</li>
+<li data-fw-grep="tests/configure_test.py::has a FixedVector\{key\[1\]\} no test fills">And each of those lists
+has a test that fills it and asks it for one more: two hundred buttons on a screen, forty scroll areas one
+inside another, a spawner with no cap. What is left out is small, and the next frame is as good as any. A
+new list without that test does not get in.</li>
+</ul>
 
 <h2 id="any-size">Proved for a file of any size</h2>
 

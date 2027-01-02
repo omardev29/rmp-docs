@@ -256,7 +256,7 @@ empty texture draws nothing rather than crashing: a hole in the picture, not a d
 <samp>SCENE: pop() with … scene(s) on the stack would leave nothing to draw; ignoring. Did you mean
 rmp::app::quit()?</samp></li>
 <li><strong>The interface hit its ceiling.</strong> <samp>UI: more than max_elements (…) elements
-in one frame. The interface will not lay out again until the game is restarted.</samp> Raise
+in one frame, whose interface is not drawn.</samp> It comes back in the first frame that fits. Raise
 <code>[ui] max_elements</code>, or draw less at once.</li>
 <li><strong>Drawing in the wrong space.</strong> A scene's <code>_draw()</code> is in screen
 pixels, and objects are drawn through the camera. On a window that is not the design size, world
@@ -265,6 +265,27 @@ coordinates drawn in <code>_draw()</code> without opening the camera land somewh
 <li><strong>The web build ran out of memory.</strong> The tab stops with Emscripten's "Cannot
 enlarge memory arrays". Raise <code>[web] memory</code>.</li>
 </ul>
+
+<h3 id="stack">The stack ran out</h3>
+
+<p data-fw-grep="src/rmp/app/stack.cpp::FATAL: APP: the stack ran out\.">The game closes, and the last
+thing it says is <samp>FATAL: APP: the stack ran out. A function calls itself without end, or a big
+array is a local of one: a std::vector keeps its own on the heap.</samp> It says it in a debug build
+and in a release, on every platform: in the terminal, in logcat on Android, and in the browser's
+console on the web. The two causes are the ones it names:</p>
+
+<ul>
+<li><strong>A function that calls itself</strong>, or two that call each other, and nothing that
+stops them: a <code>_update()</code> that calls <code>_update()</code>, a flood fill with no mark on
+what it has visited. A debugger shows the same few functions, thousands of times.</li>
+<li><strong>A big array inside a function</strong>: <code>std::array&lt;Tile, 200000&gt;
+map;</code> is there whole from the first line. A <code>std::vector&lt;Tile&gt; map(200000);</code>
+keeps its elements on the heap, where there is room.</li>
+</ul>
+
+<p><a href="/manual/help/performance-tips.html#verbose"><code>rmp run perf --verbose</code></a> says
+how much of the stack your game uses. On the web alone its size is yours:
+<a href="/manual/platforms/web.html#stack"><code>[web] stack</code></a>.</p>
 
 <h3>A key does nothing</h3>
 

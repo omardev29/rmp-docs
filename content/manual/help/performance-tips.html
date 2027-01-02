@@ -76,6 +76,9 @@ times, says what the game asked of the machine:</p>
   fonts    2 fonts at most, their atlases 0.5 MiB
   audio    9 sounds at most, 4.1 MiB; 1 music stream
   objects  1,204 objects (most 1,530) a frame, in 1 scene (most 2)
+  stack    27.5 KB at most, of the 8.0 MB this system gives
+  heap     3.7 MB at most, 2.0 MB as it ended: what the game asked for, not the graphics driver
+           0 allocations (most 3) a frame
   memory   142.3 MiB at most (what the process held in RAM)
   CPU      9.8 s in 40.5 s of play: 24 % of one core (every thread)
 </pre>
@@ -97,7 +100,20 @@ its pixels and every mipmap, a font its atlas, a sound its samples. An estimate 
 its own copies -- but the heaviest texture is named, and it is usually the one to look at.</li>
 <li data-fw-grep="src/rmp/scene/object.cpp::^int held_count\(\) \{"><strong>objects</strong>
 are the ones the scenes hold, a frame at a time, and <strong>scenes</strong> how deep the stack
-was.</li>
+of scenes was.</li>
+<li data-fw-grep="src/rmp/app/stack.h::\[\[nodiscard\]\] std::size_t stack_used\(\);"><strong>stack</strong>
+is the deepest the game's functions went, and what there is for them. Windows, iOS and Android give
+1 MB, and <a href="/manual/platforms/web.html#stack">the web what you say</a>: a game near that on
+your desktop will not run on them
+(<a href="/manual/help/troubleshooting.html#stack">The stack ran out</a>).</li>
+<li data-fw-grep="tools/heap_count.c::^// Not a part of any game: rmp compiles it on the spot"><strong>heap</strong>
+is the memory the game asked for while it ran -- your code, the framework, raylib and the C++
+library, and not the graphics driver, which keeps tens of megabytes of its own -- and how many times
+a frame it asked. In a game at rest that is 0: a <code>std::vector</code> or a
+<code>std::string</code> made again every frame shows here, and one kept from frame to frame does
+not. The counting is in no build of yours: rmp compiles a small counter with the C compiler you
+have, and puts it in front of this one run. Linux, macOS and the BSDs; where it cannot, the line
+says why.</li>
 <li data-fw-grep="tools/rmp.py::wait4 = getattr\(os, &quot;wait4&quot;, None\)"><strong>memory</strong>
 and <strong>CPU</strong> are what the system counted for the game's process when it ended: the
 most RAM it held, and the processor's time of every thread against the time it was played. Not on

@@ -165,7 +165,8 @@ the slowest 1&#160;%, the renderer, and whether vsync or <code>[window] fps</cod
 back</span> -- <a href="/manual/help/performance-tips.html#measure">Performance tips</a> shows what
 it prints. <code>rmp run perf --verbose</code> adds what the frames drew and held: the OpenGL and
 the window, the draw calls, vertices and batches a frame took, raylib's batch, the textures, fonts
-and sounds at their most, the objects and scenes, and the memory and processor time the game used
+and sounds at their most, the objects and scenes, the stack and the heap, and the memory and
+processor time the game used
 (<a href="/manual/help/performance-tips.html#verbose">what each line means</a>). <span data-fw-grep="tools/rmp.py::^RR_DIR = &quot;build/rr&quot;$"><code>rmp run rr</code>
 records the run with rr into <code>build/rr/</code>, and
 <code>rr replay build/rr/latest-trace</code> plays it back in gdb, as often as you like and
