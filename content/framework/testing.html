@@ -742,6 +742,22 @@ lists. Wherever the framework kept an array and, beside it, how many of it were 
 is written past its room and nothing is read that was never put there, whatever is put, taken out and
 moved.</p>
 
+<p data-fw-grep="src/rmp/container/total.h::no game may end\n// for one of the framework's">A full
+<code>FixedVector</code> that is asked for one more <a href="/manual/modules/container.html">ends the
+program</a>, and that is a choice for a game to make: <strong>the framework never makes it for
+you</strong>. Nothing in <code>src/rmp</code> calls what could, guarded or not. It puts with
+<code>try_push_back()</code>, and it takes and reads with five functions of its own that have an answer
+for an empty one and for a full one, proved too.</p>
+
+<ul>
+<li data-fw-grep=".clang-tidy::- Name: rmp-total">The compiler's own reading of the code holds it: clang-tidy
+refuses each way there is to end the program, with no list of exceptions.</li>
+<li data-fw-grep="tests/configure_test.py::has a FixedVector\{key\[1\]\} no test fills">And each of those lists
+has a test that fills it and asks it for one more: two hundred buttons on a screen, forty scroll areas one
+inside another, a spawner with no cap. What is left out is small, and the next frame is as good as any. A
+new list without that test does not get in.</li>
+</ul>
+
 <h2 id="any-size">Proved for a file of any size</h2>
 
 <p data-fw-grep="tools/prove_ikos.py::ESBMC \(tools/prove\.py\) follows every path, bit by bit, up to a size and a number of loops\nthat the proof says\. IKOS follows none">ESBMC
