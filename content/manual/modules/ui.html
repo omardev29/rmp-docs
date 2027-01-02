@@ -868,10 +868,11 @@ all of them at their defaults a menu is still three calls:</p>
 
 <p><code>max_elements</code> is what sizes the interface's memory, and it is a ceiling, not a guess.
 Every control is more than one element — a button is its box and its label — so a long list counts
-quickly. Past the ceiling the interface stops laying anything out until the game is restarted, and
-says so once, naming the key:
-<samp>UI: more than max_elements (…) elements in one frame. The interface will not lay out again until
-the game is restarted.</samp> Raise it, or draw less at once:</p>
+quickly. <span data-fw-grep="thirdparty/clay/clay.h::void Clay__PruneHashMap\(void\)">A frame past the
+ceiling has no interface at all, and the next one that fits has its own again.</span> The game says
+so once, naming the key:
+<samp>UI: more than max_elements (…) elements in one frame, whose interface is not drawn. Raise
+max_elements in the [ui] section of rmp.toml, or draw less at once.</samp></p>
 
 <pre data-lang="toml">
 [ui]

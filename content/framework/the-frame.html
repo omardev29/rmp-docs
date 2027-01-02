@@ -467,7 +467,7 @@ everything else in the frame, has finished.</p>
 
 <h2 id="after">After the frame</h2>
 
-<p data-fw-grep="src/rmp/app/app.cpp::void end_frame\(\) \{[\s\S]*?rmp::smoke_test::capture_frame_if_missed\(\);[\s\S]*?rmp::audio::detail::update\(\);[\s\S]*?rmp::ui::detail::runner_end_frame\(\);[\s\S]*?if \(rmp::smoke_test::tick\(\)\) \{\s+TraceLog\(LOG_INFO, &quot;RAY_TEST_REPORTS=%d&quot;, rmp::detail::report_count\(\)\);\s+\}[\s\S]*?frame_ended\(\);\n\}">Back
+<p data-fw-grep="src/rmp/app/app.cpp::void end_frame\(\) \{[\s\S]*?rmp::smoke_test::capture_frame_if_missed\(\);[\s\S]*?rmp::audio::detail::update\(\);[\s\S]*?rmp::ui::detail::runner_end_frame\(\);[\s\S]*?if \(rmp::smoke_test::tick\(\)\) \{\s+report_stack\(\);[^\n]*\s+TraceLog\(LOG_INFO, &quot;RAY_TEST_REPORTS=%d&quot;, rmp::detail::report_count\(\)\);\s+\}[\s\S]*?frame_ended\(\);\n\}">Back
 in the loop, outside <code>frame()</code>, the same last things happen on every platform. The
 music stream is fed: here, and not in the scene stack, so it keeps playing under a pause menu that
 freezes the game, and in a game that does not use scenes at all. A game with a frame hook of its

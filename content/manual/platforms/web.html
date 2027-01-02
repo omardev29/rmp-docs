@@ -108,6 +108,26 @@ costs a little speed on every access to it, since each one goes through a bounds
 be lifted out of a loop. A game that knows its ceiling is better served by raising
 <code>memory</code>.</p>
 
+<h3 id="stack">The stack</h3>
+
+<p>The variables of the functions in course live on the stack. Every other system gives a game one,
+of 1 MB or more; in a browser it is a part of <code>memory</code>, and its size is yours to say, in
+kilobytes:</p>
+
+<pre data-lang="toml">
+[web]
+stack = 2048
+</pre>
+
+<p><span data-fw-grep="rmp.toml::^stack = 1024$">It is 1024, which is 1 MB, unless you say
+otherwise</span>: what Windows, iOS and Android give, so a game that fits there fits here. <span
+data-fw-grep="tools/configure.py::most = min\(WEB_STACK_MAX_KB, memory \* 1024 // 4\)">It may take a
+quarter of <code>memory</code>, and 8192 at most</span>; under 64 it is refused, because <span
+data-fw-grep="tools/configure.py::^WEB_STACK_USED_KB = 56$">the framework and its own examples were
+measured to need up to 56</span>. Most games never touch it. One that runs out has a function that
+calls itself without end, or a big array as a local variable:
+<a href="/manual/help/troubleshooting.html#stack">what it says then, and what to do</a>.</p>
+
 <h2>Assets</h2>
 
 <p>The web build CI makes has no asset pack. The whole of <code>resources/</code> is preloaded into
